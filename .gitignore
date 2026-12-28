@@ -25,6 +25,7 @@ parts/
 sdist/
 # main/media/
 main/static/vendors/
+main/static/vendors
 main/static/dist/files/*
 !main/static/dist/files/*.pdf
 node_modules/
