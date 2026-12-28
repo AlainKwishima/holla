@@ -1,166 +1,52 @@
+{% extends 'main/base.html' %}
 {% load ticket_filters %}
-    <!-- Row -->
-    <div class="row">
-        <div class="col-md-8" style="overflow-x: hidden;overflow-y: auto;height: 80vh;">
-            <div class="panel panel-grey card-view">
-                <div class="panel-heading">
-                    <div class="pull-left">
-                        <h4 class="txt-theme">{{ticket.ticket_subject}}</h4>
-                    </div>
-                    <div class="pull-right">
-                        <h6 class="txt-dark"><span class="label label-{{ ticket.priority|priority_badge }}">{{ticket.priority}}</span> &nbsp;<span class="label label-{{ ticket.status|status_badge }}">{{ticket.status}}</span></h6>
-                    </div>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-xs-6">
-                                <address>
-                                    <span class="txt-dark head-font capitalize-font mb-5">Created By:</span>{{ticket.customer.firstname}}<br>
-                                    {{ ticket.ticket_create_date|date:"M d, Y H:i" }}<br>
-                                    <span class="txt-dark head-font capitalize-font mb-5">Source:</span>{{ ticket.get_ticket_source_display }}
-                                    {% if ticket.due_date %}
-                                    <br>
-                                    <strong>Due:</strong> <span class="{% if ticket.is_overdue %}text-danger{% endif %}">{{ ticket.due_date|date:"M d, Y H:i" }}</span>
-                                    {% endif %}<br><br>
-                                </address>
-                            </div>
-                            <div class="col-xs-12 col-md-12">
-                                <p>
-                                    {{ticket.ticket_description|linebreaks}}
-                                </p>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="panel panel-grey card-view">
-                <div class="panel-heading" style="margin-top:-4px;">
-                    <div class="pull-left">
-                        <h6 class="panel-title txt-dark">Comments</h6>
-                    </div>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        {% for comment in ticket.comments.all %}
-                        <div class="comment mb-3 {% if comment.is_internal %}internal-note p-3 rounded{% endif %}">
-                            <div class="d-flex justify-content-between align-items-start mb-1">
-                                <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
-                            </div>
-                            <div class="comment-content">
-                                {{ comment.content|linebreaks }}
-                            </div>
-                            {% if comment.attachments.exists %}
-                            <div class="mt-2">
-                                <strong>Attachments:</strong>
-                                {% for attachment in comment.attachments.all %}
-                                <a href="{{ attachment.file.url }}" class="d-block text-decoration-none">
-                                    <i class="bi bi-paperclip"></i> {{ attachment.filename }}
-                                </a>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-                            {% if comment.is_internal %}
-                            <span class="badge bg-secondary mt-2">Internal Note</span>
-                            {% endif %}
-                        </div>
-                        <hr>
-                        {% empty %}
-                        <p class="text-muted">No comments yet.</p>
-                        {% endfor %}
-
-                        <!-- Add Comment Form -->
-                        <form method="post" id="ticket_comment" class="mt-4">
-                            {% csrf_token %}
-                            <div class="form-group">
-                                <label for="id_content" class="control-label mb-10">Enter your comment</label>
-                                <textarea class="form-control" id="id_content" name="content"></textarea>	
-                            </div>	
-                            {% if user.is_staff or user|is_support_staff %}
-                            <div class="form-check mb-3">
-                                {{ comment_form.is_internal }}
-                                <label class="form-check-label" for="{{ comment_form.is_internal.id_for_label }}">
-                                    Internal note (not visible to customer)
-                                </label>
-                            </div>
-                            {% endif %}
-                            <input type="hidden" name="add_comment" value="1">
-                            <button type="submit" id="add_comment" class="btn btn-primary">Add Comment</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+{% block content %}
+<section class="ticket-page" aria-labelledby="ticket-detail-title">
+  <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="{% url 'ticket_list' %}">Tickets</a></li><li class="active" aria-current="page">{{ ticket.ticket_number }}</li></ol></nav>
+  <header class="d-flex justify-content-between align-items-start flex-wrap mb-3">
+    <div><p class="text-muted mb-1">{{ ticket.ticket_number }}</p><h1 id="ticket-detail-title" class="h2">{{ ticket.ticket_subject }}</h1></div>
+    <div class="ticket-actions"><a class="btn btn-default" href="{% url 'ticket_list' %}">Back to tickets</a> <a class="btn btn-primary" href="{% url 'ticket_update' ticket.pk %}">Edit ticket</a></div>
+  </header>
+  <div class="row">
+    <div class="col-xs-12 col-lg-8">
+      <section class="panel panel-default card-view" aria-labelledby="ticket-description-heading">
+        <div class="panel-heading"><h2 id="ticket-description-heading" class="panel-title">Request</h2></div>
+        <div class="panel-body">
+          <div class="ticket-status-line mb-3"><span class="label label-{{ ticket.ticket_status|status_badge }}">{{ ticket.get_ticket_status_display }}</span> <span class="label label-{{ ticket.ticket_priority|priority_badge }}">{{ ticket.get_ticket_priority_display }} priority</span></div>
+          <div class="ticket-description">{{ ticket.ticket_description|linebreaks }}</div>
+          {% with files=ticket.ticket_files.all %}{% if files %}<section class="mt-3" aria-labelledby="ticket-files-heading"><h3 id="ticket-files-heading" class="h4">Attachments</h3><ul>{% for attachment in files %}<li><a href="{{ attachment.file.url }}">{{ attachment.filename|default:attachment.file.name }}</a></li>{% endfor %}</ul></section>{% endif %}{% endwith %}
         </div>
-        
-        <div class="col-xs-12 col-md-4">
-            <div class="panel panel-grey card-view">
-                <div class="panel-heading" style="margin-top:-4px;">
-                    <div class="pull-left">
-                        <h6 class="panel-title txt-dark">Ticket Details</h6>
-                    </div>
-                    <div class="pull-right">
-                        <h6 class="txt-dark">Ticket # {{ticket.ticket_number}}</h6>
-                    </div>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="">
-                                    <div class="table-wrap">
-                                        <table class="table  mb-0">
-                                            <tbody>
-                                                <tr>
-                                                    <td><strong>Customer</strong></td>
-                                                    <td>{{ ticket.customer.get_full_name|default:ticket.customer.firstname }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Email</strong></td>
-                                                    <td>{{ ticket.customer.email }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Assigned To</strong></td>
-                                                    <td>
-                                                        {% if ticket.assigned_to %}
-                                                        {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
-                                                        {% else %}
-                                                        <span class="text-muted">Unassigned</span>
-                                                        {% endif %}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Priority</strong></td>
-                                                    <td>
-                                                        {{ticket.get_ticket_priority_display}}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Status</strong></td>
-                                                    <td>
-                                                        {{ticket.get_ticket_status_display}}
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Create Date</strong></td>
-                                                    <td>{{ ticket.ticket_create_date }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td><strong>Last Update Date</strong></td>
-                                                    <td>{{ ticket.ticket_updatedate }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      </section>
+
+      <section class="panel panel-default card-view" aria-labelledby="ticket-replies-heading">
+        <div class="panel-heading"><h2 id="ticket-replies-heading" class="panel-title">Replies and notes</h2></div>
+        <div class="panel-body">
+          {% for comment in ticket.comments.all %}
+            {% if not comment.is_internal or user.is_staff or user|is_support_staff %}
+            <article class="ticket-comment {% if comment.is_internal %}ticket-comment-internal{% endif %}">
+              <header class="d-flex justify-content-between flex-wrap"><strong>{{ comment.author.get_full_name|default:comment.author.username|default:'System' }}</strong><time class="text-muted" datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'M j, Y · H:i' }}</time></header>
+              {% if comment.is_internal %}<span class="label label-default">Internal note</span>{% endif %}
+              <div>{{ comment.content|linebreaks }}</div>
+            </article>
+            {% endif %}
+          {% empty %}<p class="text-muted">No replies yet.</p>{% endfor %}
+          <form method="post" class="ticket-reply-form" novalidate>
+            {% csrf_token %}<input type="hidden" name="add_comment" value="1">
+            <div class="form-group"><label for="id_content">Add a reply</label><textarea class="form-control" id="id_content" name="content" rows="4" required>{{ comment_form.content.value|default:'' }}</textarea>{% for error in comment_form.content.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}</div>
+            {% if user.is_staff or user|is_support_staff %}<div class="checkbox"><label for="{{ comment_form.is_internal.id_for_label }}">{{ comment_form.is_internal }} Internal note (visible to support staff only)</label></div>{% endif %}
+            <button class="btn btn-primary" type="submit">Send reply</button>
+          </form>
         </div>
+      </section>
     </div>
-    <!-- /Row -->
+    <aside class="col-xs-12 col-lg-4" aria-labelledby="ticket-info-heading">
+      <section class="panel panel-default card-view"><div class="panel-heading"><h2 id="ticket-info-heading" class="panel-title">Ticket details</h2></div><div class="panel-body"><dl class="ticket-details">
+        <dt>Category</dt><dd>{{ ticket.ticket_category }}</dd><dt>Status</dt><dd>{{ ticket.get_ticket_status_display }}</dd><dt>Priority</dt><dd>{{ ticket.get_ticket_priority_display }}</dd><dt>Source</dt><dd>{{ ticket.get_ticket_source_display }}</dd>
+        <dt>Customer</dt><dd>{% if ticket.customer %}{{ ticket.customer.firstname }} {{ ticket.customer.lastname }}{% if ticket.customer.email %}<br><a href="mailto:{{ ticket.customer.email }}">{{ ticket.customer.email }}</a>{% endif %}{% else %}Not provided{% endif %}</dd>
+        <dt>Assigned to</dt><dd>{{ ticket.assigned_to|default:'Unassigned' }}</dd><dt>Created</dt><dd>{{ ticket.ticket_create_date|date:'M j, Y · H:i' }}</dd><dt>Last updated</dt><dd>{{ ticket.ticket_updatedate|date:'M j, Y · H:i' }}</dd>
+        {% if ticket.due_date %}<dt>Due</dt><dd>{% if ticket.is_overdue %}<span class="text-danger">{% endif %}{{ ticket.due_date|date:'M j, Y · H:i' }}{% if ticket.is_overdue %} (overdue)</span>{% endif %}</dd>{% endif %}
+      </dl></div></section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

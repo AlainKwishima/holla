@@ -1,378 +1,94 @@
 {% extends 'main/base.html' %}
-{% load static %}
-{% load netags %}
 {% load ticket_filters %}
 
-{% block css %}
-<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
-<!-- Bootstrap Daterangepicker CSS -->
-<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
-<!-- Data table CSS -->
-<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
-
-{% endblock %}
-{% block content %}  
-
-    <!-- Row -->
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-default card-view">
-                <div class="panel-heading">
-                    <div class="pull-left">
-                        <h6 class="panel-title txt-dark">{{title}}</h6>
-                    </div>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        <div class="form-wrap mt-10">
-                            <form id="casefilter">
-                                <div class="row">
-                                    <div class="col-lg-3">
-                                        <div class="form-group mb-0">
-                                            <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
-                                            <label class="sr-only" for="daterange">Created date range</label>
-                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" id="daterange" name="daterange"/>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-2">
-                                        <div class="form-group mb-0">
-                                            <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
-                                            <label class="sr-only" for="ticket_id">Ticket number</label>
-                                            <input type="text" id="ticket_id" class="form-control" style="padding: 15px;" name="ticket_id" placeholder="Ticket Number"/>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form-group">
-                                            <label class="sr-only" for="ticketsla">SLA status</label>
-                                            <select class="form-control select2" id="ticketsla" name="sla_status">
-                                                <option value="">-- SLA Status --</option>
-                                                {% for value,label in sla_choices %}
-                                                <option value="{{value}}" {% if request.GET.sla_status == value %}selected{% endif %}>{{label}}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form-group">
-                                            <label class="sr-only" for="ticketstatus">Ticket status</label>
-                                            <select class="form-control select2" id="ticketstatus" name="status">
-                                                <option value="">-- Status --</option>
-                                                {% for value,label in status_choices %}
-                                                <option value="{{value}}" {% if request.GET.status == value %}selected{% endif %}>{{label}}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <div class="form-group">
-                                            <label class="sr-only" for="ticketpriority">Ticket priority</label>
-                                            <select class="form-control select2" id="ticketpriority" name="priority">
-                                                <option value="">-- Select Priority --</option>
-                                                {% for value,label in priority_choices %}
-                                                <option value="{{value}}" {% if request.GET.priority == value %}selected{% endif %}>{{label}}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                    </div>
-                                <!-- </div>
-                                <div class="row"> -->
-                                    <div class="col-sm-2">
-                                        <div class="form-group mb-0">
-                                            <button type="submit" class="btn btn-sm btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="panel-body">
-                        <div class="table-wrap">
-                            <div class="table-responsive">
-                                <table class="table display product-overview border-none" id="support_table">
-                                    <thead>
-                                        <tr>
-                                            <th>Ticket ID</th>
-                                            <th>Details</th>
-                                            <th>Priority</th>
-                                            <th>Status</th>
-                                            <th>SLA Status</th>
-                                            <th>Assigned To</th>
-                                            <!-- <th>Resolution Time</th> -->
-                                            <!-- <th>Due Date</th> -->
-                                            <th>Created By/Date</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="cases">
-                                        {% for item in tickets %}
-                                        <tr>
-                                            <td>#{{item.ticket_number}}</td>
-                                            <td class="pl-20" style="width:30% !important"><h6>{{item.ticket_subject}}<small class="clearfix text-primary">{{item.customer.email}}</small></h6>{{item.ticket_description|truncatewords:20}}</td>
-                                            <td>
-                                                <span class="label label-{{ item.ticket_priority|priority_badge }}">{{item.get_ticket_priority_display}}</span>
-                                            </td>
-                                            <td>
-                                                <span class="label label-{{ item.ticket_status|status_badge }}">{{item.get_ticket_status_display}}</span>
-                                            </td>
-                                            <td>
-                                                <span class="label label-{{ item.sla_status|sla_badge }}">{{item.get_sla_status_display}}</span>
-                                            </td>
-                                            <td>
-                                                {% if item.assigned_to %}
-                                                {{item.assigned_to}}
-                                                {% else %}
-                                                Unassigned
-                                                {% endif %}
-                                            </td>
-                                            <!-- <td>{{item.get_resolve_time|default:""}}</td> -->
-                                            <!-- <td></td> -->
-                                            <td><span style="color: black;">{{item.customer.firstname}} {{item.customer.lastname}}</span><br /><small  style="font-style: italic;">{{item.ticket_create_date|timesince}} ago</small><br /><small>Due: {{item.due_date|default:""}}</small></td>
-                                            <td>
-                                                <a href="" data-id="{{item.id}}" class="pr-10"  data-toggle="modal" data-target="#view-ticket" data-toggle="tooltip" title="View" ><i class="zmdi zmdi-eye"></i></a>
-                                                <a href="" data-id="{{item.id}}" class="pr-10"  data-toggle="modal" data-target=".edit_ticket" data-toggle="tooltip" title="Edit" ><i class="zmdi zmdi-edit"></i></a> 
-                                                <!-- <a href="javascript:void(0)" class="text-inverse" title="Delete" data-toggle="tooltip"><i class="zmdi zmdi-delete"></i></a> -->
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>	
-                    </div>
-                </div>
-            </div>
-        </div>
+{% block content %}
+<section class="ticket-page" aria-labelledby="ticket-list-title">
+  <header class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+    <div>
+      <h1 id="ticket-list-title" class="h2 mb-1">Tickets</h1>
+      <p class="text-muted mb-0">Review, filter, and manage support requests.</p>
     </div>
-    
-    <div class="modal edit_ticket pr-0" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
-        <div class="col-md-10 col-sm-11 col-md-offset-2 modal-dialog-lg pr-0"  style="min-height: 100vh;height: 100%;">
-            <div class="modal-content" style="border-radius: 0px; min-height: 100vh; border:none;border-radius: 0px;">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="myLargeModalLabel">Update Ticket</h5>
-                </div>
-                <div class="modal-body" id="edit_ticket">
-                    
-                </div>
-            </div>
-        <!-- /.modal-content -->
+    <a class="btn btn-primary" href="{% url 'ticket_create' %}">Create ticket</a>
+  </header>
+
+  <section class="panel panel-default card-view" aria-label="Ticket filters">
+    <div class="panel-body">
+      <form method="get" class="row" role="search">
+        <div class="col-xs-12 col-sm-6 col-lg-3 form-group">
+          <label for="ticket-search">Search</label>
+          <input class="form-control" id="ticket-search" type="search" name="search" value="{{ search_query }}" placeholder="Subject, customer, or email">
         </div>
-        <!-- /.modal-dialog -->
-    </div>
-    <!-- /.modal -->
-
-    <!-- /.modal -->
-    <div id="view-ticket" class="modal fade pr-0" tabindex="-1" data-backdrop='static' role="dialog" aria-labelledby="viewTicketModalTitle" aria-hidden="true" style="display: none;">
-        <div class="col-md-9 col-sm-9 col-xs-11 col-md-offset-3  col-xs-offset-1 modal-dialog-lg pr-0" style="">
-            <div class="modal-content" style="border-radius: 0px;min-height: 100vh;border:none;">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
-                    <h5 class="modal-title" id="viewTicketModalTitle">View Ticket Details</h5>
-                </div>
-                <div class="modal-body pb-30" id="viewdata">
-                </div>
-            </div>
+        <div class="col-xs-12 col-sm-6 col-lg-2 form-group">
+          <label for="ticket-number">Ticket number</label>
+          <input class="form-control" id="ticket-number" type="text" name="ticket_id" value="{{ request.GET.ticket_id }}" placeholder="NLA-…">
         </div>
+        <div class="col-xs-12 col-sm-6 col-lg-2 form-group">
+          <label for="ticket-status">Status</label>
+          <select class="form-control" id="ticket-status" name="status">
+            <option value="">All statuses</option>
+            {% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-2 form-group">
+          <label for="ticket-priority">Priority</label>
+          <select class="form-control" id="ticket-priority" name="priority">
+            <option value="">All priorities</option>
+            {% for value,label in priority_choices %}<option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-2 form-group">
+          <label for="ticket-sla">SLA</label>
+          <select class="form-control" id="ticket-sla" name="sla_status">
+            <option value="">All SLA states</option>
+            {% for value,label in sla_choices %}<option value="{{ value }}" {% if sla_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-1 form-group d-flex align-items-end">
+          <button class="btn btn-primary btn-block" type="submit">Filter</button>
+        </div>
+        {% if request.GET %}<div class="col-xs-12"><a href="{% url 'ticket_list' %}">Clear filters</a></div>{% endif %}
+      </form>
     </div>
-        
-{%endblock content %}
-{% block scripts %}
-<!-- Data table JavaScript -->
- {% load static %}
-<!-- Data table JavaScript -->
-<script src="{% static 'vendors/datatables/media/js/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
-<script src="{% static 'vendors/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
-<script src="{% static 'vendors/jszip/dist/jszip.min.js' %}"></script>
+  </section>
 
-<script src="{% static 'vendors/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
-<script src="{% static 'vendors/datatables.net-buttons/js/buttons.print.min.js' %}	"></script>
-
-<!-- Bootstrap Datetimepicker JavaScript -->
-<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
-
-<!-- Bootstrap Daterangepicker JavaScript -->
-<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
-
-<!-- Bootstrap Datetimepicker JavaScript -->
-<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
-
-<!-- Bootstrap Daterangepicker JavaScript -->
-<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
-<script>
-$(window).ready(function(){
-    // initialize datatables
-    $('#datable_1').DataTable( {
-        dom: 'Bfrtip',
-        buttons: [
-            'csv', 'excel',  'print'
-        ]
-    } );
-    $('#datable_2').DataTable( {
-        dom: 'Bfrtip',
-        buttons: [
-            'csv'
-        ]
-    } );
-    $('#datable_3').DataTable( {
-        paging: false,
-        dom: 'Bfrtip',
-        buttons: [
-            'excel'
-        ]
-    } );
-
-    $('#view-ticket').on('show.bs.modal', function (e) {
-        var datas = e.relatedTarget
-        var id = datas.getAttribute('data-id')
-        var ur = '{% url "ticket_detail" 0 %}' 
-        $("#viewdata").load(ur.replace(0, id), function(response, status, xhr) {
-            if (status === "success") {
-                $('#ticket_comment').submit(function(e){
-                    e.preventDefault();
-                    var form = $(this);
-                    var url = '{% url "add_comment" 0  %}' 
-                    $.ajax({
-                        type: "POST",
-                        url: url.replace(0, id),
-                        data: form.serialize(), // serializes the form's elements.
-                        success: function(data)
-                        {
-                            alert("Successfully added comment");
-                            $("#viewdata").load(ur.replace(0, id));
-                        }
-                    });
-                })
-            }
-            if (status === "error") {
-                console.log("Error: " + xhr.status + " " + xhr.statusText);
-            }
-        })
-    })
-    
-    $('.edit_ticket').on('show.bs.modal', function (e) {
-        var datas = e.relatedTarget
-        var id = datas.getAttribute('data-id')
-        var ur = '{% url "ticket_update" 0  %}'.replace(0, id)
-        $("#edit_ticket").load(ur, function(response, status, xhr) {
-            if (status === "success") {
-                $('#ticket_comment').submit(function(e){
-                    e.preventDefault();
-                    var form = $(this);
-                    var url = '{% url "add_comment" 0  %}' 
-                    $.ajax({
-                        type: "POST",
-                        url: url.replace(0, id),
-                        data: form.serialize(), // serializes the form's elements.
-                        success: function(data)
-                        {
-                            alert("Successfully added comment");
-                            $("#edit_ticket").load(ur);
-                        }
-                    });
-                })
-
-                // edit
-                $('#ticket_assign_form').submit(function(e){
-                    e.preventDefault();
-                    var form = $(this);
-                    var url = '{% url "update_ticket_status" 0  %}' 
-                    $.ajax({
-                        type: "POST",
-                        url: url.replace(0, id),
-                        data: form.serialize(), // serializes the form's elements.
-                        success: function(data)
-                        {
-                            alert("Successfully updated status");
-                        }
-                    });
-                })
-
-                $('#ticket_update_form').submit(function(e){
-                    e.preventDefault();
-                    
-                    var form = $(this);
-                    var url = '{% url "update_ticket_status" 0  %}' 
-                    $.ajax({
-                        type: "POST",
-                        url: url.replace(0, id),
-                        data: form.serialize(), // serializes the form's elements.
-                        success: function(data)
-                        {
-                            alert("Successfully updated ticket.");
-                            // location.reload();
-                        }
-                    });
-                })
-
-                // edit
-                $('#ticket_status_form').submit(function(e){
-                    e.preventDefault();
-                    var form = $(this);
-                    var url = '{% url "update_ticket_status" 0  %}' 
-                    $.ajax({
-                        type: "POST",
-                        url: url.replace(0, id),
-                        data: form.serialize(), // serializes the form's elements.
-                        success: function(data)
-                        {
-                            alert("Successfully updated status");
-                            // $("#edit_ticket").load(ur);
-                        }
-                    });
-                })
-            }
-
-            if (status === "error") {
-                console.log("Error: " + xhr.status + " " + xhr.statusText);
-            }
-        })
-    })
-})
-
-if($('.input-daterange-datepicker')){
-    $('.input-daterange-datepicker').daterangepicker({
-        buttonClasses: ['btn', 'btn-sm'],
-                applyClass: 'btn-info',
-                cancelClass: 'btn-default'
-        });
-        $('.input-daterange-timepicker').daterangepicker({
-            timePicker: true,
-            timePickerIncrement: 1,
-            timePicker24Hour: true,
-            timePickerSeconds: false,
-            buttonClasses: ['btn', 'btn-sm'],
-            applyClass: 'btn-info',
-            cancelClass: 'btn-default',
-            startDate: moment().startOf('day'),
-            endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
-            locale : {
-            format : 'DD/MM/YYYY HH:mm'
-        }
-    });
-}
-
-if($('.input-daterange-datepicker dt').length > 0){
-    $('.input-daterange-datepicker dt').daterangepicker({
-        buttonClasses: ['btn', 'btn-sm'],
-        applyClass: 'btn-info',
-        cancelClass: 'btn-default'
-    });
-    $('.input-daterange-timepicker dt').daterangepicker({
-        timePicker: true,
-        timePickerIncrement: 1,
-        timePicker24Hour: true,
-        timePickerSeconds: false,
-        buttonClasses: ['btn', 'btn-sm'],
-        applyClass: 'btn-info',
-        cancelClass: 'btn-default',
-        startDate: moment().now(),
-        endDate: moment().now(),
-        locale : {
-            format : 'DD/MM/YYYY'
-        }
-    });
-}
-</script>
+  <section class="panel panel-default card-view" aria-labelledby="ticket-results-title">
+    <div class="panel-heading"><h2 id="ticket-results-title" class="panel-title">Results <span class="text-muted">({{ paginator.count }})</span></h2></div>
+    <div class="panel-body">
+      {% if tickets %}
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Ticket results. Scroll horizontally to see all columns.">
+        <table class="table table-hover" id="support_table">
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Request</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">SLA</th><th scope="col">Assigned to</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
+          <tbody>
+          {% for item in tickets %}
+            <tr>
+              <td><a href="{% url 'ticket_detail' item.pk %}">{{ item.ticket_number }}</a></td>
+              <td><strong>{{ item.ticket_subject }}</strong><br><span class="text-muted">{{ item.ticket_description|truncatewords:16 }}</span></td>
+              <td><span class="label label-{{ item.ticket_priority|priority_badge }}">{{ item.get_ticket_priority_display }}</span></td>
+              <td><span class="label label-{{ item.ticket_status|status_badge }}">{{ item.get_ticket_status_display }}</span></td>
+              <td><span class="label label-{{ item.sla_status|sla_badge }}">{{ item.get_sla_status_display }}</span></td>
+              <td>{{ item.assigned_to|default:'Unassigned' }}</td>
+              <td>{{ item.ticket_create_date|date:'M j, Y' }}{% if item.customer %}<br><span class="text-muted">{{ item.customer.firstname }} {{ item.customer.lastname }}</span>{% endif %}</td>
+              <td class="text-nowrap"><a href="{% url 'ticket_detail' item.pk %}">View</a><span aria-hidden="true"> · </span><a href="{% url 'ticket_update' item.pk %}">Edit</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center p-4" role="status">
+        <h3 class="h4">No tickets found</h3>
+        <p class="text-muted">{% if request.GET %}Try changing or clearing your filters.{% else %}There are no tickets to display yet.{% endif %}</p>
+        {% if request.GET %}<a class="btn btn-default" href="{% url 'ticket_list' %}">Clear filters</a>{% else %}<a class="btn btn-primary" href="{% url 'ticket_create' %}">Create the first ticket</a>{% endif %}
+      </div>
+      {% endif %}
+      {% if is_paginated %}
+      <nav class="ticket-pagination" aria-label="Ticket pages">
+        {% if page_obj.has_previous %}<a class="btn btn-default" href="?{{ filter_query.urlencode }}{% if filter_query %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        <span class="p-2">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-default" href="?{{ filter_query.urlencode }}{% if filter_query %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </section>
+</section>
 {% endblock %}

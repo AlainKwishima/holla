@@ -13,16 +13,16 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from users.models import User
 from .models import Ticket, TicketComment, TicketAttachment, EmailMessage, SLA
-from .forms import TicketForm, TicketCommentForm, TicketAssignmentForm, EmailTicketForm
+from .forms import TicketForm, TicketUpdateForm, TicketCommentForm, TicketAssignmentForm, EmailTicketForm
 import logging
 from datetime import datetime
 from ticket.utils.email_utils import send_ticket_email
-from weasyprint import HTML
 
 logger = logging.getLogger(__name__)
 
 def is_support_staff(user):
-    return user.groups.filter(name='Support').exists() or user.is_staff
+    role_name = getattr(getattr(user, 'role', None), 'role_name', '')
+    return bool(getattr(user, 'is_staff', False) or role_name.casefold() == 'support')
 
 
 class TicketPDFView(LoginRequiredMixin, View):
@@ -38,7 +38,12 @@ class TicketPDFView(LoginRequiredMixin, View):
             {'ticket': ticket, 'title': 'Ticket PDF Export'},
             request=request,
         )
-        pdf = HTML(string=html, base_url=request.build_absolute_uri('/')).write_pdf()
+        try:
+            from weasyprint import HTML
+            pdf = HTML(string=html, base_url=request.build_absolute_uri('/')).write_pdf()
+        except (ImportError, OSError) as exc:
+            logger.exception('Ticket PDF rendering is unavailable: %s', exc)
+            return HttpResponse('PDF export is unavailable because its rendering dependencies are missing.', status=503)
         response = HttpResponse(pdf, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="ticket-{ticket.ticket_number}.pdf"'
         return response
@@ -49,6 +54,21 @@ class TicketDashView(LoginRequiredMixin, ListView):
     template_name = 'ticket/dashboard.html'
     context_object_name = 'tickets'
     paginate_by = 25
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update({
+            'title': 'Ticket dashboard',
+            'total_tickets': Ticket.objects.count(),
+            'open_tickets': Ticket.objects.filter(ticket_status__in=['open', 'new']).count(),
+            'in_progress_tickets': Ticket.objects.filter(ticket_status='in_progress').count(),
+            'resolved_this_week': Ticket.objects.filter(
+                ticket_status='resolved',
+                resolved_at__gte=timezone.now() - timezone.timedelta(days=7),
+            ).count(),
+            'recent_tickets': Ticket.objects.select_related('customer', 'assigned_to')[:8],
+        })
+        return context
 
 class TicketListView(LoginRequiredMixin, ListView):
     model = Ticket
@@ -81,17 +101,15 @@ class TicketListView(LoginRequiredMixin, ListView):
         # Filter by date range if provided
         daterange = self.request.GET.get('daterange')
         if daterange:
-            tar = daterange.split(' - ')
-            start_date = tar[0] 
-            end_date = tar[1]
-            
-            start_date = datetime.strptime(start_date, '%d/%m/%Y %H:%M')
-            start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-            end_date = datetime.strptime(end_date, '%d/%m/%Y %H:%M')
-            end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-
-            queryset = queryset.filter(ticket_create_date__range=[start_date, end_date])
+            try:
+                start_value, end_value = daterange.split(' - ', 1)
+                start_date = datetime.strptime(start_value, '%d/%m/%Y %H:%M')
+                end_date = datetime.strptime(end_value, '%d/%m/%Y %H:%M')
+                if start_date <= end_date:
+                    queryset = queryset.filter(ticket_create_date__range=[start_date, end_date])
+            except (ValueError, TypeError):
+                # Ignore malformed optional filters instead of returning a 500.
+                pass
 
         # Filter by user if provided
         user = self.request.GET.get('user')
@@ -143,6 +161,8 @@ class TicketListView(LoginRequiredMixin, ListView):
             ticket_status__in=['open', 'in_progress']
         ).count()
         context['title'] = "Ticket List"
+        context['filter_query'] = self.request.GET.copy()
+        context['filter_query'].pop('page', None)
         # else:
         #     context['user_tickets_count'] = Ticket.objects.filter(
         #         customer=self.request.user
@@ -165,7 +185,7 @@ class TicketDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['comment_form'] = TicketCommentForm()
+        context.setdefault('comment_form', TicketCommentForm())
         context['assignment_form'] = TicketAssignmentForm(instance=self.object)
         context['attachments'] = self.object.ticket_files.all()
         return context
@@ -176,12 +196,15 @@ class TicketDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
         # Handle comment submission
         if 'add_comment' in request.POST:
             comment_form = TicketCommentForm(request.POST)
+            if not (request.user.is_staff or is_support_staff(request.user)):
+                comment_form.data = request.POST.copy()
+                comment_form.data['is_internal'] = ''
             if comment_form.is_valid():
                 comment = comment_form.save(commit=False)
                 comment.ticket = self.object
                 comment.author = request.user
                 comment.save()
-                messages.success(request, 'Comment added successfullyx.')
+                messages.success(request, 'Comment added successfully.')
                 return redirect(self.object.get_absolute_url())
         
         # Handle assignment changes
@@ -192,7 +215,7 @@ class TicketDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
                 messages.success(request, 'Ticket assignment updated.')
                 return redirect(self.object.get_absolute_url())
         
-        context = self.get_context_data()
+        context = self.get_context_data(comment_form=comment_form if 'add_comment' in request.POST else None)
         return self.render_to_response(context)
 
 
@@ -218,14 +241,13 @@ class TicketCreateView(LoginRequiredMixin, CreateView):
 
 class TicketUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Ticket
-    form_class = TicketForm
+    form_class = TicketUpdateForm
     
     template_name = 'ticket/ticket_form.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['support_staff'] = list(User.objects.all().values())
-        # context['another_variable'] = 42
+        context['title'] = 'Update ticket'
         return context
     
     def test_func(self):
@@ -260,7 +282,11 @@ class TicketDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 @require_POST
 def add_comment(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
-    form = TicketCommentForm(request.POST)
+    comment_data = request.POST
+    if not (request.user.is_staff or is_support_staff(request.user)):
+        comment_data = request.POST.copy()
+        comment_data['is_internal'] = ''
+    form = TicketCommentForm(comment_data)
     if not form.is_valid():
         return JsonResponse({'message': 'Invalid comment.', 'errors': form.errors.get_json_data()}, status=400)
     comment = form.save(commit=False)

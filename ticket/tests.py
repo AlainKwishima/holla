@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from ticket.models import Ticket
+from ticket.forms import TicketForm
 from users.models import Roles
 
 
@@ -26,10 +27,19 @@ class TicketPDFTests(TestCase):
     def test_pdf_export_returns_a_downloadable_pdf(self):
         response = self.client.get(reverse('ticket_pdf', args=[self.ticket.pk]))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response['Content-Type'], 'application/pdf')
-        self.assertIn(self.ticket.ticket_number, response['Content-Disposition'])
-        self.assertTrue(response.content.startswith(b'%PDF-'))
+        try:
+            from weasyprint import HTML  # noqa: F401
+            pdf_available = True
+        except (ImportError, OSError):
+            pdf_available = False
+        if pdf_available:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response['Content-Type'], 'application/pdf')
+            self.assertIn(self.ticket.ticket_number, response['Content-Disposition'])
+            self.assertTrue(response.content.startswith(b'%PDF-'))
+        else:
+            self.assertEqual(response.status_code, 503)
+            self.assertIn(b'rendering dependencies are missing', response.content)
 
     def test_unknown_ticket_pdf_returns_404(self):
         response = self.client.get(reverse('ticket_pdf', args=[999999]))
@@ -66,3 +76,62 @@ class TicketPDFTests(TestCase):
         self.assertEqual(response.context['object_list'][0].pk, self.ticket.pk)
         self.assertIn(('high', 'High'), response.context['priority_choices'])
         self.assertIn(('breached', 'Breached SLA'), response.context['sla_choices'])
+
+    def test_ticket_list_ignores_malformed_optional_date_range(self):
+        response = self.client.get(reverse('ticket_list'), {'daterange': 'broken'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.ticket.ticket_number)
+
+    def test_ticket_dashboard_uses_real_ticket_counts_and_recent_records(self):
+        response = self.client.get(reverse('tickets'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_tickets'], 1)
+        self.assertEqual(response.context['open_tickets'], 1)
+        self.assertContains(response, self.ticket.ticket_number)
+        self.assertNotContains(response, 'Paleo Bars')
+
+    def test_ticket_create_form_requires_category_and_validates_subject(self):
+        form = TicketForm(data={
+            'ticket_category': '', 'ticket_subject': 'Short',
+            'ticket_description': 'A description', 'ticket_priority': 'medium',
+            'ticket_source': 'web', 'assigned_to': '', 'due_date': '',
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('ticket_category', form.errors)
+        self.assertIn('ticket_subject', form.errors)
+
+    def test_ticket_create_and_update_pages_use_model_fields(self):
+        create_url = reverse('ticket_create')
+        create_response = self.client.get(create_url)
+        self.assertEqual(create_response.status_code, 200)
+        self.assertContains(create_response, 'ticket_category')
+        self.assertContains(create_response, 'Create ticket')
+
+        update_url = reverse('ticket_update', args=[self.ticket.pk])
+        update_response = self.client.get(update_url)
+        self.assertEqual(update_response.status_code, 200)
+        self.assertContains(update_response, 'ticket_status')
+        self.assertContains(update_response, 'Save changes')
+
+    def test_ticket_detail_is_a_full_page_and_comment_posts(self):
+        detail_url = reverse('ticket_detail', args=[self.ticket.pk])
+        response = self.client.get(detail_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<html', html=False)
+        self.assertContains(response, self.ticket.ticket_number)
+        self.assertContains(response, 'Add a reply')
+
+        comment_response = self.client.post(detail_url, {
+            'add_comment': '1', 'content': 'A useful update for support.', 'is_internal': 'on',
+        })
+        self.assertEqual(comment_response.status_code, 302)
+        comment = self.ticket.comments.get()
+        self.assertFalse(comment.is_internal)
+
+    def test_delete_confirmation_uses_canonical_ticket_fields(self):
+        self.user.is_admin = True
+        self.user.save(update_fields=['is_admin'])
+        response = self.client.get(reverse('ticket_delete', args=[self.ticket.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.ticket.ticket_number)
+        self.assertContains(response, 'Delete ticket?')

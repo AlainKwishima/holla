@@ -35,7 +35,8 @@ def sla_badge(sla_status):
 
 @register.filter
 def is_support_staff(user):
-    return user.groups.filter(name='Support').exists() or user.is_staff
+    role_name = getattr(getattr(user, 'role', None), 'role_name', '')
+    return bool(getattr(user, 'is_staff', False) or role_name.casefold() == 'support')
 
 @register.simple_tag
 def query_transform(request, **kwargs):

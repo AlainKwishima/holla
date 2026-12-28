@@ -6,17 +6,22 @@ import re
 class TicketForm(forms.ModelForm):
     class Meta:
         model = Ticket
-        fields = ['ticket_subject', 'ticket_description', 'ticket_priority', 'ticket_source', 'assigned_to', 'due_date']
+        fields = ['ticket_category', 'ticket_subject', 'ticket_description', 'ticket_priority', 'ticket_source', 'assigned_to', 'due_date']
         widgets = {
             'ticket_description': forms.Textarea(attrs={'rows': 5}),
             'due_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
         }
-    
-    def clean_subject(self):
-        subject = self.cleaned_data.get('subject')
+
+    def clean_ticket_subject(self):
+        subject = self.cleaned_data.get('ticket_subject', '').strip()
         if subject and len(subject) < 10:
             raise ValidationError("Subject must be at least 10 characters long.")
         return subject
+
+
+class TicketUpdateForm(TicketForm):
+    class Meta(TicketForm.Meta):
+        fields = TicketForm.Meta.fields + ['ticket_status']
 
 
 class TicketCommentForm(forms.ModelForm):

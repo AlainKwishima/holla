@@ -10,7 +10,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] Sign-in and reset-password rebuilt with Tailwind utilities; dashboard empty states, error-page layouts, and ticket shell use the shared tokens. Responsive browser review is still in progress.
 - [x] Sidebar active states now match exact named routes and route parameters; verified dashboard, sources, case list, escalation, reports, and settings paths.
 - [x] Compile every Django template; repaired missing template filters and tag-library load
-- [x] Existing Django suite: 70 tests pass, including regression coverage for form metadata, user edit/profile access, ticket filters, off-day updates, category creation/duplicate handling, location paths, whitelist creation/validation, and unconfigured call QA pages
+- [x] Existing Django suite: 76 tests pass, including ticket create/update/detail/comment/dashboard/delete regressions
 - [~] OTP screen template compiled, but its routes remain disabled in the existing URL configuration. Routing and OTP policy were left unchanged.
 
 ## Current verification note
@@ -25,7 +25,9 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Safe local page GET smoke pass: dashboard, cases, calls, sources, ticket, user, report, workforce, and form screens rendered with 200 responses. `/passwordreset/` redirected as expected for an authenticated user; `/sources/contacts/` is POST-only and returned 405. Email and Twitter source views logged unavailable local external services but returned 200; survey view returned 200 while logging that no survey record exists. These integrations/data conditions still need staging verification.
 - Representative desktop and mobile rendering check (dashboard, cases, calls, WhatsApp, Facebook, email, tickets, users, reports, workforce, and forms): all returned the authenticated application shell and had no horizontal overflow at 390px or 1440px.
 - WhatsApp short-screen follow-up: at 390×844, 756×469, 680×600, and 1440×900 there was no horizontal overflow. The composer is fully visible above the page footer at all four sizes after overriding the legacy global absolute positioning of HTML footers. The mobile drawer still opens, Escape closes it, and focus returns to the toggle.
-- Latest post-change verification: `manage.py check` passed, all 70 Django tests passed, all 113 templates compiled, checked first-party JavaScript files passed `node --check`, Tailwind rebuilt, and `git diff --check` passed.
+- Previous foundation verification: `manage.py check` passed, all 70 Django tests passed, all 113 templates compiled, checked first-party JavaScript files passed `node --check`, Tailwind rebuilt, and `git diff --check` passed. The later ticket follow-up below adds six tests.
+- Ticket follow-up: replaced placeholder dashboard figures with database counts; rebuilt list/create/update/detail/delete screens around canonical model fields; added list pagination and empty states; malformed date filters no longer return 500; internal comments are hidden from non-support roles and cannot be submitted by them. Ticket UI was checked in a real browser at 390px and 1440px without document overflow. Detail, edit, and delete routes were also rendered with a temporary record in both viewports; the record was removed after verification. Full suite now passes 76 tests, all 113 repository templates compile, `manage.py check`, JS syntax checks, Tailwind build, and `git diff --check` pass.
+- Local runtime limitations remain explicit: PDF export returns HTTP 503 because this machine lacks WeasyPrint's GLib/Pango native libraries; email tests log a refused local mail connection; ticket sync logs that its API base URL is unset. These integrations need their documented dependencies/configuration and staging credentials to validate fully.
 - Shared dialog accessibility check: case and survey dialogs now have distinct title IDs instead of colliding on every page; SMS, WhatsApp, and email dialogs have real, uniquely identified title headings. Rendered checks on user profile, form list, WhatsApp, SMS, email, and shifts found no duplicate IDs, missing `aria-labelledby` targets, or horizontal overflow at 390px and 1440px.
 - Form metadata edit path: the view and rendered edit control have regression coverage; the current local database has no saved forms, so live browser verification covered the empty state and create dialog, not a populated edit dialog. Verify that interaction with staging data.
 - Additional active-page DOM audit found and corrected duplicate ticket filter IDs, an unnamed ticket detail dialog, duplicate report table/filter/timer IDs, and the off-shifts dialog that posted fields the view did not accept. Ticket filters now use real model choices and supported query fields; off days remain editable through the existing checkboxes. Regression tests cover ticket filters and off-day updates.
@@ -119,10 +121,10 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 
 ## ticket (19 templates)
 
-- [ ] `ticket/templates/ticket/404.html`
-- [ ] `ticket/templates/ticket/500.html`
-- [~] `ticket/templates/ticket/base.html`
-- [ ] `ticket/templates/ticket/dashboard.html`
+- [out of scope] `ticket/templates/ticket/404.html` — no active error handler references this legacy shell
+- [out of scope] `ticket/templates/ticket/500.html` — no active error handler references this legacy shell
+- [out of scope] `ticket/templates/ticket/base.html` — legacy Bootstrap shell is referenced only by inactive templates
+- [x] `ticket/templates/ticket/dashboard.html` — replaced placeholder metrics with live counts and recent records; empty state included
 - [out of scope] `ticket/templates/ticket/email/case_escalated.html` — email template
 - [out of scope] `ticket/templates/ticket/email/case_escalation.html` — email template
 - [out of scope] `ticket/templates/ticket/email/ticket_created.html` — email template
@@ -130,14 +132,14 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [out of scope] `ticket/templates/ticket/email/ticket_created_staff.html` — email template
 - [out of scope] `ticket/templates/ticket/email/ticket_resolved.html` — email template
 - [out of scope] `ticket/templates/ticket/email/ticket_updated.html` — email template
-- [~] `ticket/templates/ticket/ticket_confirm_delete.html`
-- [ ] `ticket/templates/ticket/ticket_detail.html`
-- [ ] `ticket/templates/ticket/ticket_form.html`
-- [ ] `ticket/templates/ticket/ticket_list.html`
+- [x] `ticket/templates/ticket/ticket_confirm_delete.html` — aligned confirmation page with the shared shell and canonical ticket fields
+- [out of scope] `ticket/templates/ticket/ticket_detail.html` — stale template; no view references it
+- [x] `ticket/templates/ticket/ticket_form.html` — create and update use one labelled ModelForm flow with category and status fields
+- [out of scope] `ticket/templates/ticket/ticket_list.html` — stale template; no view references it
 - [out of scope] `ticket/templates/ticket/ticket_pdf.html` — PDF/print template
-- [~] `ticket/templates/ticket/tickets.html` — connected the filter controls to the list view’s ticket, status, priority, and SLA fields; fixed duplicated filter IDs and the missing ticket detail dialog title
-- [ ] `ticket/templates/ticket/ticketsx.html`
-- [ ] `ticket/templates/ticket/view_ticket.html`
+- [x] `ticket/templates/ticket/tickets.html` — direct actions, real filters, pagination, responsive table region, and empty state
+- [out of scope] `ticket/templates/ticket/ticketsx.html` — stale template; no view references it
+- [x] `ticket/templates/ticket/view_ticket.html` — full detail page with canonical fields, replies, internal-note privacy, and attachments
 
 ## users (5 templates)
 

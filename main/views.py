@@ -33,7 +33,6 @@ from holla.ne_ami import AMIService
 from holla.utils.email_utils import send_escalation_email
 from django.utils import timezone
 from django.template.loader import render_to_string
-from weasyprint import HTML,CSS
 from holla.tasks import send_escalation_mail
 
 logger = logging.getLogger(__name__)
@@ -687,7 +686,12 @@ def case(request,caseid,action):
         bstrap = os.path.join(settings.STATIC_ROOT, 'vendors/bootstrap/dist/css/bootstrap.min.css')
 
         with tempfile.NamedTemporaryFile(delete=True, suffix=".pdf") as output:
-            HTML(string=html_string).write_pdf(output.name,stylesheets=[CSS(filename=bstrap),CSS(filename=css_path)])
+            try:
+                from weasyprint import HTML, CSS
+                HTML(string=html_string).write_pdf(output.name,stylesheets=[CSS(filename=bstrap),CSS(filename=css_path)])
+            except (ImportError, OSError) as exc:
+                logger.exception('Case PDF rendering is unavailable: %s', exc)
+                return HttpResponse('PDF export is unavailable because its rendering dependencies are missing.', status=503)
             
             output.seek(0)
             response = HttpResponse(output.read(), content_type='application/pdf')
