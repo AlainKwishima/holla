@@ -274,7 +274,7 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
   .holla-inbox-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .holla-inbox-heading h1 { font-size: 22px; }
   .holla-new-conversation { min-height: 40px; }
-  .holla-inbox { height: min(72svh, 680px); min-height: 420px; flex-direction: column; }
+  .holla-inbox { height: min(68svh, 680px); min-height: 420px; flex-direction: column; }
   .holla-conversation-list { flex: 0 0 152px; width: 100%; border-right: 0; border-bottom: 1px solid var(--h-border); }
   .holla-list-heading { min-height: 48px; padding: 8px 14px 4px; }
   .holla-search { min-height: 34px; margin: 0 12px 8px; }
@@ -293,6 +293,23 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
   .holla-channel-overview > .btn { width: 100%; justify-content: center; }
   .holla-channel-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .holla-channel-card { min-height: 82px; padding: 12px; }
+}
+
+@media (max-width: 767px) and (min-height: 601px) and (max-height: 700px) {
+  .holla-inbox { height: calc(100svh - 275px); min-height: 300px; }
+}
+
+@media (max-width: 767px) and (max-height: 600px) {
+  .holla-inbox { height: calc(100svh - 255px); min-height: 210px; }
+  .holla-conversation-list { flex-basis: 112px; }
+  .holla-list-heading { min-height: 40px; padding-top: 5px; }
+  .holla-search { min-height: 30px; margin-bottom: 5px; }
+  .holla-search input { height: 28px; }
+  .holla-conversation-item { min-height: 42px; }
+  .holla-conversation-item .holla-avatar { flex-basis: 28px; width: 28px; height: 28px; }
+  .holla-thread-heading { min-height: 48px; }
+  .holla-composer { min-height: 54px; padding-top: 6px; padding-bottom: 6px; }
+  .holla-composer .input-msg-send { height: 40px; min-height: 40px; }
 }
 
 .dropdown-menu { padding: 6px; }

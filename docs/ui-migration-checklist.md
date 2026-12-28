@@ -21,9 +21,11 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Django route smoke checks: login/reset returned 200 and the custom 404 returned 404. The Tailwind asset was served by the local server in the earlier runtime check.
 - Django test suite: 52 passed after the missing ticket-notification setting was defined; tests were run with `TICKETTHREAD=1` to suppress external polling.
 - Django `check`: passed with `DYLD_LIBRARY_PATH=/opt/homebrew/lib` so WeasyPrint can find the installed Homebrew GLib library.
-- Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated pages and full responsive/theme QA remain pending.
+- Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated page-by-page visual and workflow review remains pending; representative route checks do not mark every screen complete.
 - Safe local page GET smoke pass: dashboard, cases, calls, sources, ticket, user, report, workforce, and form screens rendered with 200 responses. `/passwordreset/` redirected as expected for an authenticated user; `/sources/contacts/` is POST-only and returned 405. Email and Twitter source views logged unavailable local external services but returned 200; survey view returned 200 while logging that no survey record exists. These integrations/data conditions still need staging verification.
 - Representative desktop and mobile rendering check (dashboard, cases, calls, WhatsApp, Facebook, email, tickets, users, reports, workforce, and forms): all returned the authenticated application shell and had no horizontal overflow at 390px or 1440px.
+- WhatsApp short-screen follow-up: at 390×844, 756×469, and 1440×900 there was no horizontal overflow. The responsive composer is fully visible at 390×844 and 1440×900; at 756×469 it is 7px below the viewport edge, reachable with a minimal page scroll. The mobile drawer still opens, Escape closes it, and focus returns to the toggle.
+- Latest post-change verification: `manage.py check` passed, all 52 Django tests passed, both first-party JavaScript files passed `node --check`, and `git diff --check` passed.
 - Chrome mobile check: the sign-in screen rendered in the device-default theme at 390px with no horizontal overflow; the manual switch changed the theme and its accessible label. The navigation drawer opened, the focus moved into it, Tab stayed inside, and Escape closed it, restored focus, and removed the body scroll lock.
 - Chrome desktop check: the main shell rendered at 1440px without horizontal overflow; the nav toggle changed the content offset between the expanded and collapsed states. Legacy hover behavior still affects the collapsed rail while the pointer is over it.
 - `runserver` reports five unapplied migrations in `calls`, `main`, `sources`, `ticket`, and `users`. They were not applied during UI work because there is no verified database backup in this workspace.
@@ -89,7 +91,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] `sources/templates/sources/sources.html` — shared channel cards and responsive grid applied
 - [~] `sources/templates/sources/telegram.html` — token-based table and empty state applied
 - [~] `sources/templates/sources/twitter.html` — removed fixed widths, escaped message text, and added an integration-aware empty state
-- [~] `sources/templates/sources/whatsapp.html` — shared inbox layout applied; full interaction/browser review pending
+- [~] `sources/templates/sources/whatsapp.html` — shared inbox layout and short-screen composer sizing applied; responsive interaction review completed, remaining page-level audit pending
 
 ## ticket (19 templates)
 
