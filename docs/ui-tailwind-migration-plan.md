@@ -55,7 +55,8 @@ Move Holla’s in-app interface to a consistent Tailwind CSS foundation while ke
 - Generated and linked the CSS bundle from both the main Django shell and ticket shell; both now consume the same font and foreground utilities.
 - Started the template migration checklist in [`ui-migration-checklist.md`](./ui-migration-checklist.md). The full page migration and visual QA remain incomplete.
 - `yarn css:build` succeeds. `git diff --check` succeeds.
-- Django checks and local server startup are currently blocked before rendering: WeasyPrint cannot load the system `libgobject-2.0-0` library in this environment. No rendered browser review is claimed until that runtime dependency is available.
+- `./.venv/bin/python manage.py check` passes when launched with `DYLD_LIBRARY_PATH=/opt/homebrew/lib`, which exposes the already-installed Homebrew GLib libraries to WeasyPrint.
+- The local Django server starts with the same environment setting, and Chrome headless rendered the login page successfully. This is a shell/login smoke check only; the authenticated screens and full page-by-page migration still need review.
 
 ## Risks and handling
 

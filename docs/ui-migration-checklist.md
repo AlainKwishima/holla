@@ -12,7 +12,8 @@ Status tracks conversion to the Tailwind foundation. This checklist includes sha
 
 - `yarn css:build`: passed, including a rebuild after deleting the generated output.
 - `git diff --check`: passed.
-- Django `check` and `runserver`: blocked during URL import because the local environment is missing WeasyPrint's system `libgobject-2.0-0` dependency. Browser rendering is pending that fix.
+- Django `check`: passed with `DYLD_LIBRARY_PATH=/opt/homebrew/lib` so WeasyPrint can find the installed Homebrew GLib library.
+- Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated pages and full responsive/theme QA remain pending.
 
 ## main (31 templates)
 
