@@ -461,9 +461,13 @@ def case_list(request):
         return error
 
     data = list(Cases.objects.filter(case_createdon__range=[start_date,end_date],**filter_params)
-    .values('case_number','case_freshdesk','case_source_number','case_category','case_createdby__username','case_createdby__firstname',
-            'case_createdby__lastname','case_source__source_name','case_reporter__gender','case_reporter__firstname','case_reporter','case_narrative',
+    .values('case_number','case_source_number','case_category','case_createdby__username','case_createdby__firstname',
+            'case_createdby__lastname','case_source__source_name','case_reporter__firstname','case_reporter','case_narrative',
             'case_priority','case_status','case_createdon__date').annotate(usr=Concat('case_createdby__firstname',Value(' '),'case_createdby__lastname')).order_by("-id"))
+    # Retain the legacy JSON keys even though these fields are no longer stored in Holla.
+    for row in data:
+        row['case_freshdesk'] = None
+        row['case_reporter__gender'] = None
 
     return JsonResponse({"data":data})
 

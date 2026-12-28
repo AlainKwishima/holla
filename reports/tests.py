@@ -37,6 +37,12 @@ class PortableReportViewTests(TestCase):
                 response = self.client.get(reverse(route))
                 self.assertEqual(response.status_code, 200)
 
+    def test_case_report_json_uses_fields_available_on_current_case_model(self):
+        response = self.client.get(reverse('list_cases_view'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'data': []})
+
     def test_ivr_report_uses_second_choice_as_language(self):
         response = self.client.get(reverse('list_ivr'))
         self.assertEqual(response.status_code, 200)

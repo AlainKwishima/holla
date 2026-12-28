@@ -40,12 +40,13 @@ Last updated: 2026-12-28
 
 ## Validation record
 
-- Full Django suite: 105 tests passed with the Homebrew native-library path set for WeasyPrint.
-- Focused reports suite: 11 tests passed. Focused reports/API/sources suite: 27 tests passed.
+- Full Django suite: 106 tests passed with the Homebrew native-library path set for WeasyPrint.
+- Focused reports suite: 12 tests passed. The 27 authenticated report routes all returned successfully in an empty-data route sweep, including the legacy case JSON route after its stale model fields were corrected.
 - `manage.py check`, `makemigrations --check --dry-run`, and `git diff --check` pass. Tailwind CSS builds successfully.
 - All 114 Django templates compiled successfully after the report-template update.
 - The metric report’s empty state was visually checked at mobile and desktop widths. It no longer sits inside the horizontally scrolling table, where it could be off-screen on mobile.
 - A temporary, uniquely tagged CDR verified that the populated report table renders one call and all 12 columns; the record was deleted immediately after the browser check.
+- `case_list` keeps its legacy JSON keys for Freshdesk and reporter gender, but returns null for both because neither value exists in the current Holla models. A regression test verifies that the endpoint returns an empty result instead of a 500 on the current schema.
 - The report date picker now loads the installed Moment and daterangepicker files from valid static paths; browser resource checks returned 200 and confirmed the picker initialized.
 - All 114 Django templates compiled, and all first-party JavaScript files under `main/static` passed `node --check`.
 - `manage.py check --deploy` reports five environment warnings in this local DEBUG/HTTP setup: DEBUG is enabled, HTTPS redirect and secure session/CSRF cookies are off, and HSTS is unset. These values must be verified in the actual TLS/proxy deployment; they are not evidence of the staging deployment’s configuration.
