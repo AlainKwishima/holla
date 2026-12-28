@@ -83,6 +83,12 @@ body, .wrapper, .page-wrapper, .container-fluid { transition: background-color .
 .navbar-dark.bg-dark, .bg-dark { color: var(--h-text); background: var(--h-header) !important; }
 .card, .list-group, .list-group-item { color: var(--h-text); background: var(--h-surface); border-color: var(--h-border); }
 .card-header, .card-footer { background: var(--h-surface-muted) !important; }
+.nav-tabs { border-color: var(--h-border) !important; }
+.nav-tabs > li > a, .custom-tab-1 .nav-tabs > li > a { color: var(--h-text-muted) !important; }
+.nav-tabs > li > a:hover, .nav-tabs > li > a:focus,
+.custom-tab-1 .nav-tabs > li > a:hover, .custom-tab-1 .nav-tabs > li > a:focus { color: var(--h-text) !important; background: var(--h-surface-hover) !important; }
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus,
+.custom-tab-1 .nav-tabs > li.active > a, .custom-tab-1 .nav-tabs > li.active > a:hover, .custom-tab-1 .nav-tabs > li.active > a:focus { color: var(--h-brand) !important; background: var(--h-surface) !important; border-color: var(--h-border) !important; }
 .text-secondary, .text-body-secondary { color: var(--h-text-subtle) !important; }
 .form-select { min-height: 38px; color: var(--h-text); background-color: var(--h-surface) !important; border: 1px solid var(--h-input) !important; border-radius: var(--h-radius-sm); }
 .btn-close { filter: var(--h-close-filter, none); }

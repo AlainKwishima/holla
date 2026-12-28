@@ -245,33 +245,34 @@
 								<form role="form" class="form-horizontal" method="POST" id="frmEmail">
 									{% csrf_token %}
 									<div class="form-group">
-										<label class="col-lg-2 control-label">To</label>
+										<label class="col-lg-2 control-label" for="email_to">To</label>
 										<div class="col-lg-10">
-											<input type="text" name="email_to" placeholder="" id="inputEmail1" class="form-control">
+											<input type="text" name="email_to" id="email_to" class="form-control">
 										</div>
 									</div>
 									<div class="form-group">
-										<label class="col-lg-2 control-label">Cc</label>
+										<label class="col-lg-2 control-label" for="email_cc">Cc</label>
 										<div class="col-lg-10">
-											<input type="text" name="email_cc" placeholder="" id="cc" class="form-control">
+											<input type="text" name="email_cc" id="email_cc" class="form-control">
 										</div>
 									</div>
 									<div class="form-group">
-										<label class="col-lg-2 control-label">Subject</label>
+										<label class="col-lg-2 control-label" for="email_subject">Subject</label>
 										<div class="col-lg-10">
-											<input type="text" name="email_subject" placeholder="" id="inputPassword1" class="form-control">
+											<input type="text" name="email_subject" id="email_subject" class="form-control">
 										</div>
 									</div>
 									<div class="form-group">
-										<label class="col-lg-2 control-label">Message</label>
+										<label class="col-lg-2 control-label" for="email_message">Message</label>
 										<div class="col-lg-10">
-											<textarea class="textarea_editor form-control" rows="15" name="email_message" placeholder="Enter text ..."></textarea>
+											<textarea id="email_message" class="textarea_editor form-control" rows="15" name="email_message" placeholder="Enter text ..."></textarea>
 										</div>
 									</div>
 									<div class="form-group">
 										<div class="col-lg-offset-2 col-lg-10">
 											<div class="fileupload btn btn-info btn-anim mr-10"><i class="fa fa-paperclip"></i><span class="btn-text">attachments</span>
-												<input type="file" name="email_files" class="upload">
+													<label class="sr-only" for="email_files">Attach files</label>
+													<input type="file" id="email_files" name="email_files" class="upload">
 											</div>
 											
 											<button class="btn btn-success" type="submit">Send</button>
@@ -298,6 +299,12 @@
 	<!-- Bootstrap Wysuhtml5 Init JavaScript -->
 	<script src="{% static 'dist/js/bootstrap-wysuhtml5-data.js' %}"></script>
 	<script>
+		$(function(){
+			$('.bootstrap-wysihtml5-insert-link-url').attr('aria-label', 'Link URL');
+			$('.bootstrap-wysihtml5-insert-link-target').attr('aria-label', 'Open link in a new window');
+			$('.bootstrap-wysihtml5-insert-image-url').attr('aria-label', 'Image URL');
+		});
+
 		$('.mail').click(function(){
 			var name = $(this).data('mail');
 			var mail = {{emails | safe}}

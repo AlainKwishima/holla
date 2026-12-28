@@ -37,3 +37,39 @@ class CalendarEventMethodTests(TestCase):
         })
         self.assertEqual(response.status_code, 400)
         self.assertEqual(CalendarEvents.objects.count(), 0)
+
+    def test_offshift_screen_uses_existing_checkbox_workflow(self):
+        agent_role = Roles.objects.create(role_name='Agent')
+        agent = get_user_model().objects.create_user(
+            email='offshift-agent@example.invalid',
+            username='offshift-agent',
+            password='test-only-password',
+            role=agent_role,
+        )
+
+        response = self.client.get('/workforce/offshifts/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'data-usr="{agent.id}"')
+        self.assertContains(response, 'Agent off days')
+        self.assertNotContains(response, 'dchange(this)')
+        self.assertNotContains(response, 'New Shift')
+
+    def test_offshift_checkbox_post_updates_agent_days(self):
+        agent_role = Roles.objects.create(role_name='Agent')
+        agent = get_user_model().objects.create_user(
+            email='offshift-save@example.invalid',
+            username='offshift-save',
+            password='test-only-password',
+            role=agent_role,
+        )
+
+        response = self.client.post('/workforce/offshifts/', {
+            'usr': agent.id,
+            'day': 'Monday',
+            'action': '1',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        agent.refresh_from_db()
+        self.assertIn('Monday', agent.offdays)

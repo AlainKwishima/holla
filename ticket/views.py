@@ -73,6 +73,10 @@ class TicketListView(LoginRequiredMixin, ListView):
         status = self.request.GET.get('status')
         if status:
             queryset = queryset.filter(ticket_status=status)
+
+        sla_status = self.request.GET.get('sla_status')
+        if sla_status:
+            queryset = queryset.filter(sla_status=sla_status)
             
         # Filter by date range if provided
         daterange = self.request.GET.get('daterange')
@@ -97,12 +101,15 @@ class TicketListView(LoginRequiredMixin, ListView):
         # Filter by ticket id if provided
         ticket_id = self.request.GET.get('ticket_id')
         if ticket_id:
-            queryset = queryset.filter(id=ticket_id)
+            ticket_filter = Q(ticket_number__iexact=ticket_id)
+            if ticket_id.isdigit():
+                ticket_filter |= Q(pk=ticket_id)
+            queryset = queryset.filter(ticket_filter)
 
         # Filter by priority if provided
         priority = self.request.GET.get('priority')
         if priority:
-            queryset = queryset.filter(priority=priority)
+            queryset = queryset.filter(Q(ticket_priority=priority) | Q(priority=priority))
         
         # Search functionality
         search = self.request.GET.get('search')
@@ -122,7 +129,11 @@ class TicketListView(LoginRequiredMixin, ListView):
         # Add filter options to context
         context['status_filter'] = self.request.GET.get('status', '')
         context['priority_filter'] = self.request.GET.get('priority', '')
+        context['sla_filter'] = self.request.GET.get('sla_status', '')
         context['search_query'] = self.request.GET.get('search', '')
+        context['status_choices'] = Ticket.STATUS_CHOICES
+        context['priority_choices'] = Ticket.PRIORITY_CHOICES
+        context['sla_choices'] = Ticket.SLA_CHOICES
         
         # Add counts for sidebar
         # if self.request.user.is_staff or is_support_staff(self.request.user):

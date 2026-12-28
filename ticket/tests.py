@@ -47,3 +47,22 @@ class TicketPDFTests(TestCase):
     def test_invalid_ticket_status_returns_bad_request(self):
         response = self.client.post(reverse('update_ticket_status', args=[self.ticket.pk]), {'ticket_status': 'not-a-status'})
         self.assertEqual(response.status_code, 400)
+
+    def test_ticket_list_populates_and_applies_ticket_filters(self):
+        self.ticket.ticket_status = 'open'
+        self.ticket.ticket_priority = 'high'
+        self.ticket.sla_status = 'breached'
+        self.ticket.save(update_fields=['ticket_status', 'ticket_priority', 'sla_status'])
+
+        response = self.client.get(reverse('ticket_list'), {
+            'ticket_id': self.ticket.ticket_number,
+            'status': 'open',
+            'priority': 'high',
+            'sla_status': 'breached',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['paginator'].count, 1)
+        self.assertEqual(response.context['object_list'][0].pk, self.ticket.pk)
+        self.assertIn(('high', 'High'), response.context['priority_choices'])
+        self.assertIn(('breached', 'Breached SLA'), response.context['sla_choices'])
