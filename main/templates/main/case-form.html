@@ -17,15 +17,17 @@
   z-index: 99999 !important;
 }
 </style>
-<div class="modal bs-case-modal-lg pr-0" role="dialog" data-backdrop="static" aria-labelledby="case-modal-title" style="display: none;">
+<div class="modal bs-case-modal-lg pr-0" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="case-modal-title" aria-hidden="true" style="display: none;">
     <div class="col-md-11 col-sm-11 col-md-offset-1 modal-dialog-lg pr-0">
         <div class="modal-content mr-0" style="min-height: 100vh;height: fit-content; background-color: #fff;border:none;border-radius: 0px;">
             <div class="modal-header modal-default">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close create case dialog">×</button>
                 <div class="row">
-                    <h6 class="col-md-2  col-sm-12" id="case-modal-title"><span id="timer" class="pull-right text-warning" style="border:solid thin orange; padding: 2px 5px; border-radius:3px;">Time: 00:00</span></h6>
+                    <h2 class="modal-title col-md-2 col-sm-12" id="case-modal-title">Create a case</h2>
+                    <span id="timer" class="text-warning" role="status" aria-live="polite">Time: 00:00</span>
                     <div class="col-md-4  col-sm-12 hidden" id="ivrOptions"></div>
                     <div class="col-md-2 col-sm-12 pull-right">
-                        <select class="form-control select2" id="disposition" name="disposition" data-placeholder="Choose a Type" tabindex="1">
+                        <select class="form-control select2" id="disposition" name="disposition" aria-label="Call disposition" data-placeholder="Choose a Type" tabindex="1">
                             <option>-- Dispose --</option>
                             {% with dispositions="DISPOSITIONS"|choices %}
                             {% for disp in dispositions %}
@@ -156,7 +158,7 @@
                                                     </div>
                                                     <hr />
                                                     <div class="input-group">
-                                                        <input type="text" name="benGegNo" id="benGegNo" class="form-control" placeholder="Search">
+                                                        <input type="text" name="benGegNo" id="benGegNo" class="form-control" placeholder="Search by phone number" aria-label="Search historical cases by phone number">
                                                         <span class="input-group-btn">
                                                             <button type="button" id="searchCases" class="btn btn-default" aria-label="Search cases" style="padding: 2px 10px;"><i class="zmdi zmdi-search" aria-hidden="true"></i></button>
                                                         </span>
@@ -300,7 +302,7 @@
                                                         <div class="col-md-12 pt-10">
                                                             <div class="form-group">
                                                                 <label class="control-label mb-10" for="case_narrative">Description of Request :</label>
-                                                                <textarea class="form-control" rows="7" id="case_narrative" id="case_narrative" name="case_narrative"></textarea>
+                                                                <textarea class="form-control" rows="7" id="case_narrative" name="case_narrative"></textarea>
                                                             </div>
                                                         </div>
                                                         <!--/span-> 
@@ -500,8 +502,8 @@
                     <div class="row">                             
                         <div class="col-sm-12 col-lg-12">
                             <div class="actions pull-right">
-                                <button type="reset" class="btn btn-default">Cancel</button>
-                                <button type="submit" class="btn btn-success">Submit</button>
+                                <button type="button" data-dismiss="modal" class="btn btn-default holla-touch-target">Cancel</button>
+                                <button type="submit" class="btn btn-primary holla-touch-target">Submit case</button>
                             </div>
                         </div>
                     </div>

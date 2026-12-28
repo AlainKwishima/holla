@@ -1,222 +1,173 @@
 {% extends 'main/base.html' %}
 {% load static %}
+
 {% block content %}
-<div class="container-fluid">    
-    <!-- Row -->
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-default card-view">
-                <div class="panel-heading">
-                    <div class="pull-left">
-                        <h6 class="panel-title txt-dark">Agent Whitelist</h6>
-                    </div>
-                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Whitelist</button></span>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        <div class="table-wrap">
-                            <div class="table-responsive">
-                                <table id="datable_1" class="table table-hover display  pb-30" >
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Name</th>
-                                            <th>Phone</th>
-                                            <th>Type</th>
-                                            <th>Trans'</th>
-                                            <th>Franchise</th>
-                                            <th>District</th>
-                                            <th>Sector</th>
-                                            <th>Cell</th>
-                                            <th>Status</th>
-                                            <th>Created By</th>
-                                            <th>Date</th>
-                                            <th style="width:7%;">Action</th>
-                                        </tr>
-                                    </thead>
-                                    
-                                    <tfoot>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Name</th>
-                                            <th>Phone</th>
-                                            <th>Type</th>
-                                            <th>Trans'</th>
-                                            <th>Franchise</th>
-                                            <th>District</th>
-                                            <th>Sector</th>
-                                            <th>Cell</th>
-                                            <th>Status</th>
-                                            <th>Created By</th>
-                                            <th>Date</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </tfoot>
-                                    <tbody>
-                                        {% for wlist in whitelist %}
-                                        <tr>
-                                            <td>{{forloop.counter }}.</td>
-                                            <td>{{wlist.agent_name }}</td>
-                                            <td>{{wlist.agent_phone}}</td>
-                                            <td>{{wlist.agent_type}}</td>
-                                            <td>{{wlist.agent_transaction}}</td>
-                                            <td>{{wlist.agent_franchise}}</td>
-                                            <td>{{wlist.agent_district}}</td>
-                                            <td>{{wlist.agent_sector}}</td>
-                                            <td>{{wlist.agent_cell}}</td>
-                                            <td>{{wlist.agent_status}}</td>
-                                            <td>{{wlist.list_createdby.username}}</td>
-                                            <td>{{wlist.list_createdon}}</td>
-                                            <td class="text-center">
-                                                {% if wlist.agent_status.lower == 'active' %}
-                                                <button type="button" class="btn btn-danger btn-xs btn-round" data-title="Disable"><i class="fa fa-times"></i></button>
-                                                {% else %}
-                                                <button type="button" class="btn btn-success btn-xs btn-round" data-title="Enable"><i class="fa fa-check"></i></button>
-                                                {% endif %}
-                                                <button type="button" class="btn btn-primary btn-xs btn-round" data-title="Edit item"><i class="fa fa-edit"></i></button>
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
+<section class="holla-locations-page" aria-labelledby="agents-title">
+    <header class="holla-page-actions">
+        <div>
+            <h1 id="agents-title">Agent whitelist</h1>
+            <p>Manage approved caller numbers and their service areas.</p>
+        </div>
+        <button type="button" class="btn btn-primary holla-touch-target" data-toggle="modal" data-target="#agent-create-dialog">
+            <i class="fa fa-plus" aria-hidden="true"></i> Add approved number
+        </button>
+    </header>
+
+    <div class="holla-location-card">
+        {% if whitelist %}
+        <p class="holla-table-scroll-hint visible-xs">Swipe the table horizontally to see every column.</p>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Approved caller numbers. Scroll horizontally to view all columns.">
+            <table id="datable_1" class="table table-hover display pb-30">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Transaction</th>
+                        <th scope="col">Franchise</th>
+                        <th scope="col">District</th>
+                        <th scope="col">Sector</th>
+                        <th scope="col">Cell</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created by</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for agent in whitelist %}
+                    <tr>
+                        <td>{{ forloop.counter }}.</td>
+                        <td>{{ agent.agent_name|default:'—' }}</td>
+                        <td>{{ agent.agent_phone }}</td>
+                        <td>{{ agent.agent_type|default:'—' }}</td>
+                        <td>{{ agent.agent_transaction|default:'—' }}</td>
+                        <td>{{ agent.agent_franchise|default:'—' }}</td>
+                        <td>{{ agent.agent_district|default:'—' }}</td>
+                        <td>{{ agent.agent_sector|default:'—' }}</td>
+                        <td>{{ agent.agent_cell|default:'—' }}</td>
+                        <td>{{ agent.agent_status }}</td>
+                        <td>{{ agent.agent_createdby.username|default:'—' }}</td>
+                        <td>{{ agent.agent_createdon|date:'Y-m-d H:i'|default:'—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="holla-empty-state" role="status">
+            <span class="holla-empty-icon" aria-hidden="true"><i class="fa fa-phone"></i></span>
+            <h2>No approved numbers yet</h2>
+            <p>Add a caller number to create the first whitelist entry.</p>
+            <button type="button" class="btn btn-primary holla-touch-target" data-toggle="modal" data-target="#agent-create-dialog">Add approved number</button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="modal fade" id="agent-create-dialog" tabindex="-1" role="dialog" aria-labelledby="agent-create-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close add approved number dialog">×</button>
+                <h2 class="modal-title" id="agent-create-title">Add approved number</h2>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="agent-create-form" novalidate>
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-name">Name</label>
+                                <input type="text" name="agent_name" id="agent-name" class="form-control" maxlength="100" autocomplete="name">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-phone">Phone number</label>
+                                <input type="tel" name="agent_phone" id="agent-phone" class="form-control" maxlength="20" autocomplete="tel" required aria-describedby="agent-phone-help">
+                                <small id="agent-phone-help" class="help-block">Enter the caller number, including country code when available.</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-type">Type</label>
+                                <input type="text" name="agent_type" id="agent-type" class="form-control" maxlength="50" value="Agent">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-transaction">Transaction</label>
+                                <input type="text" name="agent_transaction" id="agent-transaction" class="form-control" maxlength="20">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-franchise">Franchise</label>
+                                <input type="text" name="agent_franchise" id="agent-franchise" class="form-control" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-district">District</label>
+                                <input type="text" name="agent_district" id="agent-district" class="form-control" maxlength="50" autocomplete="address-level2">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-sector">Sector</label>
+                                <input type="text" name="agent_sector" id="agent-sector" class="form-control" maxlength="50">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="agent-cell">Cell</label>
+                                <input type="text" name="agent_cell" id="agent-cell" class="form-control" maxlength="50">
                             </div>
                         </div>
                     </div>
-                </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary holla-touch-target">Save number</button>
+                        <button type="button" class="btn btn-default holla-touch-target" data-dismiss="modal">Cancel</button>
+                    </div>
+                    <p id="agent-create-status" class="sr-only" role="status" aria-live="polite"></p>
+                </form>
             </div>
         </div>
     </div>
 </div>
+{% endblock content %}
 
-
-
-    <!-- sample modal content -->
-    <div class="modal fade persons-modal pr-0" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
-        <div class="col-md-6 col-sm-6 col-md-offset-6 modal-dialog-lg pr-0">
-            <div class="modal-content pr-0" style="border-radius: 0px; height: 100vh; min-height: 480px;border: none;">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">New Whitelist</h5>
-                </div>
-                <div class="modal-body">
-                    
-					<!-- Row -->
-					<div class="row">
-						<div class="col-md-12">
-							<div class="panel panel-default card-view">
-								<div class="panel-wrapper collapse in">
-									<div class="panel-body">
-										<div class="row">
-											<div class="col-sm-12 col-xs-12">
-												<div class="form-wrap">
-                                                    <form method="POST" action="" id="frmCategories">
-                                                        {% csrf_token %}
-														<div class="form-body">
-															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Agent Details</h6>
-															<hr class="light-grey-hr"/>
-															<div class="row">
-																<div class="col-md-6">
-																	<div class="form-group">
-																		<label class="control-label mb-10">Name</label>
-																		<input type="text" name="agent_name" id="agent_name" class="form-control" placeholder="Agent Name" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Phone Number</label>
-																		<input type="text" name="agent_phone" id="agent_phone" class="form-control" placeholder="Agent Phone" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Type</label>
-																		<input type="text" name="agent_type" id="agent_type" class="form-control" placeholder="Agent Type" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Franchise</label>
-																		<input type="text" name="agent_franchise" id="agent_franchise" class="form-control" placeholder="Agent Franchise" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">District</label>
-																		<input type="text" name="agent_district" id="agent_district" class="form-control" placeholder="Agent District" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Sector</label>
-																		<input type="text" name="agent_sector" id="agent_sector" class="form-control" placeholder="Agent Sector" />
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Cell</label>
-																		<input type="text" name="agent_cell" id="agent_cell" class="form-control" placeholder="Agent Cell" />
-																	</div>
-																</div>
-																<!--/span-->
-															</div>
-															
-														</div>
-														<div class="form-actions mt-10">
-															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
-														</div>
-													</form>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>		
-						</div>
-					</div>
-					<!-- /Row -->
-                </div>
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
-                </div> -->
-            </div>
-            <!-- /.modal-content -->
-        </div>
-        <!-- /.modal-dialog -->
-    </div>
-    <!-- /.modal -->
-{%endblock content %}
 {% block scripts %}
-<!-- Data table JavaScript -->
 {% include 'main/common/datatables.html' %}
-<script>    
-    $('#frmCategories').on('submit',function(e){
-        e.preventDefault()
-        var frmData = new FormData(this)
-        // var txt = $('.textarea_editor').val()
-        // frmData.append('topictext',txt)
+<script>
+$(function() {
+    $('#agent-create-form').on('submit', function(event) {
+        event.preventDefault()
+        const form = this
+        const submitButton = form.querySelector('button[type="submit"]')
+        const status = document.getElementById('agent-create-status')
+        if (submitButton.disabled || !form.reportValidity()) return
+        submitButton.disabled = true
+        status.textContent = 'Saving approved number.'
 
-        $.ajax({"url":"",method:"POST",data:frmData,processData: false,contentType: false,})
-        .done(function(response){
-            swal({
-                    icon:'success',
-					title:"Success",
-					html: response.message,
-				}).then(function(res){window.location.reload()})
-        }).fail(function(response){
-           swal({
-                    icon:'error',
-					title: "Error",
-					html: response.message
-				});
+        $.ajax({
+            url: window.location.pathname,
+            method: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false
+        }).done(function(response) {
+            Swal.fire({icon: 'success', title: 'Number saved', text: response.message})
+                .then(function() { window.location.reload() })
+        }).fail(function(response) {
+            const error = response.responseJSON || {}
+            status.textContent = error.message || 'The number could not be saved.'
+            Swal.fire({icon: 'error', title: 'Could not save number', text: status.textContent})
+        }).always(function() {
+            submitButton.disabled = false
         })
     })
+})
 </script>
 {% endblock scripts %}

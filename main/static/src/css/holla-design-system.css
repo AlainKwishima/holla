@@ -110,7 +110,7 @@ body, .wrapper, .page-wrapper, .container-fluid { transition: background-color .
 .theme-switch { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 10px 4px; border: 1px solid var(--h-border); border-radius: 50%; background: var(--h-surface); color: var(--h-text); cursor: pointer; }
 .theme-switch:hover { border-color: var(--h-brand); color: var(--h-brand); }
 .auth-theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 1050; width: 42px; height: 42px; margin: 0; }
-.theme-switch:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--h-ring) 55%, transparent) !important; outline-offset: 2px; }
+.theme-switch:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid color-mix(in srgb, var(--h-ring) 55%, transparent) !important; outline-offset: 2px; }
 
 .fixed-sidebar-left { top: 60px; width: 250px; background: var(--h-sidebar) !important; border-right: 1px solid var(--h-border); box-shadow: none; }
 .fixed-sidebar-left .side-nav { background: var(--h-sidebar) !important; padding: 12px 10px 24px; }
@@ -170,6 +170,35 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .holla-empty-state h3 { margin: 12px 0 6px; color: var(--h-text); font-size: 18px; font-weight: 700; }
 .holla-empty-state p { margin: 0 auto; max-width: 480px; color: var(--h-text-subtle); }
 .holla-empty-icon { display: inline-grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; color: var(--h-brand); background: var(--h-info-bg); font-size: 22px; }
+.holla-filter-submit .form-group { padding-top: 25px; }
+.holla-table-scroll-hint { margin: 0 0 8px; color: var(--h-text-subtle); font-size: 12px; }
+.holla-case-table-state { padding: 20px 16px; color: var(--h-text-muted); text-align: left; }
+.holla-case-table-state h3 { margin: 0 0 6px; color: var(--h-text); font-size: 16px; font-weight: 700; }
+.holla-case-table-state p { margin: 0; color: var(--h-text-subtle); }
+.holla-documents-page, .holla-logs-page { max-width: 1120px; margin: 0 auto; }
+.holla-documents-heading, .holla-logs-heading { margin: 0 0 18px; }
+.holla-documents-heading h1, .holla-logs-heading h1, .holla-page-actions h1 { margin: 0 0 4px; color: var(--h-brand); font-size: 22px; font-weight: 700; line-height: 1.3; }
+.holla-documents-heading p, .holla-logs-heading p, .holla-page-actions p { margin: 0; color: var(--h-text-subtle); }
+.holla-document-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.holla-document-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; color: var(--h-text) !important; background: var(--h-surface); border: 1px solid var(--h-border); border-radius: var(--h-radius); box-shadow: var(--h-shadow); text-decoration: none !important; transition: border-color .16s ease, box-shadow .16s ease; }
+.holla-document-card:hover, .holla-document-card:focus-visible { border-color: var(--h-brand); box-shadow: var(--h-shadow-pop); }
+.holla-document-preview { display: grid; min-height: 174px; place-items: center; background: var(--h-surface-muted); }
+.holla-document-preview img { width: 92px; height: 114px; object-fit: contain; }
+.holla-document-copy { display: grid; gap: 4px; padding: 14px 16px; }
+.holla-document-copy strong { color: var(--h-text); font-size: 15px; }
+.holla-document-copy > span { color: var(--h-text-subtle); font-size: 12px; }
+.holla-page-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+.holla-page-actions > div { min-width: 0; }
+.holla-page-actions .btn { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.holla-location-card { min-width: 0; padding: 16px; color: var(--h-text); background: var(--h-surface); border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); box-shadow: var(--h-shadow); }
+.holla-case-metadata { text-align: right; }
+.bs-case-modal-lg #case-modal-title { margin: 0; font-size: 22px; line-height: 1.3; }
+.bs-case-modal-lg .modal-header > .close { position: relative; z-index: 2; color: var(--h-text); opacity: .8; }
+.bs-case-modal-lg .styled-fieldset { min-width: 0; padding: 14px; border: 1px solid var(--h-border); border-radius: var(--h-radius); }
+.bs-case-modal-lg .styled-fieldset legend { float: none; width: auto; margin: 0 0 12px; padding: 0 6px; color: var(--h-brand); font-size: 15px; font-weight: 700; }
+.holla-location-card .table { margin-bottom: 0; }
+.holla-log-viewer { max-height: calc(100svh - 240px); min-height: 180px; overflow: auto; margin: 0; padding: 16px; color: var(--h-text); background: var(--h-surface); border: 1px solid var(--h-border); border-radius: var(--h-radius); font-family: var(--h-mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.holla-logs-empty { background: var(--h-surface); border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); }
 .holla-profile-page { display: grid; max-width: 1160px; gap: 16px; margin: 0 auto; }
 .holla-profile-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .holla-profile-heading h1 { margin: 2px 0 4px; color: var(--h-text); font-size: 24px; font-weight: 700; line-height: 1.25; }
@@ -313,6 +342,12 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .holla-social-feed-page .chat-list-wrap .status { display: none; }
 .holla-social-feed-page .chat-body .holla-empty-state { margin: 20px 0; }
 @media (max-width: 767px) {
+  .holla-case-metadata { text-align: left; }
+  .bs-case-modal-lg .tab-struct.vertical-tab .ver-nav-tab { display: flex; float: none; width: 100%; min-height: 0 !important; margin: 0; border-bottom: 1px solid var(--h-border); }
+  .bs-case-modal-lg .tab-struct.vertical-tab .ver-nav-tab > li { flex: 1 1 0; float: none; min-width: 0; margin: 0; text-align: center; }
+  .bs-case-modal-lg .tab-struct.vertical-tab .ver-nav-tab > li > a { padding: 10px 4px; border-radius: 0; font-size: 12px; line-height: 1.3; }
+  .bs-case-modal-lg .tab-struct.vertical-tab .tab-content { width: 100%; margin-left: 0; overflow: visible; border-left: 0; }
+  .bs-case-modal-lg .tab-content { min-height: 0 !important; }
   .holla-profile-heading { align-items: flex-start; flex-direction: column; }
   .holla-profile-heading h1 { font-size: 22px; }
   .holla-profile-heading .btn { width: 100%; justify-content: center; }
@@ -422,6 +457,13 @@ hr, .light-grey-hr { border-color: var(--h-border) !important; }
   .auth-page .auth-form .col-sm-12 > div[style*="border:solid"] { padding: 16px !important; }
   .auth-page .auth-form .form-control { font-size: 16px; }
   .btn { min-height: 40px; }
+  .holla-touch-target { min-width: 44px; min-height: 44px; }
+  .holla-filter-submit .form-group { padding-top: 0; }
+  .holla-case-table-state { padding: 16px 12px; }
+  .holla-page-actions { align-items: stretch; flex-direction: column; }
+  .holla-page-actions .btn { justify-content: center; }
+  .holla-location-card { padding: 12px; }
+  .holla-log-viewer { max-height: calc(100svh - 260px); padding: 12px; font-size: 12px; }
   .table-responsive { border: 0; }
   .chat-cmplt-wrap { height: min(68vh, 640px); min-height: 400px; }
   .chat-cmplt-wrap .chat-box-wrap { flex-basis: 110px; width: 110px; }

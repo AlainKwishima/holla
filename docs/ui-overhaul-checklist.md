@@ -2,6 +2,8 @@
 
 Source: user-provided `design-system.md`, analyzed in `docs/design-system-analysis.md`. Scope: in-app screens only; email and PDF/print templates are excluded.
 
+**Status note:** This is the original design-foundation inventory. Its checked template items mean shared tokens/styles were wired in, not that every route has passed final visual and workflow review. The active page-by-page status is [`ui-migration-checklist.md`](./ui-migration-checklist.md); the UI overhaul is still in progress.
+
 ## Foundation
 
 - [x] Define semantic colors, typography fallbacks, spacing, radii, borders, shadows, control sizing, status tokens and focus states.
@@ -18,7 +20,7 @@ Source: user-provided `design-system.md`, analyzed in `docs/design-system-analys
 - [x] Route smoke check (20 routes across dashboard, calls, ticketing, sources, QA, forms, users, reports, workforce and wallboard): all returned HTTP 200 with the local admin test client.
 - [x] Render and inspect login, dashboard, ticket list, theme toggle and the initial source messaging state in Chrome.
 - [ ] Finish rendered visual checks for every page and mobile breakpoint. Chrome capture timed out during the final source-pane pass; the remaining pages were checked through Django route rendering.
-- [x] Run `manage.py test`: project currently discovers zero tests.
+- [x] Run `manage.py test`: the current suite has 70 passing tests. Passing tests do not replace the still-pending rendered review of every screen.
 
 ## Template inventory
 

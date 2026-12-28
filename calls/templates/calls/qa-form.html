@@ -11,19 +11,19 @@
 }
 </style>
 {% endblock %}
-<div class="modal bs-qa-modal-lg pr-0" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+<div class="modal bs-qa-modal-lg pr-0" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="qa-modal-title" aria-hidden="true" style="display: none;">
     <div class="col-md-11 col-sm-11 col-md-offset-1 modal-dialog-lg pr-0"><!-- col-md-offset-2 -->
-        <div class="modal-content" style=" border-radius: 0px;border:none;min-height: 100vh;">
+        <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                <h5 class="modal-title" id="myLargeModalLabel">Quality Analysis
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close quality analysis dialog">×</button>
+                <h2 class="modal-title" id="qa-modal-title">Quality Analysis
                     <small>
-                        <span class="pull-right mr-20"><audio controls style="height: 20px;" src=""  id="qaaudio"></audio><!--br><span class="label label-danger" style="font-size:10px;" id="audiomsg">Loading audio..</span--></span>
+                        <span class="pull-right mr-20"><audio controls aria-label="Call recording for quality analysis" style="height: 20px;" src=""  id="qaaudio"></audio><!--br><span class="label label-danger" style="font-size:10px;" id="audiomsg">Loading audio..</span--></span>
                         <span class="pull-right pr-20 text-warning mt-5" id="details"></span>
                     </small>
-                </h5>
+                </h2>
             </div>
-            <div class="modal-body" style="min-height: 89.3vh; height:fit-content;">
+            <div class="modal-body">
                 <!-- Row -->
                 <div class="row">
                     <div class="col-md-8 col-sm-12">
@@ -36,16 +36,16 @@
                                         <input type="hidden" name="direction" value="INBOUND" />
                                         <!-- DYNAMIC FORM FIELDS -->
                                         {% for section in sections %}
-                                        <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}">0</span>/{{section.field_max}} Marks)<br /></span></h3>
-                                        <fieldset name="fld{{section.id}}">
+                                        <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}-inbound">0</span>/{{section.field_max}} Marks)<br /></span></h3>
+                                        <fieldset name="fld{{section.id}}-inbound">
                                             <!-- /Row -->
                                             {% for field in section.fields %}
                                             {% if field.field_type__type_name == 'Textbox' %}
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label class="control-label mb-10">{{field.field_name}}</label>
-                                                        <textarea class="form-control" rows="7" required name="{{field.id}}"></textarea>
+                                                        <label class="control-label mb-10" for="qa-answer-{{field.id}}-inbound">{{field.field_name}}</label>
+                                                        <textarea class="form-control" id="qa-answer-{{field.id}}-inbound" rows="7" required name="{{field.id}}"></textarea>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
@@ -55,13 +55,13 @@
                                             <div class="row pt-5">
                                                <div class="col-md-10">
                                                     <div class="form-group">
-                                                        <label class="control-label">{{field.field_name}}(Max. {{field.field_max}})</label>
+                                                    <label class="control-label" for="qa-answer-{{field.id}}-inbound">{{field.field_name}} (max {{field.field_max}})</label>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
                                                 <div class="col-md-2">
                                                     <div class="input-group">
-                                                        <input type="{{field.field_type_name }}" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" placeholder="Score">
+                                                        <input type="{{field.field_type_name }}" id="qa-answer-{{field.id}}-inbound" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" aria-label="Score for {{field.field_name}}">
                                                     </div>
                                                 </div>
                                                 <!--/span-->
@@ -79,17 +79,17 @@
                                         {% csrf_token %}
                                         <input type="hidden" name="direction" value="OUTBOUND" />
                                         {% for section in sections_out %}
-                                        <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}">0</span>/{{section.field_max}} Marks)<br /></span></h3>
+                                        <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}-outbound">0</span>/{{section.field_max}} Marks)<br /></span></h3>
             
-                                        <fieldset name="fld{{section.id}}">
+                                        <fieldset name="fld{{section.id}}-outbound">
                                             <!-- /Row -->
                                             {% for field in section.fields %}
                                             {% if field.field_type__type_name == 'Textbox' %}
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label class="control-label mb-10">{{field.field_name}}</label>
-                                                        <textarea class="form-control" rows="7" required name="{{field.id}}"></textarea>
+                                                        <label class="control-label mb-10" for="qa-answer-{{field.id}}-outbound">{{field.field_name}}</label>
+                                                        <textarea class="form-control" id="qa-answer-{{field.id}}-outbound" rows="7" required name="{{field.id}}"></textarea>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
@@ -99,13 +99,13 @@
                                             <div class="row pt-5">
                                                <div class="col-md-10">
                                                     <div class="form-group">
-                                                        <label class="control-label">{{field.field_name}}(Max. {{field.field_max}})</label>
+                                                    <label class="control-label" for="qa-answer-{{field.id}}-outbound">{{field.field_name}} (max {{field.field_max}})</label>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
                                                 <div class="col-md-2">
                                                     <div class="input-group">
-                                                        <input type="{{field.field_type_name }}" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" placeholder="Score">
+                                                        <input type="{{field.field_type_name }}" id="qa-answer-{{field.id}}-outbound" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" aria-label="Score for {{field.field_name}}">
                                                     </div>
                                                 </div>
                                                 <!--/span-->

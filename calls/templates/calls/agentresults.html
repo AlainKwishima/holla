@@ -33,12 +33,12 @@
                                 <div class="row">
                                     <div class="col-lg-3">
                                         <div class="form-group mb-0">
-                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM" aria-label="Call date range" />
                                         </div>
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <select class="form-control select2" name="supervisor" aria-placeholder="Supervisors">
+                                            <select class="form-control select2" name="supervisor" aria-label="Supervisor">
                                                 <option value="">-- Supervisor --</option>
                                                 {% for dd in supervisors %}
                                                 <option value="{{dd}}">{{dd | getuser}}</option>
@@ -48,7 +48,7 @@
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <select class="form-control select2" name="agent">
+                                            <select class="form-control select2" name="agent" aria-label="Agent">
                                                 <option value="">-- Agent --</option>
                                                 {% for dd in agents %}    
                                                 <option value="{{dd}}">{{dd  | getuser}}</option>

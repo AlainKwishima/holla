@@ -26,9 +26,9 @@
 				<div class="clearfix"></div>
 			</div>
 			<div class="panel-wrapper collapse in">
-				<div class="panel-body" style="min-height: 81.8vh;">
+				<div class="panel-body">
 					<div class="row">
-						<div class="col-xs-7">
+						<div class="col-xs-12 col-sm-7">
 							<span class="txt-primary head-font inline-block capitalize-font mb-5">Reporter</span>
 							<address class="mb-15">
 								<span class="address-head mb-5">Name: {{case.case_reporter.firstname }} {{ case.case_reporter.lastname }} </span><br />
@@ -41,7 +41,7 @@
 						<!-- <div class="col-xs-3 pt-20">
 							<img src="{% static 'dist/img/logo.png' %}" alt="logo" width="240px"/>
 						</div> -->
-						<div class="col-xs-5 text-right">
+						<div class="col-xs-12 col-sm-5 holla-case-metadata">
 							<!-- <span class="txt-primary head-font inline-block capitalize-font mb-5">Case</span> -->
 							<address class="mb-15">
 								<h6 class="txt-primary">Case No: # {{case.case_number}}</h6>
@@ -62,7 +62,7 @@
 									<table class="table table-bordered">
 										<tbody class="case_profile">
 											<tr>
-												<th>Category:</th>
+											<th scope="row">Category:</th>
 												<td class="txt-primary">{{case.case_category.category_name}}</td>
 											</tr>
 											<tr>
@@ -85,9 +85,9 @@
 									<table class="table table-bordered">
 										<tbody class="case_profile">
 											<tr>
-												<th>Status:</th>
+												<th scope="row">Status:</th>
 												<td class="txt-primary">{{case.case_status.category_name}}</td>
-												<th>Urgency:</th>
+												<th scope="row">Urgency:</th>
 												<td class="txt-primary">{{case.case_priority.category_name}}</td>
 											</tr>
 											{% if case.case_status.id == 7 %}

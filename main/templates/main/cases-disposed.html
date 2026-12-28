@@ -37,19 +37,19 @@
                                     <div class="form-wrap mt-10">
                                         <form>
                                             <div class="row">
-                                                <div class="col-lg-3">
+                                                <div class="col-lg-3 col-md-6">
                                                     <div class="form-group mb-0">
-                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
-                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                        <label class="control-label mb-10" for="disposed-daterange">Date range</label>
+                                                        <input type="text" class="form-control input-daterange-timepicker" id="disposed-daterange" name="daterange" placeholder="Choose date range" autocomplete="off"/>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-3">
+                                                <div class="col-lg-3 col-md-6 holla-filter-submit">
                                                     <div class="form-group mb-0">
-                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                        <button type="submit" class="btn btn-success holla-touch-target">Apply filters</button>
                                                     </div>
                                                 </div>
                                                 <div class="col-lg-3 pull-right">
-                                                    <span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio><br><span class="label label-danger hidden" style="font-size:10px;" id="audiomsg">Loading audio..</span></span>
+                                                    <span class="pull-right mr-20"><label class="sr-only" for="qaaudio">Case recording playback</label><audio controls preload="none" id="qaaudio" hidden></audio><span class="label label-info hidden" id="audiomsg" role="status" aria-live="polite"></span><span id="daudio"></span></span>
                                                 </div>
                                             </div>
                                         </form>
@@ -63,7 +63,8 @@
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
                         <div class="table-wrap">
-                            <div class="table-responsive">
+                            <p class="holla-table-scroll-hint visible-xs">Swipe the table horizontally to see every column.</p>
+                            <div class="table-responsive" tabindex="0" role="region" aria-label="Disposed cases table. Scroll horizontally to view all columns.">
                                 <table id="datable_1" class="table table-hover display  pb-30" >
                                     <thead>
                                         <tr>
@@ -108,8 +109,8 @@
                                             </td>
                                             <td>{{case.case_createdon}}</td>
                                             <td class="text-center">
-                                                {% if case.case_details.case_source == '2' %}
-                                                <button class="btn btn-success btn-icon-anim btn-circle audiolisten" data-callid="{{case.case_call.id}}"  data-phone="{{case.case_call.src}}" data-caseid="{{case.id}}" title="Listen More"><i class="glyphicon glyphicon-volume-up"></i></button>
+                                                {% if case.case_details.case_source == '2' and case.case_call %}
+                                                <button type="button" class="btn btn-success btn-icon-anim btn-circle audiolisten" data-callid="{{case.case_call.id}}" data-phone="{{case.case_call.src}}" data-caseid="{{case.id}}" aria-label="Play recording for case {{case.case_number}}" title="Play case recording"><i class="glyphicon glyphicon-volume-up" aria-hidden="true"></i></button>
                                                 {% endif %}
                                             </td>
                                         </tr>
@@ -166,28 +167,51 @@ $('.audiolisten').click(function(e){
     var clid = $(this).data('callid')
     var phone = $(this).data('phone')
     var qaudio = document.getElementById("qaaudio")
+    var button = $(this)
+    var status = document.getElementById('audiomsg')
+    var download = document.getElementById('daudio')
+    button.prop('disabled', true).attr('aria-busy', 'true')
+    status.textContent = 'Loading recording…'
+    status.classList.remove('hidden', 'label-danger')
+    status.classList.add('label-info')
 
-    fetch(`/calls/audio/${clid}/`)
-    .then(response => response.blob())
-    .then(blob => {
-        const audioUrl = URL.createObjectURL(blob);
-        qaudio.src = audioUrl;
-        qaudio.play();
-        $("#daudio").remove()
-        $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + phone + '.wav" ><i class="fa fa-download" title="Download"></i></a>')  
+    fetch(`/calls/audio/${encodeURIComponent(clid)}/`)
+    .then(response => {
+        if(!response.ok) throw new Error('Recording request failed')
+        return response.blob()
     })
-    .catch(error =>{
-        console.error("Error loading audio:", error);
-        // $("#audiomsg").removeClass("hidden")
-        // $("#daudio").after('<span id="audiomsg" class="text text-danger">Failed to load audio file.</span>')
-        
-        Swal.fire({
-            title: "Error",
-            text: "Failed to load audio file.",
-            icon: "error",
-            button: "OK",
-        });
-    });
+    .then(blob => {
+        if(!blob.size) throw new Error('Recording is empty')
+        if(qaudio.dataset.objectUrl) URL.revokeObjectURL(qaudio.dataset.objectUrl)
+        const audioUrl = URL.createObjectURL(blob)
+        qaudio.dataset.objectUrl = audioUrl
+        qaudio.src = audioUrl
+        qaudio.hidden = false
+        qaudio.load()
+        qaudio.play().catch(() => {})
+        download.replaceChildren()
+        const link = document.createElement('a')
+        link.href = audioUrl
+        link.download = `${document.body.dataset.username || 'holla'}-${clid}-${phone || 'recording'}.wav`
+        link.className = 'btn btn-link holla-touch-target'
+        link.setAttribute('aria-label', `Download recording for case ${$(button).data('caseid')}`)
+        const icon = document.createElement('i')
+        icon.className = 'fa fa-download'
+        icon.setAttribute('aria-hidden', 'true')
+        link.append(icon)
+        download.append(link)
+        status.textContent = 'Recording loaded.'
+        status.classList.remove('label-info')
+        status.classList.add('label-success')
+    })
+    .catch(() => {
+        status.textContent = 'Recording could not be loaded. Try again or contact your administrator.'
+        status.classList.remove('label-info')
+        status.classList.add('label-danger')
+    })
+    .finally(() => {
+        button.prop('disabled', false).removeAttr('aria-busy')
+    })
     
     // var qaudio = document.getElementById("qaaudio")
     // var path = qaudio.getAttribute("data-fl")

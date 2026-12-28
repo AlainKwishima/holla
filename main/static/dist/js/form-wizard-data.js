@@ -517,29 +517,46 @@ $(function(){
 		if(!regno) return false
 
 		$.ajax({"url":'/api/cases/',method:"GET",data:{"search":regno},contentType: false}).done(function(response){
-				var ben_data = 'No data found!'
-				if(response.results.length > 0){
-					ben_data = '<table class="table"><tr>\
-									<th>Case ID</td>\
-									<th>Case Category</td>\
-									<th>Case Status</td>\
-									<th>Case Priority</td>\
-							</tr>'
-					response.results.forEach(function(thecase){
-						
-						ben_data +=	'<tr>\
-									<td><a href="/cases/' + thecase.id + '/">' + thecase.case_number + '</a></td>\
-									<td>' + thecase.case_category.category_name + '</td>\
-									<td>' + thecase.case_status.category_name + '</td>\
-									<td>' + thecase.case_priority.category_name + '</td>\
-							</tr>'
-					})
-								
-					ben_data +=	'</table>'
-				}
-				document.getElementById('historical_cases').innerHTML  = ben_data
+			var container = document.getElementById('historical_cases')
+			while (container.firstChild) container.removeChild(container.firstChild)
+			if (response.results && response.results.length) {
+				var table = document.createElement('table')
+				table.className = 'table'
+				var head = table.createTHead().insertRow()
+				;['Case ID', 'Case Category', 'Case Status', 'Case Priority'].forEach(function(title) {
+					var cell = document.createElement('th')
+					cell.scope = 'col'
+					cell.textContent = title
+					head.appendChild(cell)
+				})
+				var body = table.createTBody()
+				response.results.forEach(function(thecase) {
+					var row = body.insertRow()
+					var caseCell = row.insertCell()
+					var link = document.createElement('a')
+					link.href = '/cases/' + encodeURIComponent(thecase.id) + '/'
+					link.textContent = thecase.case_number || 'Open case'
+					caseCell.appendChild(link)
+					;[
+						thecase.case_category && thecase.case_category.category_name,
+						thecase.case_status && thecase.case_status.category_name,
+						thecase.case_priority && thecase.case_priority.category_name
+					].forEach(function(value) { row.insertCell().textContent = value || '—' })
+				})
+				container.appendChild(table)
+			} else {
+				var empty = document.createElement('p')
+				empty.textContent = 'No matching cases found.'
+				container.appendChild(empty)
+			}
 		}).fail(function(response){
-				document.getElementById('historical_cases').innerHTML  = '<div class="alert alert-danger">'+ response.responseJSON.message + '</div>'
+			var error = document.createElement('p')
+			error.className = 'alert alert-danger'
+			error.setAttribute('role', 'alert')
+			error.textContent = (response.responseJSON && response.responseJSON.message) || 'Case history could not be loaded.'
+			var container = document.getElementById('historical_cases')
+			while (container.firstChild) container.removeChild(container.firstChild)
+			container.appendChild(error)
 		})
 	})
 });

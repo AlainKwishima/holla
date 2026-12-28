@@ -1057,7 +1057,7 @@ def locations(request,action=False):
                 qobj = Q(provinces__icontains=query) | Q(districts__icontains=query)
                 locations_query = locations_query.filter(qobj)
             results = (
-                locations_query.values('provinces', 'districts')
+                locations_query.exclude(provinces='').exclude(districts='').values('provinces', 'districts')
                 .annotate(id=Min('id'))
                 .values('id', 'provinces', 'districts')
                 .order_by('provinces', 'districts')
@@ -1071,39 +1071,41 @@ def locations(request,action=False):
             data["message"] = "Error: %s " % str(e.args[0])
         return JsonResponse(data,safe=False,status=code)
     
-    if request.GET.get('level',False):
-        level = request.GET.get('level')
-        if level == 'province':
-            data['locations'] = list(Locations.objects.filter(provinces=request.GET.get('provinces')).values('districts').distinct())
-        if level == 'district':
-            data['locations'] = list(Locations.objects.filter(provinces=request.GET.get('provinces'),districts=request.GET.get('districts')).values('sectors').distinct())
-       
-        if level == 'sector':
-            data['locations'] = list(Locations.objects.filter(provinces=request.GET.get('provinces'),districts=request.GET.get('districts'),sectors=request.GET.get('sectors')).values('cells').distinct())
-        if level == 'cell':
-            data['locations'] = list(Locations.objects.filter(provinces=request.GET.get('provinces'),districts=request.GET.get('districts'),sectors=request.GET.get('sectors'),cells=request.GET.get('cells')).values('villages').distinct())
-        return JsonResponse(data,safe=False)
+    level = request.GET.get('level')
+    if level:
+        hierarchy = {
+            'province': ('districts', ('provinces',)),
+            'district': ('sectors', ('provinces', 'districts')),
+            'sector': ('cells', ('provinces', 'districts', 'sectors')),
+            'cell': ('villages', ('provinces', 'districts', 'sectors', 'cells')),
+        }
+        if level not in hierarchy:
+            return JsonResponse({'locations': []}, status=400)
+        field, parent_fields = hierarchy[level]
+        filters = {name: request.GET.get(name, '') for name in parent_fields}
+        data['locations'] = list(
+            Locations.objects.filter(**filters).exclude(**{field: ''})
+            .values(field).distinct().order_by(field)
+        )
+        return JsonResponse(data, safe=False)
     # check if user submitted details
     if request.method == 'POST' and not action:
+        location_data = {
+            field: request.POST.get(field, '').strip()
+            for field in ('provinces', 'districts', 'sectors', 'cells', 'villages')
+        }
+        if not location_data['provinces']:
+            return JsonResponse({'message': 'Enter a province.'}, status=400)
+        if Locations.objects.filter(**location_data).exists():
+            return JsonResponse({'message': 'This location path already exists.'}, status=409)
         try:
-            location = Locations()
-            location.location_code = random.randint(10,99)
-            location.location_name = request.POST.get('location_name')
-            location.location_name = request.POST.get('location_name')
-            parent = request.POST.get('parent_location')
-            
-            if not (parent == 'NA' or parent == None):
-                location.category_parent = Locations.objects.get(pk=request.POST.get('parent_location'))
-            location.location_status = 'Active'
+            Locations.objects.create(**location_data)
+        except Exception:
+            logger.exception('Could not save a location path')
+            return JsonResponse({'message': 'The location could not be saved. Try again.'}, status=500)
+        return JsonResponse({'message': 'Location path saved.'}, status=201)
 
-            location.save()
-            data['message'] = "Location created successfully"
-            
-        except Exception as e:
-            data['message'] = "Could not create location %s " % str(e.args[0])
-
-    first_location_ids = Locations.objects.values('cells').annotate(first_id=Min('id')).values('first_id')
-    data['locations'] = Locations.objects.filter(id__in=Subquery(first_location_ids)).order_by('cells', 'id')
+    data['locations'] = Locations.objects.all().order_by('provinces', 'districts', 'sectors', 'cells', 'villages')
     return render(request, 'main/locations.html',data)
 
 
@@ -1229,44 +1231,55 @@ def categories(request,action=False):
                 code = 500
                 data['message'] = 'Could not update category: %s ' % e.args[0]
         else:
-            cats = list(request.POST.get('category_name').split(","))
-            cm = 'Categories' if len(cats) > 1 else 'Category'
+            requested_names = list(dict.fromkeys(
+                name.strip() for name in request.POST.get('category_name', '').split(',') if name.strip()
+            ))
+            if not requested_names:
+                return JsonResponse({'message': 'Enter at least one category name.'}, status=400)
+            if any(len(name) > 100 for name in requested_names):
+                return JsonResponse({'message': 'Category names must be 100 characters or fewer.'}, status=400)
+
+            parent = None
+            parent_id = request.POST.get('parent_category', '')
+            if parent_id and parent_id != 'NA':
+                parent = Categories.objects.filter(pk=parent_id, category_status='Active').first()
+                if parent is None:
+                    return JsonResponse({'message': 'Choose an active parent category.'}, status=400)
+
+            created_count = 0
             data['fails'] = []
-            code = 500
-            for cat in cats:
-                if not cat == "":
-                    try:
-                        exists = False
-                        try:
-                            exists = Categories.filter(category_name=cat,parent_category=parent)
-                        except Exception as e:
-                            message = "Doesn't Exist"
+            for category_name in requested_names:
+                try:
+                    _, created = Categories.objects.get_or_create(
+                        category_name=category_name,
+                        category_parent=parent,
+                        defaults={
+                            'category_code': random.randint(10, 99),
+                            'category_status': 'Active',
+                        },
+                    )
+                    if created:
+                        created_count += 1
+                    else:
+                        data['fails'].append({
+                            'category': category_name,
+                            'message': 'A category with this name already exists under the selected parent.',
+                        })
+                except Exception:
+                    logger.exception('Could not create category %s', category_name)
+                    data['fails'].append({
+                        'category': category_name,
+                        'message': 'This category could not be saved.',
+                    })
 
-                        if not exists:
-                            try:
-                                category = Categories()
-                                category.category_code = random.randint(10,99)
-                                category.category_name = cat
-                                parent = request.POST.get('parent_category',False)
-
-                                if parent and not parent == 'NA':
-                                    category.category_parent = Categories.objects.get(pk=request.POST.get('parent_category'))
-
-                                category.category_status = 'Active'
-
-                                # if(category.is_valid()):
-                                category.save()
-                                data['message'] = "%s created successfully" % cm
-                                code=201
-                            except Exception as e:
-                                data['fails'].append({'category':cat,'message':e.args[0]})
-                        else:
-                            data['fails'].append(cat)
-
-                    except Exception as e:
-                        # data['message'] = f'Could not create category {0} ',e.args[0]
-                        # code = 500
-                        data['message'] = 'Could not create category, confirm duplicates'
+            data['created'] = created_count
+            if created_count:
+                code = 201
+                noun = 'category' if created_count == 1 else 'categories'
+                data['message'] = f'Created {created_count} {noun}.'
+            else:
+                code = 409
+                data['message'] = 'No categories were created. Check the names and selected parent.'
             
         return JsonResponse(data,status=code)
         # Getting the category lists
@@ -1322,27 +1335,35 @@ def whitelist(request,action=False):
     
     # for posted forms
     if request.method == 'POST' and not action:
+        field_limits = {
+            'agent_name': 100,
+            'agent_phone': 20,
+            'agent_type': 50,
+            'agent_transaction': 20,
+            'agent_franchise': 100,
+            'agent_district': 50,
+            'agent_sector': 50,
+            'agent_cell': 50,
+        }
+        agent_data = {
+            field: request.POST.get(field, '').strip()
+            for field in field_limits
+        }
+        agent_data['agent_type'] = agent_data['agent_type'] or 'Agent'
+        if not agent_data['agent_phone']:
+            return JsonResponse({'message': 'Enter a phone number.'}, status=400)
+        if any(len(value) > field_limits[field] for field, value in agent_data.items()):
+            return JsonResponse({'message': 'One or more fields exceed the allowed length.'}, status=400)
         try:
-            wlist = Agents()
-            wlist.agent_name = request.POST.get('agent_name')
-            wlist.agent_phone = request.POST.get('agent_phone')
-            wlist.agent_createdby = request.user
-            wlist.agent_franchise =  request.POST.get('agent_franchise')
-            wlist.agent_status = 'Active'
-            wlist.agent_district = request.POST.get('agent_district')
-            wlist.agent_sector = request.POST.get('agent_sector')
-            wlist.agent_cell = request.POST.get('agent_cell')
-            wlist.agent_type = request.POST.get('agent_type')
-            # if(category.is_valid()):
-            wlist.save()
-            data['message'] = "Number white listed successfully"
-            code=201
-            
-        except Exception as e:
-            code = 500
-            data['message'] = f'Could not create white list {0} ',e.args[0]
-        
-        return JsonResponse(data,status=code)
+            Agents.objects.create(
+                **agent_data,
+                agent_createdby=request.user,
+                agent_status='Active',
+            )
+        except Exception:
+            logger.exception('Could not create an approved caller number')
+            return JsonResponse({'message': 'The number could not be saved. Try again.'}, status=500)
+        return JsonResponse({'message': 'Number added to the whitelist.'}, status=201)
     
     data['whitelist'] = Agents.objects.all().order_by('-id')
     return render(request, 'main/whitelist.html',data)

@@ -7,7 +7,7 @@
             <div class="panel">
                 <div class="panel-heading">
                     <div class="pull-left">
-                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                        <h1 class="panel-title txt-dark">{{title}}</h1>
                     </div>
                     <div class="clearfix"></div>
                 </div>
@@ -15,18 +15,21 @@
                     <div class="panel panel-default card-view">
                         <div class="panel-body">
                             <div class="table-wrap">
-                                <div class="table-responsive">
+                                <p class="holla-table-scroll-hint visible-xs">Swipe the table horizontally to see every column.</p>
+                                <div class="table-responsive" tabindex="0" role="region" aria-label="Blacklisted caller numbers. Scroll horizontally to view all columns.">
                                     <table id="datable_1" class="table table-hover display  pb-30" >
                                         <thead>
-                                            <th>#</th>
-                                            <th>Phone Number</th>
-                                            <th>Listed By</th>
-                                            <th>List Date</th>
-                                            <th>Status</th>
-                                            <th>Comment</th>
-                                            <th>Status Date</th>
-                                            <th>Status By</th>
-                                            <th>Action</th>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Phone Number</th>
+                                                <th scope="col">Listed By</th>
+                                                <th scope="col">List Date</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Comment</th>
+                                                <th scope="col">Status Date</th>
+                                                <th scope="col">Status By</th>
+                                                <th scope="col">Action</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             {% for listitem in blacklist %}
@@ -41,24 +44,26 @@
                                                 <td>{{listitem.black_status_by}}</td>
                                                 <td>
                                                     {% if listitem.black_status == 1 %}
-                                                    <button class="btn btn-xs btn-success ml-5 whitelist" data-id="{{listitem.id}}" type="button" title="Whitelist"><i class="fa fa-check"></i></button>
+                                                    <button class="btn btn-xs btn-success ml-5 whitelist holla-touch-target" data-id="{{listitem.id}}" type="button" title="Whitelist" aria-label="Remove {{ listitem.black_number }} from blacklist"><i class="fa fa-check" aria-hidden="true"></i></button>
                                                     {% else %}
-                                                    <button class="btn btn-xs bg-dark ml-5 blacklist" data-id="{{listitem.id}}" type="button" title="Blacklist"><i class="fa fa-times"></i></button>
+                                                    <button class="btn btn-xs bg-dark ml-5 blacklist holla-touch-target" data-id="{{listitem.id}}" type="button" title="Blacklist" aria-label="Add {{ listitem.black_number }} to blacklist"><i class="fa fa-times" aria-hidden="true"></i></button>
                                                     {% endif %}
                                                 </td>
                                             </tr>
                                             {% endfor %}
                                         </tbody>
                                         <tfoot>
-                                            <th>#</th>
-                                            <th>Phone Number</th>
-                                            <th>Listed By</th>
-                                            <th>List Date</th>
-                                            <th>Status</th>
-                                            <th>Comment</th>
-                                            <th>Status Date</th>
-                                            <th>Status By</th>
-                                            <th>Action</th>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Phone Number</th>
+                                                <th scope="col">Listed By</th>
+                                                <th scope="col">List Date</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Comment</th>
+                                                <th scope="col">Status Date</th>
+                                                <th scope="col">Status By</th>
+                                                <th scope="col">Action</th>
+                                            </tr>
                                         </tfoot>
                                     </table>
                                 </div>

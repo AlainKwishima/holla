@@ -10,7 +10,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] Sign-in and reset-password rebuilt with Tailwind utilities; dashboard empty states, error-page layouts, and ticket shell use the shared tokens. Responsive browser review is still in progress.
 - [x] Sidebar active states now match exact named routes and route parameters; verified dashboard, sources, case list, escalation, reports, and settings paths.
 - [x] Compile every Django template; repaired missing template filters and tag-library load
-- [x] Existing Django suite: 59 tests pass after adding regression coverage for form metadata, user edit/profile access, ticket filters, and off-day updates
+- [x] Existing Django suite: 70 tests pass, including regression coverage for form metadata, user edit/profile access, ticket filters, off-day updates, category creation/duplicate handling, location paths, whitelist creation/validation, and unconfigured call QA pages
 - [~] OTP screen template compiled, but its routes remain disabled in the existing URL configuration. Routing and OTP policy were left unchanged.
 
 ## Current verification note
@@ -19,13 +19,13 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - `git diff --check`: passed.
 - Django template compile pass: 113 templates compiled with zero syntax/filter errors after correcting the audit findings.
 - Django route smoke checks: login/reset returned 200 and the custom 404 returned 404. The Tailwind asset was served by the local server in the earlier runtime check.
-- Django test suite: 59 passed after adding form metadata update/list, user edit/profile access, ticket filter, and off-day update regression tests; tests were run with `TICKETTHREAD=1` to suppress external polling.
+- Django test suite: 70 passed after adding category, location, whitelist, and call QA regression tests. Local tests still log the unavailable email server and an incomplete ticket-sync URL; those integrations require staging validation.
 - Django `check`: passed with `DYLD_FALLBACK_LIBRARY_PATH` including Homebrew GLib/Pango/Cairo so WeasyPrint can load its native libraries.
 - Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated page-by-page visual and workflow review remains pending; representative route checks do not mark every screen complete.
 - Safe local page GET smoke pass: dashboard, cases, calls, sources, ticket, user, report, workforce, and form screens rendered with 200 responses. `/passwordreset/` redirected as expected for an authenticated user; `/sources/contacts/` is POST-only and returned 405. Email and Twitter source views logged unavailable local external services but returned 200; survey view returned 200 while logging that no survey record exists. These integrations/data conditions still need staging verification.
 - Representative desktop and mobile rendering check (dashboard, cases, calls, WhatsApp, Facebook, email, tickets, users, reports, workforce, and forms): all returned the authenticated application shell and had no horizontal overflow at 390px or 1440px.
 - WhatsApp short-screen follow-up: at 390×844, 756×469, 680×600, and 1440×900 there was no horizontal overflow. The composer is fully visible above the page footer at all four sizes after overriding the legacy global absolute positioning of HTML footers. The mobile drawer still opens, Escape closes it, and focus returns to the toggle.
-- Latest post-change verification: `manage.py check` passed, all 59 Django tests passed, all 113 templates compiled, both checked first-party JavaScript files passed `node --check`, Tailwind rebuilt, and `git diff --check` passed.
+- Latest post-change verification: `manage.py check` passed, all 70 Django tests passed, all 113 templates compiled, checked first-party JavaScript files passed `node --check`, Tailwind rebuilt, and `git diff --check` passed.
 - Shared dialog accessibility check: case and survey dialogs now have distinct title IDs instead of colliding on every page; SMS, WhatsApp, and email dialogs have real, uniquely identified title headings. Rendered checks on user profile, form list, WhatsApp, SMS, email, and shifts found no duplicate IDs, missing `aria-labelledby` targets, or horizontal overflow at 390px and 1440px.
 - Form metadata edit path: the view and rendered edit control have regression coverage; the current local database has no saved forms, so live browser verification covered the empty state and create dialog, not a populated edit dialog. Verify that interaction with staging data.
 - Additional active-page DOM audit found and corrected duplicate ticket filter IDs, an unnamed ticket detail dialog, duplicate report table/filter/timer IDs, and the off-shifts dialog that posted fields the view did not accept. Ticket filters now use real model choices and supported query fields; off days remain editable through the existing checkboxes. Regression tests cover ticket filters and off-day updates.
@@ -36,6 +36,18 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Latest mobile and desktop pass confirmed no overflow or duplicate IDs on Settings, Contacts, Knowledge, and Wallboard. Endpoint/trunk row controls were misleading “Edit” actions wired to the endpoint-create dialog; they are now disabled and named because this backend has no update operation. Contacts address/town and Knowledge attachment controls have connected labels. Both telephony auth password fields are now masked and labelled.
 - The shared in-call icon actions now expose explicit accessible names. Settings still has six such controls in the hidden shared call widget; they were confirmed to be unrelated to the disabled endpoint/trunk rows.
 - Knowledge now shows a clear no-selection message when there are no saved topics; before this, the page requested `/knowledge/undefined/` on an empty database.
+- Cases and Disposed Cases pass: filter controls have associated labels, mobile table regions are keyboard-scrollable with a visible swipe hint, and Cases now reports loading, empty, and retryable failure states. Dynamic case values are inserted as text nodes; a mocked response containing image/SVG markup created zero injected elements. A rapid filter change aborts the previous request.
+- Categories pass: the create dialog labels its fields, exposes the comma-separated name behavior, validates the 100-character limit, and has working Cancel/close controls. Duplicate and invalid-parent responses now return clear JSON, including partial-success counts; create/duplicate/validation behavior is covered by tests. The modal opened and closed correctly at mobile and desktop widths.
+- Shared dialog state now follows visibility: open modals expose `aria-hidden="false"` and `aria-modal="true"`, then return to hidden state on close. Case details and category dialogs were verified open and closed in the browser.
+- Locations now edits the actual five location model fields, rejects blank provinces and duplicate paths, filters blank children from cascading options, and shows an empty state. The template no longer advertises fake Import/Edit/View/Delete actions that had no implementation. Location create, duplicate, required-field, and hierarchy option behavior is covered by tests.
+- Documentation now presents only the two PDFs that exist in static storage, with clear headings, token-based cards, and safe new-tab links. Logs now has a named, keyboard-scrollable token surface with wrapped long lines and a useful empty state instead of a black full-page text dump.
+- Agent whitelist now displays the model's actual creator and creation time, includes all supported model fields in a labelled create dialog, and removes enable/edit buttons that have no backend action. Its POST validates required phone and model field lengths; create and validation behavior is covered by regression tests.
+- Case detail and QA detail partials now stack reporter metadata on narrow screens and no longer force an oversized minimum height inside a dialog. Attachment links opened in a new tab use `noopener noreferrer`. The shared survey dialog's Cancel control now closes the dialog explicitly.
+- The shared case form now has an accessible modal title, labelled disposition and historical search controls, associated field labels, and a working Cancel close action. Historical case results and errors are built with text nodes rather than inserting API data as HTML.
+- Call screens were revisited at 390px and 1440px. The shared case dialog opens with named fields and closes cleanly; call filter controls have accessible names; repeated QA dialog titles no longer collide. QA Analyze and Results show a setup message instead of returning 500 when the two expected forms are absent. The local database has no QA forms or call records, so populated review workflows remain staging-dependent.
+- `calls/callbacks.html`, `calls/calls-voicemail.html`, and `calls/review.html` have no reachable route/render flow. The `qadir` URL pattern is shadowed by the earlier identical `qa/<str:action>/` pattern. They are marked unreachable rather than represented as supported screens.
+- The `choices.html` file has no URL pattern or navigation link. It is an unused legacy template, not a reachable in-app page; no placeholder actions were made live.
+- The Freshdesk `tags.html` template also has no URL pattern or navigation link. Its sync/current-category scripts target legacy behavior and are not reachable through this app; no incomplete legacy screen is presented as a supported workflow.
 - Navigation accessibility pass: icon-only sidebar links now expose their translated labels, collapse toggles announce their controlled panel, the decorative clock is no longer an empty link, and the notification icon has a name. This pass adds no visual styling; drawer keyboard behavior is covered by the earlier runtime check.
 - Targeted control-name pass found the shared case-search icon button, in-app email compose fields, and rich-text editor link/image controls were missing accessible labels. They now have explicit names; the email integration remains a staging check because its local mail service is unavailable.
 - Chrome mobile check: the sign-in screen rendered in the device-default theme at 390px with no horizontal overflow; the manual switch changed the theme and its accessible label. The navigation drawer opened, the focus moved into it, Tab stayed inside, and Escape closed it, restored focus, and removed the body scroll lock.
@@ -49,51 +61,51 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] `main/templates/main/base.html`
 - [~] `main/templates/main/case-form copy.html` — named the icon-only in-call actions
 - [~] `main/templates/main/case-form.html` — added a screen-reader name to the shared case-search icon button and gave the global case dialog a distinct title ID
-- [ ] `main/templates/main/cases-disposed.html`
-- [ ] `main/templates/main/cases.html`
-- [ ] `main/templates/main/categories.html`
-- [ ] `main/templates/main/choices.html`
+- [~] `main/templates/main/cases-disposed.html` — labelled date filter and audio player, added a load/error state for recordings, and added a keyboard-scrollable table region
+- [~] `main/templates/main/cases.html` — labelled filters; added loading, empty, and retry states; made async case rendering safe and latest-filter aware; verified a malicious mock response renders as text
+- [~] `main/templates/main/categories.html` — labelled the create form, fixed Cancel/close, and exposed accessible delete actions; backend category create now reports duplicates and validation errors clearly
+- [out of scope] `main/templates/main/choices.html` — no URL pattern or navigation link; legacy template is not a reachable in-app screen
 - [ ] `main/templates/main/common/datatables.html`
 - [~] `main/templates/main/common/nav.html` — added accessible names to icon-only navigation links, expanded-state metadata to sidebar disclosure links, and removed an empty clock link; no visual styling changed
 - [~] `main/templates/main/configure.html` — made endpoint/trunk controls and modal titles unique, separated its tabs from the globally included case dialog tabs, corrected the G.722 checkbox label target, and connected context/transport labels
 - [~] `main/templates/main/contacts.html` — connected postal address and town labels
-- [ ] `main/templates/main/documentation.html`
+- [~] `main/templates/main/documentation.html` — rebuilt the manual links as accessible token-based document cards
 - [~] `main/templates/main/edit-case.html` — connected the action/comment label to its textarea
-- [ ] `main/templates/main/index.html`
+- [~] `main/templates/main/index.html` — checked empty-state cards on mobile and desktop; local database has no call or case data for populated-chart verification
 - [~] `main/templates/main/knowledge.html` — separated heading/input IDs, guarded the no-topic state, and labelled the attachment input
-- [ ] `main/templates/main/locations.html`
-- [ ] `main/templates/main/logs.html`
+- [~] `main/templates/main/locations.html` — rebuilt the form around actual location hierarchy fields and removed non-working controls; create path covered by tests
+- [~] `main/templates/main/logs.html` — added a page heading, wrapped log viewer, and empty state
 - [out of scope] `main/templates/main/pdf-case.html` — PDF/print template
 - [~] `main/templates/main/profile.html` — replaced duplicate non-submitting profile forms with readable account details and an admin-only dialog using the existing user edit flow
-- [ ] `main/templates/main/qaview-case.html`
-- [ ] `main/templates/main/survey-form.html`
-- [ ] `main/templates/main/tags.html`
-- [ ] `main/templates/main/view-case.html`
+- [~] `main/templates/main/qaview-case.html` — removed dialog-height forcing and stacked case metadata on narrow screens
+- [~] `main/templates/main/survey-form.html` — gave the shared dialog a focusable root and made Cancel close it
+- [out of scope] `main/templates/main/tags.html` — legacy Freshdesk template has no URL pattern or navigation entry
+- [~] `main/templates/main/view-case.html` — removed dialog-height forcing, stacked case metadata, and secured new-tab attachment links
 - [~] `main/templates/main/wall.html` — gave the Agent Status and Queue Calls tables separate IDs after the live wallboard scan found a collision
-- [ ] `main/templates/main/whitelist.html`
-- [ ] `main/templates/main/xwall.html`
+- [~] `main/templates/main/whitelist.html` — fixed creator/date fields, added an accessible create form with all model fields, and removed unsupported row actions; POST validation is covered by tests
+- [out of scope] `main/templates/main/xwall.html` — only render call is behind a statistics route that returns JSON for every non-empty route parameter; the active wallboard uses `main/wall.html`
 - [~] `main/templates/registration/login.html`
 - [~] `main/templates/registration/otp_view.html`
 - [~] `main/templates/registration/reset_password.html`
 
 ## calls (16 templates)
 
-- [ ] `calls/templates/calls/agentresults.html`
-- [ ] `calls/templates/calls/analyze.html`
-- [ ] `calls/templates/calls/analyzed.html`
-- [ ] `calls/templates/calls/blacklist.html`
-- [ ] `calls/templates/calls/callbacks.html`
-- [ ] `calls/templates/calls/calls-filter.html`
-- [ ] `calls/templates/calls/calls-voicemail.html`
-- [ ] `calls/templates/calls/calls.html`
-- [ ] `calls/templates/calls/live.html`
-- [ ] `calls/templates/calls/qa-form.html`
-- [ ] `calls/templates/calls/qa-not-configured.html`
-- [~] `calls/templates/calls/results.html`
-- [ ] `calls/templates/calls/review.html`
-- [~] `calls/templates/calls/reviews.html`
-- [ ] `calls/templates/calls/view.html`
-- [ ] `calls/templates/calls/voicemail.html`
+- [~] `calls/templates/calls/agentresults.html` — call date and agent filters named; fixed duplicate QA dialog title
+- [~] `calls/templates/calls/analyze.html` — call date filter named; missing QA configuration now routes to a setup state
+- [~] `calls/templates/calls/analyzed.html` — route reviewed at mobile and desktop widths; empty-data state verified
+- [~] `calls/templates/calls/blacklist.html` — added semantic table headers, a keyboard-scrollable mobile region, and labelled touch-sized status controls
+- [out of scope] `calls/templates/calls/callbacks.html` — no route or render path
+- [~] `calls/templates/calls/calls-filter.html` — named date range control and reviewed responsive layout
+- [out of scope] `calls/templates/calls/calls-voicemail.html` — no route or render path
+- [~] `calls/templates/calls/calls.html` — named filter controls and reviewed responsive layout
+- [~] `calls/templates/calls/live.html` — named date filter and reviewed responsive layout; live call data requires telephony staging
+- [~] `calls/templates/calls/qa-form.html` — unique dialog title and field/score labels, responsive content height, named recording control
+- [~] `calls/templates/calls/qa-not-configured.html` — now handles both review and analysis setup gaps
+- [~] `calls/templates/calls/results.html` — named filters and verified empty-configuration response; QA modal title is unique
+- [out of scope] `calls/templates/calls/review.html` — no reachable route/render path
+- [~] `calls/templates/calls/reviews.html` — named filters and responsive route review; empty review list shown without QA data
+- [~] `calls/templates/calls/view.html` — case-specific QA detail is reachable through the QA view action; data-backed review needs staging records
+- [~] `calls/templates/calls/voicemail.html` — named filters and reviewed responsive layout; recording playback needs local telephony files or staging
 
 ## sources (7 templates)
 

@@ -1,14 +1,19 @@
 {% extends 'main/base.html' %}
-{% load static %}
-{% load netags %}
-{% block content %} 
-    <!-- Row -->
-    <div class="row">
-        <div class="col-lg-12 col-md-12 pt-20 pb-20" style="background-color: black; color: antiquewhite;">
-            {% for line in data.lines %}
-            {{line}}<br />
-            {% endfor %}
-        </div>
+
+{% block content %}
+<section class="holla-logs-page" aria-labelledby="system-logs-title">
+    <header class="holla-logs-heading">
+        <h1 id="system-logs-title">System logs</h1>
+        <p>Recent application messages for troubleshooting.</p>
+    </header>
+
+    {% if data.lines %}
+    <pre class="holla-log-viewer" tabindex="0" aria-label="System log entries">{% for line in data.lines %}{{ line }}{% endfor %}</pre>
+    {% else %}
+    <div class="holla-logs-empty holla-empty-state" role="status">
+        <h3>No log entries</h3>
+        <p>Application messages will appear here when they are recorded.</p>
     </div>
-    <!-- /Row -->
-{%endblock content %}
+    {% endif %}
+</section>
+{% endblock content %}

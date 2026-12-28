@@ -80,4 +80,12 @@ class CallEdgeResponseTests(TestCase):
 
         self.assertEqual(response.status_code, 409)
 
+    def test_qa_pages_show_setup_state_when_required_forms_are_missing(self):
+        for path in ('/calls/qa/analyze/', '/calls/qa/results/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, 'calls/qa-not-configured.html')
+
 # Create your tests here.

@@ -10,13 +10,14 @@
                     <div class="pull-left">
                         <h6 class="panel-title txt-dark">Category Options List</h6>
                     </div>
-                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Category</button></span>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary holla-touch-target">New category</button></span>
                     <div class="clearfix"></div>
                 </div>
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
                         <div class="table-wrap">
-                            <div class="table-responsive">
+                            <p class="holla-table-scroll-hint visible-xs">Swipe the table horizontally to see every column.</p>
+                            <div class="table-responsive" tabindex="0" role="region" aria-label="Category options table. Scroll horizontally to view all columns.">
                                 <table id="datable_1" class="table table-hover display  pb-30" >
                                     <thead>
                                         <tr>
@@ -53,7 +54,7 @@
                                             <td class="text-center">
                                                 <!-- <button type="button" class="btn btn-default btn-circle" data-title="Edit item"><i class="fa fa-edit"></i></button> -->
                                                 <!-- <button type="button" class="btn btn-warning btn-circle" data-title="View item"><i class="fa fa-search"></i></button> -->
-                                                <button type="button" class="btn btn-danger btn-circle cat_delete" data-id="{{category.id}}" data-title="Delete item"><i class="icon-trash"></i></button>
+                                                <button type="button" class="btn btn-danger btn-circle cat_delete" data-id="{{category.id}}" aria-label="Delete category {{category.category_name}}" title="Delete category"><i class="icon-trash" aria-hidden="true"></i></button>
                                             </td>
                                         </tr>
                                         {% endfor %}
@@ -69,12 +70,12 @@
 </div>
 
     <!-- sample modal content -->
-    <div class="modal persons-modal" tabindex="-1"  data-backdrop="static" role="dialog" aria-labelledby="persons_modal" style="display: none;">
+    <div class="modal persons-modal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="category-modal-title" aria-hidden="true" style="display: none;">
         <div class="col-md-6 col-sm-6 col-md-offset-6 modal-dialog-lg pr-0">
             <div class="modal-content mr-0" style="border-radius: 0px;height:100vh;">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close new category dialog">×</button>
+                    <h5 class="modal-title" id="category-modal-title">Create category</h5>
                 </div>
                 <div class="modal-body">
                     
@@ -95,15 +96,16 @@
 															<div class="row">
 																<div class="col-md-6">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Category Name</label>
-																		<input type="text" name="category_name" id="category_name" class="form-control" placeholder="Category Name">
+                                                                        <label class="control-label mb-10" for="category_name">Category name</label>
+                                                                        <input type="text" name="category_name" id="category_name" class="form-control" placeholder="Enter category name" maxlength="100" aria-describedby="category-name-help" required>
+                                                                        <span class="help-block" id="category-name-help">Separate multiple category names with commas.</span>
 																	</div>
 																</div>
 																<!--/span-->
 																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Parent Category</label>
-																		<select class="form-control select2" name="parent_category" data-placeholder="Choose Category" tabindex="1">
+                                                                <div class="form-group">
+                                                                    <label class="control-label mb-10" for="category_parent">Parent category</label>
+                                                                    <select class="form-control select2" id="category_parent" name="parent_category" data-placeholder="Choose category" tabindex="1">
                                                                             <option value="">Select Category</option>
                                                                             <option value="NA">N/A</option>
 																			{% for category in categories %}
@@ -117,8 +119,8 @@
 															
 														</div>
 														<div class="form-actions mt-10">
-															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
+                                                            <button type="submit" class="btn btn-success holla-touch-target mr-10">Save category</button>
+                                                            <button type="button" class="btn btn-default holla-touch-target" data-dismiss="modal">Cancel</button>
 														</div>
 													</form>
 												</div>
@@ -147,23 +149,31 @@
 <script>    
     $('#frmCategories').on('submit',function(e){
         e.preventDefault()
+        const submitButton = this.querySelector('button[type="submit"]')
+        if(submitButton.disabled) return
+        submitButton.disabled = true
         var frmData = new FormData(this)
         // var txt = $('.textarea_editor').val()
         // frmData.append('topictext',txt)
 
         $.ajax({"url":"",method:"POST",data:frmData,processData: false,contentType: false,})
         .done(function(response){
+            const failures = (response.fails || []).map(item => item.category).filter(Boolean)
             Swal.fire({
-                    icon:'success',
-					title:"Success",
-					html: response.message,
+					icon: failures.length ? 'warning' : 'success',
+					title: failures.length ? 'Some categories were skipped' : 'Category saved',
+					text: failures.length ? `${response.message} Skipped: ${failures.join(', ')}.` : response.message,
 				}).then(function(res){window.location.reload()})
         }).fail(function(response){
+           const error = response.responseJSON || {}
+           const message = error.message || (error.fails && error.fails.length ? 'One or more names could not be saved. Check for duplicate category names.' : 'The category could not be saved. Try again.')
            Swal.fire({
                     icon:'error',
-					title: "Error",
-					html: response.responseJSON.message
+					title: "Could not save category",
+					text: message
 				});
+        }).always(function(){
+            submitButton.disabled = false
         })
     })
 
@@ -177,14 +187,15 @@
         .done(function(response){
             Swal.fire({
                     icon:'success',
-                    title:"Success",
-                    html: response.message,
+                    title:"Category deleted",
+                    text: response.message,
                 }).then(function(res){window.location.reload()})
         }).fail(function(response){
+        const error = response.responseJSON || {}
         Swal.fire({
                     icon:'error',
-                    title: "Error",
-                    html: response.responseJSON.message
+                    title: "Could not delete category",
+                    text: error.message || 'The category could not be deleted. Try again.'
                 });
         })
     })

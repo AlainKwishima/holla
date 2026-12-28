@@ -384,6 +384,11 @@ def qa(request,action=False,qaid=False):
 
     if action:
         view = action
+        if action in {'analyze', 'results'} and Forms.objects.filter(pk__in=(1, 2)).count() != 2:
+            data['title'] = 'Quality assurance setup'
+            data['forms'] = Forms.objects.filter(form_status='ACTIVE')
+            data['sections'] = []
+            return render(request, 'calls/qa-not-configured.html', data)
         if(action == 'results'):
             filter_params = dict()
 

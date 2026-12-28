@@ -1,171 +1,139 @@
 {% extends 'main/base.html' %}
 {% load static %}
+
 {% block content %}
-<div class="container-fluid">    
-    <!-- Row -->
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-default card-view">
-                <div class="panel-heading">
-                    <div class="pull-left">
-                        <h6 class="panel-title txt-dark">List</h6>
-                    </div>
-                    <span class="pull-right ml-5"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">Import</button></span>
-                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Location</button></span>
-                    <div class="clearfix"></div>
-                </div>
-                <div class="panel-wrapper collapse in">
-                    <div class="panel-body">
-                        <div class="table-wrap">
-                            <div class="table-responsive">
-                                <table id="datable_1" class="table table-hover display  pb-30" >
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Province</th>
-                                            <th>District</th>
-                                            <th>Sector</th>
-                                            <th>Cell</th>
-                                            <!-- <th>Created By</th> -->
-                                            <th>Date</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    
-                                    <tfoot>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Province</th>
-                                            <th>District</th>
-                                            <th>Sector</th>
-                                            <th>Cell</th>
-                                            <!-- <th>Created By</th> -->
-                                            <th>Date</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </tfoot>
-                                    <tbody>
-                                        {% for location in locations %}
-                                        <tr>
-                                            <td>{{forloop.counter }}.</td>
-                                            <td>{{location.provinces }}</td>
-                                            <td>{{location.districts}}</td>
-                                            <td>{{location.sectors}}</td>
-                                            <td>{{location.cells}}</td>
-                                            <!-- <td>{{location.villages}}</td> -->
-                                            <td>{{location.date_created}}</td>
-                                            <td class="text-center">
-                                                <button type="button" class="btn btn-link btn-round" data-title="Edit item"><i class="md md-edit"></i></button>
-                                                <button type="button" class="btn btn-link yellow btn-round" data-title="View item"><i class="md md-search"></i></button>
-                                                <button type="button" class="btn btn-link orange btn-round" data-title="Delete item"><i class="md md-delete"></i></button>
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
+<section class="holla-locations-page" aria-labelledby="locations-title">
+    <header class="holla-page-actions">
+        <div>
+            <h1 id="locations-title">Locations</h1>
+            <p>Maintain the province-to-village paths used in case forms.</p>
+        </div>
+        <button type="button" class="btn btn-primary holla-touch-target" data-toggle="modal" data-target="#location-create-dialog">
+            <i class="fa fa-plus" aria-hidden="true"></i> Add location
+        </button>
+    </header>
+
+    <div class="holla-location-card">
+        {% if locations %}
+        <p class="holla-table-scroll-hint visible-xs">Swipe the table horizontally to see every column.</p>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Locations table. Scroll horizontally to view all columns.">
+            <table id="datable_1" class="table table-hover display pb-30">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Province</th>
+                        <th scope="col">District</th>
+                        <th scope="col">Sector</th>
+                        <th scope="col">Cell</th>
+                        <th scope="col">Village</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in locations %}
+                    <tr>
+                        <td>{{ forloop.counter }}.</td>
+                        <td>{{ location.provinces|default:'—' }}</td>
+                        <td>{{ location.districts|default:'—' }}</td>
+                        <td>{{ location.sectors|default:'—' }}</td>
+                        <td>{{ location.cells|default:'—' }}</td>
+                        <td>{{ location.villages|default:'—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="holla-empty-state" role="status">
+            <span class="holla-empty-icon" aria-hidden="true"><i class="fa fa-map-marker"></i></span>
+            <h3>No locations yet</h3>
+            <p>Add the first location path to make it available in case forms.</p>
+            <button type="button" class="btn btn-primary holla-touch-target" data-toggle="modal" data-target="#location-create-dialog">Add location</button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="modal fade" id="location-create-dialog" tabindex="-1" role="dialog" aria-labelledby="location-create-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close add location dialog">×</button>
+                <h2 class="modal-title" id="location-create-title">Add location</h2>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary">Enter a province and any lower levels that are known.</p>
+                <form method="post" id="location-create-form">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="location-province">Province</label>
+                                <input class="form-control" type="text" id="location-province" name="provinces" maxlength="100" autocomplete="address-level1" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="location-district">District</label>
+                                <input class="form-control" type="text" id="location-district" name="districts" maxlength="100" autocomplete="address-level2">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="location-sector">Sector</label>
+                                <input class="form-control" type="text" id="location-sector" name="sectors" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="location-cell">Cell</label>
+                                <input class="form-control" type="text" id="location-cell" name="cells" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label mb-10" for="location-village">Village</label>
+                                <input class="form-control" type="text" id="location-village" name="villages" maxlength="100">
                             </div>
                         </div>
                     </div>
-                </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary holla-touch-target">Save location</button>
+                        <button type="button" class="btn btn-default holla-touch-target" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
+{% endblock content %}
 
-
-
-    <!-- sample modal content -->
-    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
-                </div>
-                <div class="modal-body">
-                    
-					<!-- Row -->
-					<div class="row">
-						<div class="col-md-12">
-							<div class="panel panel-default card-view">
-								<div class="panel-wrapper collapse in">
-									<div class="panel-body">
-										<div class="row">
-											<div class="col-sm-12 col-xs-12">
-												<div class="form-wrap">
-                                                    <form method="POST" action="">
-                                                        {% csrf_token %}
-														<div class="form-body">
-															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Personal Details</h6>
-															<hr class="light-grey-hr"/>
-															<div class="row">
-																<div class="col-md-6">
-																	<div class="form-group">
-																		<label class="control-label mb-10">Location Name</label>
-																		<input type="text" name="category_name" id="category_name" class="form-control" placeholder="Category Name">
-																		<span class="help-block"> This is inline help </span> 
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Location Type</label>
-																		<select class="form-control select2" name="category" data-placeholder="Choose Category" tabindex="1">
-                                                                            <option value="">Select Category</option>
-                                                                            <option value="County">County</option>
-                                                                            <option value="Sub County">Sub County</option>
-                                                                            <option value="Ward">Ward</option>
-                                                                            <option value="Village">Village</option>
-																		</select>
-                                                                        <span class="help-block"> This field has error. </span> 
-																	</div>
-																</div>
-																<!--/span-->
-																<div class="col-md-6">
-																	<div class="form-group has-error">
-																		<label class="control-label mb-10">Parent Location</label>
-																		<select class="form-control select2" name="category" data-placeholder="Choose Category" tabindex="1">
-                                                                            <option value="">Select Category</option>
-                                                                            <option value="NA">N/A</option>
-																			{% for category in categories %}
-                                                                            <option value="{{country.id}}">{{category.category_name}}</option>
-                                                                            {% endfor %}
-																		</select>
-                                                                        <span class="help-block"> This field has error. </span> 
-																	</div>
-																</div>
-																<!--/span-->
-															</div>
-															
-														</div>
-														<div class="form-actions mt-10">
-															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
-														</div>
-													</form>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>		
-						</div>
-					</div>
-					<!-- /Row -->
-                </div>
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
-                </div> -->
-            </div>
-            <!-- /.modal-content -->
-        </div>
-        <!-- /.modal-dialog -->
-    </div>
-    <!-- /.modal -->
-{%endblock content %}
 {% block scripts %}
 {% include 'main/common/datatables.html' %}
 <script>
+$(function() {
+    $('#location-create-form').on('submit', function(event) {
+        event.preventDefault()
+        const form = this
+        const submitButton = form.querySelector('button[type="submit"]')
+        if(submitButton.disabled) return
+        submitButton.disabled = true
 
+        $.ajax({
+            url: window.location.pathname,
+            method: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false
+        }).done(function(response) {
+            Swal.fire({icon: 'success', title: 'Location saved', text: response.message})
+                .then(function() { window.location.reload() })
+        }).fail(function(response) {
+            const error = response.responseJSON || {}
+            Swal.fire({icon: 'error', title: 'Could not save location', text: error.message || 'Try again or contact your administrator.'})
+        }).always(function() {
+            submitButton.disabled = false
+        })
+    })
+})
 </script>
 {% endblock scripts %}

@@ -22,6 +22,15 @@
       document.body.appendChild(toggle);
     }
     label();
+    document.querySelectorAll(".form-group").forEach(function (group, index) {
+      var fields = group.querySelectorAll("input:not([type=hidden]), select, textarea");
+      var labels = group.querySelectorAll("label");
+      if (fields.length !== 1 || labels.length !== 1) return;
+      var field = fields[0];
+      var fieldLabel = labels[0];
+      if (!field.id) field.id = "holla-field-" + index;
+      if (!fieldLabel.htmlFor) fieldLabel.htmlFor = field.id;
+    });
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
       button.addEventListener("click", function () {
         var current = document.documentElement.getAttribute("data-theme");
@@ -32,6 +41,27 @@
         label();
       });
     });
+
+    var syncDialogState = function (modal, open) {
+      if (!modal || !modal.classList.contains("modal")) return;
+      modal.setAttribute("aria-hidden", String(!open));
+      if (open) modal.setAttribute("aria-modal", "true");
+      else modal.removeAttribute("aria-modal");
+    };
+    document.addEventListener("show.bs.modal", function (event) {
+      syncDialogState(event.target, true);
+    }, true);
+    document.addEventListener("hidden.bs.modal", function (event) {
+      syncDialogState(event.target, false);
+    }, true);
+    if (window.jQuery) {
+      window.jQuery(document).on("show.bs.modal", ".modal", function () {
+        syncDialogState(this, true);
+      });
+      window.jQuery(document).on("hidden.bs.modal", ".modal", function () {
+        syncDialogState(this, false);
+      });
+    }
 
     var sidebar = document.getElementById("holla-sidebar");
     var sidebarToggle = document.getElementById("toggle_nav_btn");
