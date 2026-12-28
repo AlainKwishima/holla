@@ -8,12 +8,12 @@
                     <div class="col-md-4  col-sm-12 hidden" id="ivrOptions"></div>
                     <div class="col-md-4 col-sm-12 text-right hidden" id="callActions" style="border:solid thin #09a275; padding:2px 5px;">
                         
-                        <button type="button" id="callConference" title="Conference" class="btn btn-xs btn-primary"><i class="fa fa-refresh"></i></button>
-                        <button type="button" id="callHold" title="Hold" class="btn btn-xs btn-warning"><i class="fa fa-pause"></i></button>
-                        <button type="button" id="callUnhold" title="Unhold" class="btn btn-xs btn-success hidden"><i class="fa fa-play"></i></button>
-                        <button type="button" id="callBlacklist" title="Blacklist" class="btn btn-xs bg-dark"><i class="fa fa-ban"></i></button>
-                        <button type="button" id="callCancel" title="Cancel Call" class="btn btn-xs bg-red"><i class="fa fa-phone"></i></button>
-                        <button type="button" id="callTransfer" title="Transfer" class="btn btn-xs btn-info"><i class="fa fa-forward"></i></button>
+                        <button type="button" id="callConference" title="Conference" aria-label="Conference call" class="btn btn-xs btn-primary"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                        <button type="button" id="callHold" title="Hold" aria-label="Hold call" class="btn btn-xs btn-warning"><i class="fa fa-pause" aria-hidden="true"></i></button>
+                        <button type="button" id="callUnhold" title="Unhold" aria-label="Resume call" class="btn btn-xs btn-success hidden"><i class="fa fa-play" aria-hidden="true"></i></button>
+                        <button type="button" id="callBlacklist" title="Blacklist" aria-label="Add number to blacklist" class="btn btn-xs bg-dark"><i class="fa fa-ban" aria-hidden="true"></i></button>
+                        <button type="button" id="callCancel" title="Cancel Call" aria-label="Cancel call" class="btn btn-xs bg-red"><i class="fa fa-phone" aria-hidden="true"></i></button>
+                        <button type="button" id="callTransfer" title="Transfer" aria-label="Transfer call" class="btn btn-xs btn-info"><i class="fa fa-forward" aria-hidden="true"></i></button>
                     </div>
                     <div class="col-md-2 col-sm-12 pull-right">
                         <select class="form-control select2" name="disposition" data-placeholder="Choose a Type" tabindex="1">

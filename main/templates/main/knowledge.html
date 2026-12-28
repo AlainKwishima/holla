@@ -110,7 +110,8 @@
                                             <div class="form-group">
                                                 <div class="col-lg-10">
                                                     <div class="fileupload btn btn-info btn-anim mr-10"><i class="fa fa-paperclip"></i><span class="btn-text">attachments</span>
-                                                        <input type="file" name="flKnowledge" class="upload">
+                                                        <label class="sr-only" for="knowledge_attachment">Attach a file</label>
+                                                        <input type="file" name="flKnowledge" id="knowledge_attachment" class="upload">
                                                     </div>
                                                     
                                                     <button class="btn btn-success" type="submit">Save</button>
@@ -198,7 +199,12 @@
         })
     }
     var idd = $('#topics').children('tbody').children('tr:first').children('td:first').children('span:first').data('id')
-    loadinfo(idd)
+    if (idd !== undefined && idd !== null) {
+        loadinfo(idd)
+    } else {
+        $('#knowledge-topic-heading').text('No topic selected')
+        $('#topictext').text('Create a topic to add information to the knowledge base.')
+    }
 
     $('.kndelete').click(function(e){
         if(!confirm('Are you sure you want to delete "' + $(this).data('topic') + '"?')) return false

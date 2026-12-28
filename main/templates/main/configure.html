@@ -45,7 +45,7 @@
 																			<td>{{endpoint.allow}}</td>
 																			<td>
 																				<!-- <button class="btn btn-xs btn-info"><i class="fa fa-eye"></i></button> -->
-																				<button class="btn btn-xs btn-warning ml-5" type="button"  data-toggle="modal" data-target=".persons-modal"><i class="fa fa-edit"></i></button></td>
+																				<button class="btn btn-xs btn-warning ml-5" type="button" disabled aria-label="Endpoint editing unavailable for {{ endpoint.id }}" title="Endpoint editing is not supported"><i class="fa fa-edit" aria-hidden="true"></i></button></td>
 																		</tr>
 																		{% endfor %}
 																	</tbody>
@@ -90,7 +90,7 @@
 																			<td>{{trunk.allow}}</td>
 																			<td>
 																				<!-- <button class="btn btn-xs btn-info"><i class="fa fa-eye"></i></button> -->
-																				<button class="btn btn-xs btn-warning ml-5" type="button"  data-toggle="modal" data-target=".persons-modal"><i class="fa fa-edit"></i></button></td>
+																				<button class="btn btn-xs btn-warning ml-5" type="button" disabled aria-label="Trunk editing unavailable for {{ trunk.id }}" title="Trunk editing is not supported"><i class="fa fa-edit" aria-hidden="true"></i></button></td>
 																		</tr>
 																		{% endfor %}
 																	</tbody>
@@ -488,8 +488,8 @@
 															<!--/span-->
 															<div class="col-md-6">
 																<div class="form-group">
-																	<label class="control-label mb-10">Password</label>
-																	<input type="text" class="form-control" name="auth_pass">
+												<label class="control-label mb-10" for="trunk_auth_password">Password</label>
+												<input type="password" class="form-control" name="auth_pass" id="trunk_auth_password" autocomplete="new-password">
 																</div>
 															</div>
 															<!--/span-->
@@ -731,8 +731,8 @@
 															<!--/span->
 															<div class="col-md-6">
 																<div class="form-group">
-																	<label class="control-label mb-10">Password</label>
-																	<input type="text" class="form-control" name="auth_pass">
+												<label class="control-label mb-10" for="endpoint_auth_password">Password</label>
+												<input type="password" class="form-control" name="auth_pass" id="endpoint_auth_password" autocomplete="new-password">
 																</div>
 															</div>
 															<!--/span->

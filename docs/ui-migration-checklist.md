@@ -20,7 +20,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Django template compile pass: 113 templates compiled with zero syntax/filter errors after correcting the audit findings.
 - Django route smoke checks: login/reset returned 200 and the custom 404 returned 404. The Tailwind asset was served by the local server in the earlier runtime check.
 - Django test suite: 59 passed after adding form metadata update/list, user edit/profile access, ticket filter, and off-day update regression tests; tests were run with `TICKETTHREAD=1` to suppress external polling.
-- Django `check`: passed with `DYLD_LIBRARY_PATH=/opt/homebrew/lib` so WeasyPrint can find the installed Homebrew GLib library.
+- Django `check`: passed with `DYLD_FALLBACK_LIBRARY_PATH` including Homebrew GLib/Pango/Cairo so WeasyPrint can load its native libraries.
 - Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated page-by-page visual and workflow review remains pending; representative route checks do not mark every screen complete.
 - Safe local page GET smoke pass: dashboard, cases, calls, sources, ticket, user, report, workforce, and form screens rendered with 200 responses. `/passwordreset/` redirected as expected for an authenticated user; `/sources/contacts/` is POST-only and returned 405. Email and Twitter source views logged unavailable local external services but returned 200; survey view returned 200 while logging that no survey record exists. These integrations/data conditions still need staging verification.
 - Representative desktop and mobile rendering check (dashboard, cases, calls, WhatsApp, Facebook, email, tickets, users, reports, workforce, and forms): all returned the authenticated application shell and had no horizontal overflow at 390px or 1440px.
@@ -32,6 +32,10 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Runtime verification: 33 core page routes were revisited at 390px and 1440px after those fixes. The rendered pages had no horizontal overflow, duplicate IDs, or dangling `aria-labelledby` references. Ticket filter options were confirmed in the browser; the local database has no active agents, so the off-day table had no rows to exercise live.
 - Settings/knowledge follow-up: settings had duplicate tab, endpoint, codec checkbox, and modal-title IDs (including a codec label pointing at the wrong checkbox); those controls now have unique IDs and corrected label targets. Endpoint and trunk context/transport fields now have connected labels too. The knowledge topic heading and editor field no longer share an ID, and its detail-loading script targets the heading ID.
 - Settings browser check: the Endpoints and Trunks tabs switch correctly; the endpoint dialog opens with a valid title reference and connected ID label, no duplicate IDs, and no overflow at the current 390px viewport. Active tab colors match the theme brand in device-default dark and manually selected light mode.
+- Wallboard pass found the Agent Status and Queue Calls tables sharing the same ID. They now have separate IDs; both mobile and desktop render without page overflow.
+- Latest mobile and desktop pass confirmed no overflow or duplicate IDs on Settings, Contacts, Knowledge, and Wallboard. Endpoint/trunk row controls were misleading “Edit” actions wired to the endpoint-create dialog; they are now disabled and named because this backend has no update operation. Contacts address/town and Knowledge attachment controls have connected labels. Both telephony auth password fields are now masked and labelled.
+- The shared in-call icon actions now expose explicit accessible names. Settings still has six such controls in the hidden shared call widget; they were confirmed to be unrelated to the disabled endpoint/trunk rows.
+- Knowledge now shows a clear no-selection message when there are no saved topics; before this, the page requested `/knowledge/undefined/` on an empty database.
 - Navigation accessibility pass: icon-only sidebar links now expose their translated labels, collapse toggles announce their controlled panel, the decorative clock is no longer an empty link, and the notification icon has a name. This pass adds no visual styling; drawer keyboard behavior is covered by the earlier runtime check.
 - Targeted control-name pass found the shared case-search icon button, in-app email compose fields, and rich-text editor link/image controls were missing accessible labels. They now have explicit names; the email integration remains a staging check because its local mail service is unavailable.
 - Chrome mobile check: the sign-in screen rendered in the device-default theme at 390px with no horizontal overflow; the manual switch changed the theme and its accessible label. The navigation drawer opened, the focus moved into it, Tab stayed inside, and Escape closed it, restored focus, and removed the body scroll lock.
@@ -43,7 +47,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] `main/templates/main/404.html`
 - [~] `main/templates/main/500.html`
 - [~] `main/templates/main/base.html`
-- [ ] `main/templates/main/case-form copy.html`
+- [~] `main/templates/main/case-form copy.html` — named the icon-only in-call actions
 - [~] `main/templates/main/case-form.html` — added a screen-reader name to the shared case-search icon button and gave the global case dialog a distinct title ID
 - [ ] `main/templates/main/cases-disposed.html`
 - [ ] `main/templates/main/cases.html`
@@ -52,11 +56,11 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [ ] `main/templates/main/common/datatables.html`
 - [~] `main/templates/main/common/nav.html` — added accessible names to icon-only navigation links, expanded-state metadata to sidebar disclosure links, and removed an empty clock link; no visual styling changed
 - [~] `main/templates/main/configure.html` — made endpoint/trunk controls and modal titles unique, separated its tabs from the globally included case dialog tabs, corrected the G.722 checkbox label target, and connected context/transport labels
-- [ ] `main/templates/main/contacts.html`
+- [~] `main/templates/main/contacts.html` — connected postal address and town labels
 - [ ] `main/templates/main/documentation.html`
 - [~] `main/templates/main/edit-case.html` — connected the action/comment label to its textarea
 - [ ] `main/templates/main/index.html`
-- [~] `main/templates/main/knowledge.html` — separated the topic heading and topic input IDs and updated the detail loader selector
+- [~] `main/templates/main/knowledge.html` — separated heading/input IDs, guarded the no-topic state, and labelled the attachment input
 - [ ] `main/templates/main/locations.html`
 - [ ] `main/templates/main/logs.html`
 - [out of scope] `main/templates/main/pdf-case.html` — PDF/print template
@@ -65,7 +69,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [ ] `main/templates/main/survey-form.html`
 - [ ] `main/templates/main/tags.html`
 - [ ] `main/templates/main/view-case.html`
-- [ ] `main/templates/main/wall.html`
+- [~] `main/templates/main/wall.html` — gave the Agent Status and Queue Calls tables separate IDs after the live wallboard scan found a collision
 - [ ] `main/templates/main/whitelist.html`
 - [ ] `main/templates/main/xwall.html`
 - [~] `main/templates/registration/login.html`
