@@ -1,6 +1,5 @@
 {% load static %}
 {% load i18n %}
-{% load active_link_tags %}
 {% load netags %}
 {% get_current_language as LANGUAGE_CODE %}
 		<!-- Top Menu Items -->
@@ -226,7 +225,7 @@
 					<i class="zmdi zmdi-more"></i>
 				</li>
 				<li>
-					<a href="{% url 'home' %}" class="{% active_link 'home' %}">
+					<a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}" {% if request.path == '/' %}aria-current="page"{% endif %}>
 						<div class="pull-left">
 							<i class="icon-home mr-20"></i>
 							<span class="right-nav-text">{% translate "Dashboard" %}</span>
@@ -235,7 +234,7 @@
 				</li>
 				<li><hr class="light-grey-hr mb-10"/></li>
 				<!-- <li>
-					<a href="{% url 'contacts' %}" class="{% active_link 'contacts' %}">
+					<a href="{% url 'contacts' %}" class="{% active_route 'contacts' %}">
 						<div class="pull-left">
 							<i class="zmdi zmdi-account mr-20"></i>
 							<span class="right-nav-text">{% translate  "Contacts" %} </span>
@@ -243,7 +242,7 @@
 						<div class="clearfix"></div></a>
 				</li> -->
 				<li>
-					<a href="{% url 'calls' %}" class="{% active_link 'calls' %}">
+					<a href="{% url 'calls' %}" class="{% active_route 'calls' %}">
 						<div class="pull-left">
 							<i class="icon-earphones mr-20"></i>
 							<span class="right-nav-text">{% translate  "Calls" %} </span>
@@ -251,41 +250,41 @@
 						<div class="clearfix"></div></a>
 				</li>
 				<!-- <li>
-					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'calls' %}" data-target="#call_src"><div class="pull-left"><i class="icon-earphones mr-20"></i><span class="right-nav-text">{% translate "Calls" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_route 'calls' 'filteredcalls' 'reviews' 'qa' 'qaaction' 'qadir' %}" data-target="#call_src"><div class="pull-left"><i class="icon-earphones mr-20"></i><span class="right-nav-text">{% translate "Calls" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="call_src" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'filteredcalls' 'voicemail' %}" class="{% active_link 'voicemail' %}">{% translate "Voicemails" %}</a>
+							<a href="{% url 'filteredcalls' 'voicemail' %}" class="{% active_route 'filteredcalls' cdrtype='voicemail' %}">{% translate "Voicemails" %}</a>
 						</li>
 						<!-- <li>
-							<a href="{% url 'filteredcalls' 'missed' %}"  class="{% active_link 'callbacks' %}">{% translate "Call Backs" %}</a>
+							<a href="{% url 'filteredcalls' 'missed' %}"  class="{% active_route 'filteredcalls' cdrtype='missed' %}">{% translate "Call Backs" %}</a>
 						</li> ->
 						<li>
-							<a href="{% url 'filteredcalls' 'outbound' %}"  class="{% active_link 'outbound' %}">{% translate "Outbound" %}</a>
+							<a href="{% url 'filteredcalls' 'outbound' %}"  class="{% active_route 'filteredcalls' cdrtype='outbound' %}">{% translate "Outbound" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'calls' %}"  class="{% active_link 'calls' %}">{% translate "All Calls" %}</a>
+							<a href="{% url 'calls' %}"  class="{% active_route 'calls' %}">{% translate "All Calls" %}</a>
 						</li>
 					</ul>
 				</li> -->
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'cases' %}" data-target="#case_src"><div class="pull-left"><i class="icon-docs mr-20"></i><span class="right-nav-text">{% translate "Cases" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_route 'cases' 'caseaction' 'casesaction' 'dispositions' 'case_comments' 'case_comment' %}" data-target="#case_src"><div class="pull-left"><i class="icon-docs mr-20"></i><span class="right-nav-text">{% translate "Cases" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="case_src" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'caseaction' 'escalated' %}" class="{% active_link 'cases' %}">{% translate "Escalated Cases" %}</a>
+							<a href="{% url 'caseaction' 'escalated' %}" class="{% active_route 'caseaction' action='escalated' %}">{% translate "Escalated Cases" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'dispositions' %}"  class="{% active_link 'cases' %}">{% translate "Disposed Cases" %}</a>
+							<a href="{% url 'dispositions' %}"  class="{% active_route 'dispositions' %}">{% translate "Disposed Cases" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'caseaction' 'web' %}"  class="{% active_link 'cases' %}">{% translate "Web Cases" %}</a>
+							<a href="{% url 'caseaction' 'web' %}"  class="{% active_route 'caseaction' action='web' %}">{% translate "Web Cases" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'cases' %}" class="{% active_link 'cases' %}">{% translate "Case List" %}</a>
+							<a href="{% url 'cases' %}" class="{% active_route 'cases' %}">{% translate "Case List" %}</a>
 						</li>
 					</ul>
 				</li>
 				<li>
-					<a href="{% url 'ticket_list' %}" class="{% active_link 'ticket_list' %}">
+					<a href="{% url 'ticket_list' %}" class="{% active_route 'ticket_list' 'tickets' 'ticket_create' 'ticket_detail' 'ticket_update' %}">
 						<div class="pull-left">
 							<i class="icon-book-open mr-20"></i>
 							<span class="right-nav-text">{% translate  "Tickets" %} </span>
@@ -293,7 +292,7 @@
 						<div class="clearfix"></div></a>
 				</li>
 				<li>
-					<a href="{% url 'sources' %}" class="{% active_link 'sources' %}">
+					<a href="{% url 'sources' %}" class="{% active_route 'sources' 'sms' 'csms' 'email' 'outbox' 'facebook' 'twitter' 'whatsapp' 'cwhatsapp' 'telegram' %}">
 						<div class="pull-left">
 							<i class="icon-speech mr-20"></i>
 							<span class="right-nav-text">{% translate  "Sources" %} </span>
@@ -302,28 +301,28 @@
 					</a>
 				</li>
 				<!--li>
-					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'sms || email || facebook || twitter || whatsapp' %}" data-target="#dr_src"><div class="pull-left"><i class="icon-speech mr-20"></i><span class="right-nav-text">{% translate "Channels" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_route 'sms' 'email' 'whatsapp' 'facebook' 'twitter' %}" data-target="#dr_src"><div class="pull-left"><i class="icon-speech mr-20"></i><span class="right-nav-text">{% translate "Channels" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="dr_src" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'sms' %}" class="{% active_link 'sms' %}">{% translate "SMS" %}</a>
+							<a href="{% url 'sms' %}" class="{% active_route 'sms' %}">{% translate "SMS" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'email' %}"  class="{% active_link 'email' %}">{% translate "Email" %}</a>
+							<a href="{% url 'email' %}"  class="{% active_route 'email' 'outbox' %}">{% translate "Email" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'whatsapp' %}" class="{% active_link 'whatsapp' %}">{% translate "Whatsapp" %}</a>
+							<a href="{% url 'whatsapp' %}" class="{% active_route 'whatsapp' 'cwhatsapp' %}">{% translate "Whatsapp" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'facebook' %}" class="{% active_link 'facebook' %}">{% translate "Facebook" %}</a>
+							<a href="{% url 'facebook' %}" class="{% active_route 'facebook' %}">{% translate "Facebook" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'twitter' %}" class="{% active_link 'twitter' %}">{% translate "Twitter" %}</a>
+							<a href="{% url 'twitter' %}" class="{% active_route 'twitter' %}">{% translate "Twitter" %}</a>
 						</li>
 					</ul>
 				</li-->
 				{% if request.user.role.role_name == 'Agent' %}
 				<li>
-					<a href="{% url 'reviews' %}" class="{% active_link 'review' %}">
+					<a href="{% url 'reviews' %}" class="{% active_route 'reviews' %}">
 						<div class="pull-left">
 							<i class="zmdi zmdi-landscape mr-20"></i>
 							<span class="right-nav-text">{% translate "QA Review" %}</span>
@@ -333,46 +332,46 @@
 				{% endif %}
 				{% if not  request.user.role.role_name == 'Agent' %}
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_qa" class="{% active_link 'Qa' %}"><div class="pull-left"><i class="icon-trophy mr-20"></i><span class="right-nav-text">Call Qa</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_qa" class="{% active_route 'qa' 'qaaction' 'qadir' %}"><div class="pull-left"><i class="icon-trophy mr-20"></i><span class="right-nav-text">Call Qa</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="dr_qa" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'qa' 'analyze' %}" class="{% active_link '/qa/analyze/' %}">{% translate "Analyze" %}</a>
+							<a href="{% url 'qa' 'analyze' %}" class="{% active_route 'qa' action='analyze' %}">{% translate "Analyze" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'qa' 'analyzed' %}" class="{% active_link 'analyzed' %}">{% translate "Analyzed" %}</a>
+							<a href="{% url 'qa' 'analyzed' %}" class="{% active_route 'qa' action='analyzed' %}">{% translate "Analyzed" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'qa' 'results' %}" class="{% active_link 'results' %}">{% translate "Results" %}</a>
+							<a href="{% url 'qa' 'results' %}" class="{% active_route 'qa' action='results' %}">{% translate "Results" %}</a>
 						</li>
 						<!-- <li>
-							<a href="{% url 'qa' 'agentresults' %}" class="{% active_link 'agentresults' %}">{% translate "Agent Results" %}</a>
+							<a href="{% url 'qa' 'agentresults' %}" class="{% active_route 'qa' action='agentresults' %}">{% translate "Agent Results" %}</a>
 						</li> -->
 						<li>
-							<a href="{% url 'qa' 'live' %}" class="{% active_link 'live' %}">{% translate "Live" %}</a>
+							<a href="{% url 'qa' 'live' %}" class="{% active_route 'qa' action='live' %}">{% translate "Live" %}</a>
 						</li>
 					</ul>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_wkf" class="{% active_link 'workforce' %}"><div class="pull-left"><i class="icon-emotsmile mr-20"></i><span class="right-nav-text">Workforce</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_wkf" class="{% active_route 'calendar' 'schedule' 'shifts' 'offshifts' 'cevents' %}"><div class="pull-left"><i class="icon-emotsmile mr-20"></i><span class="right-nav-text">Workforce</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="dr_wkf" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'calendar' %}">{% translate "Calendar" %}</a>
+							<a href="{% url 'calendar' %}" class="{% active_route 'calendar' %}">{% translate "Calendar" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'schedule' %}">{% translate "Schedule" %}</a>
+							<a href="{% url 'schedule' %}" class="{% active_route 'schedule' %}">{% translate "Schedule" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'shifts' %}">{% translate "Shifts" %}</a>
+							<a href="{% url 'shifts' %}" class="{% active_route 'shifts' %}">{% translate "Shifts" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'offshifts' %}">{% translate "Off Shifts" %}</a>
+							<a href="{% url 'offshifts' %}" class="{% active_route 'offshifts' %}">{% translate "Off Shifts" %}</a>
 						</li>
 					</ul>
 				</li>	
 				{% endif %}
 				{% if not request.user.role.role_name == 'Administrator' %}
 				<li>
-					<a href="{% url 'knowledge' %}" class="{% active_link 'knowledge' %}">
+					<a href="{% url 'knowledge' %}" class="{% active_route 'knowledge' %}">
 						<div class="pull-left">
 							<i class="zmdi zmdi-file mr-20"></i>
 							<span class="right-nav-text">{% translate "Knowledge Base" %}</span>
@@ -383,7 +382,7 @@
 				<li><hr class="light-grey-hr mb-10"/></li>
 				
 				<li class="navigation-header">
-					<a href="{% url 'reports' %}" class="{% active_link 'reports' %}">
+					<a href="{% url 'reports' %}" class="{% active_route 'reports' 'general_report' 'escalated_cases' 'agent_statistics' 'daily_statistics' 'hourly_statistics' 'weekday_statistics' 'cdr_details' 'list_cases' 'list_calls' 'list_ivr' 'list_calls_view' 'list_cases_view' 'stat_cases' 'stat_calls' 'stat_calls_pivot' 'stat_calls_json' 'stat_cases_pivot' 'stat_cases_json' 'interval_process' 'stat_wait' 'stat_ivr' 'stat_users' 'agent_session' 'custom_reports' 'users_activity' 'user_activity' 'survey' %}">
 						<div class="pull-left">
 							<i class="icon icon-chart mr-20"></i>
 							<span class="right-nav-text">{% translate "Reports" %}</span>
@@ -398,56 +397,56 @@
 				</li>
 				
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" data-target="#lists_dr" class="{% active_link 'reports' %}"><div class="pull-left"><i class="icon-list mr-20"></i><span class="right-nav-text">{% translate "Lists" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#lists_dr" class="{% active_route 'list_cases' 'users_activity' 'user_activity' 'list_calls' 'list_ivr' 'list_calls_view' 'list_cases_view' %}"><div class="pull-left"><i class="icon-list mr-20"></i><span class="right-nav-text">{% translate "Lists" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="lists_dr" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'list_cases' %}">{% translate "Cases" %}</a>
+							<a href="{% url 'list_cases' %}" class="{% active_route 'list_cases' %}">{% translate "Cases" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'users_activity' %}">{% translate "User Activity" %}</a>
+							<a href="{% url 'users_activity' %}" class="{% active_route 'users_activity' 'user_activity' %}">{% translate "User Activity" %}</a>
 						</li>
 						<li>
 							<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_call_list">Calls<div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 							<ul id="dropdown_call_list" class="collapse collapse-level-2">
 								<li>
-									<a href="{% url 'list_calls' %}">{% translate "Calls (CDR)" %}</a>
+									<a href="{% url 'list_calls' %}" class="{% active_route 'list_calls' %}">{% translate "Calls (CDR)" %}</a>
 								</li>
 								<li>
-									<a href="{% url 'list_ivr' %}">IVR Product Area</a>
+									<a href="{% url 'list_ivr' %}" class="{% active_route 'list_ivr' %}">IVR Product Area</a>
 								</li>
 							</ul>
 						</li>
 					</ul>
 				</li>
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_drs_lv1" class="{% active_link 'reports' %}"><div class="pull-left"><i class="icon-chart mr-20"></i><span class="right-nav-text">{% translate "Statistics" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_drs_lv1" class="{% active_route 'stat_cases' 'stat_calls' 'stat_calls_pivot' 'stat_calls_json' 'stat_cases_pivot' 'stat_cases_json' 'interval_process' 'stat_wait' 'stat_ivr' 'stat_users' 'agent_session' 'custom_reports' 'survey' %}"><div class="pull-left"><i class="icon-chart mr-20"></i><span class="right-nav-text">{% translate "Statistics" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="dropdown_drs_lv1" class="collapse collapse-level-1">
 						<li>
-							<a href="{% url 'stat_cases' %}">{% translate "Cases" %}</a>
+							<a href="{% url 'stat_cases' %}" class="{% active_route 'stat_cases' 'stat_cases_pivot' 'stat_cases_json' %}">{% translate "Cases" %}</a>
 						</li>
 						<li>
 							<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_drs_lv2">Calls<div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 							<ul id="dropdown_drs_lv2" class="collapse collapse-level-2">
 								<li>
-									<a href="{% url 'stat_calls' %}">MIS Report</a>
+									<a href="{% url 'stat_calls' %}" class="{% active_route 'stat_calls' 'stat_calls_pivot' 'stat_calls_json' %}">MIS Report</a>
 								</li>
 								<li>
-									<a href="{% url 'interval_process' %}">Interval Process Report</a>
+									<a href="{% url 'interval_process' %}" class="{% active_route 'interval_process' %}">Interval Process Report</a>
 								</li>
 								<li>
-									<a href="{% url 'custom_reports' %}">Custom Reports</a>
+									<a href="{% url 'custom_reports' %}" class="{% active_route 'custom_reports' %}">Custom Reports</a>
 								</li>
 								<li>
-									<a href="{% url 'stat_ivr' %}">IVR</a>
+									<a href="{% url 'stat_ivr' %}" class="{% active_route 'stat_ivr' %}">IVR</a>
 								</li>
 							</ul>
 						</li>
 						{% if request.user.role.role_name == 'Supervisor' or request.user.role.role_name == 'Administrator' %}
 						<li>
-							<a href="{% url 'stat_users' %}">Agent Performance</a>
+							<a href="{% url 'stat_users' %}" class="{% active_route 'stat_users' %}">Agent Performance</a>
 						</li>
 						<li>
-							<a href="{% url 'agent_session' %}">Agent Session Summary</a>
+							<a href="{% url 'agent_session' %}" class="{% active_route 'agent_session' %}">Agent Session Summary</a>
 						</li>
 						<!-- <li>
 							<a href="">Survey Results</a>
@@ -475,37 +474,37 @@
 				</li>
 				
 				<li>
-					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'configure' %}" data-target="#dr_settings"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "Settings" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_route 'configure' 'configureitems' 'configureitem' 'categories' 'roles' 'knowledge' 'twitter' %}" data-target="#dr_settings"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "Settings" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
 					<ul id="dr_settings" class="collapse collapse-level-1">
 						
 						<li>
-							<a href="{% url 'categories' %}" class="{% active_link 'sms' %}">{% translate "Categories" %}</a>
+							<a href="{% url 'categories' %}" class="{% active_route 'categories' %}">{% translate "Categories" %}</a>
 						</li>
 						<!-- <li>
-							<a href="{% url 'roles' %}"  class="{% active_link 'email' %}">{% translate "User Roles" %}</a>
+							<a href="{% url 'roles' %}"  class="{% active_route 'roles' %}">{% translate "User Roles" %}</a>
 						</li> -->
 						<li>
-							<a href="{% url 'configure' %}" class="{% active_link 'whatsapp' %}">{% translate "Other Settings" %}</a>
+							<a href="{% url 'configure' %}" class="{% active_route 'configure' %}">{% translate "Other Settings" %}</a>
 						</li>
 						<li>
-							<a href="{% url 'knowledge' %}" class="{% active_link 'facebook' %}">{% translate "Knowledge Base" %}</a>
+							<a href="{% url 'knowledge' %}" class="{% active_route 'knowledge' %}">{% translate "Knowledge Base" %}</a>
 						</li>
 						<!-- <li>
-							<a href="{% url 'twitter' %}" class="{% active_link 'twitter' %}">{% translate "Twitter" %}</a>
+							<a href="{% url 'twitter' %}" class="{% active_route 'twitter' %}">{% translate "Twitter" %}</a>
 						</li> -->
 					</ul>
 				</li>
 				<li>
-					<a href="{% url 'forms' %}"><div class="pull-left"><i class="icon-layers mr-20"></i><span class="right-nav-text">{% translate "System Forms" %}</span></div><div class="clearfix"></div></a>
+					<a href="{% url 'forms' %}" class="{% active_route 'forms' 'form' 'jsonform' 'results' 'form_field' %}"><div class="pull-left"><i class="icon-layers mr-20"></i><span class="right-nav-text">{% translate "System Forms" %}</span></div><div class="clearfix"></div></a>
 				</li>
 				<!-- <li>
-					<a href="{% url 'configure' %}"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "System Settings" %}</span></div><div class="clearfix"></div></a>
+					<a href="{% url 'configure' %}" class="{% active_route 'configure' 'configureitems' 'configureitem' %}"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "System Settings" %}</span></div><div class="clearfix"></div></a>
 				</li> -->
 				<!-- <li>
-					<a href="{% url 'knowledge' %}"><div class="pull-left"><i class="icon-book-open mr-20"></i><span class="right-nav-text">{% translate "Knowledge Base" %}</span></div><div class="clearfix"></div></a>
+					<a href="{% url 'knowledge' %}" class="{% active_route 'knowledge' %}"><div class="pull-left"><i class="icon-book-open mr-20"></i><span class="right-nav-text">{% translate "Knowledge Base" %}</span></div><div class="clearfix"></div></a>
 				</li> -->
 				<li>
-					<a href="{% url 'users' %}"><div class="pull-left"><i class="icon-people mr-20"></i><span class="right-nav-text">{% translate "Users" %}</span></div><div class="clearfix"></div></a>
+					<a href="{% url 'users' %}" class="{% active_route 'users' 'viewuser' 'edituser' 'register' 'roles' 'newrole' 'editrole' 'viewrole' %}"><div class="pull-left"><i class="icon-people mr-20"></i><span class="right-nav-text">{% translate "Users" %}</span></div><div class="clearfix"></div></a>
 				</li>
 				<!-- <li>
 					<a href="{% url 'roles' %}"><div class="pull-left"><i class="icon-hourglass mr-20"></i><span class="right-nav-text">{% translate "Roles" %}</span></div><div class="clearfix"></div></a>

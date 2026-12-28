@@ -19,6 +19,19 @@ def getitem(stack, key):
         return False
 
 
+@register.simple_tag(takes_context=True)
+def active_route(context, *route_names, **expected_kwargs):
+    """Return the active class only for the current named Django route."""
+    request = context.get("request")
+    match = getattr(request, "resolver_match", None)
+    if match is None or match.url_name not in route_names:
+        return ""
+    for key, expected in expected_kwargs.items():
+        if str(match.kwargs.get(key, "")) != str(expected):
+            return ""
+    return "active"
+
+
 @register.filter(name="timestring")
 def timestring(value):
     """Format a duration in seconds as HH:MM:SS for report tables."""

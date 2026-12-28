@@ -8,6 +8,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [x] Generated CSS linked from main and ticket shells
 - [~] Shared semantic tokens and component styling applied to the main and ticket shells; Bootstrap compatibility remains while existing widgets and interactions depend on it
 - [~] Sign-in and reset-password rebuilt with Tailwind utilities; dashboard empty states, error-page layouts, and ticket shell use the shared tokens. Responsive browser review is still in progress.
+- [x] Sidebar active states now match exact named routes and route parameters; verified dashboard, sources, case list, escalation, reports, and settings paths.
 - [x] Compile every Django template; repaired missing template filters and tag-library load
 - [x] Existing Django suite: 52 tests pass after adding the missing ticket-notification setting
 - [~] OTP screen template compiled, but its routes remain disabled in the existing URL configuration. Routing and OTP policy were left unchanged.
