@@ -5,7 +5,7 @@
     <!-- Row -->
     <div class="row">
         <div class="col-sm-12">
-            <div class="panel panel-default card-view" style="min-height: 80vh;">
+            <div class="panel panel-default card-view">
                 <div class="panel-heading">
                     <div class="pull-left">
                         <h6 class="panel-title txt-dark">User List</h6>
@@ -53,13 +53,17 @@
                                             <td>{% if usr.is_active %} Active {% else %} Inactive {% endif %}</td>
                                             <td>{{usr.endpoint.ep_status}}</td>
                                             <td class="text-center">
-                                                <button class="btn btn-warning btn-icon-anim btn-circle" title="Edit" data-toggle="modal" data-target=".bs-view-user-lg" data-action="edit" data-userid="{{usr.id}}"><i class="icon-pencil"></i></button>
-                                                <button class="btn btn-primary btn-icon-anim btn-circle" title="View"><a href="{% url 'viewuser' usr.id %}"><i class="icon-eye"></i></a></button>
-                                                <button class="btn btn-success btn-icon-anim btn-circle text-light resetpassword" title="Reset Password" data-usrid="{{usr.id}}" data-usr="{{usr.username}}"><a href="javascript:void(0)" class=" text-light"><i class="zmdi zmdi-refresh"></i></a></button>
-                                                <button class="btn btn-danger btn-icon-anim btn-circle disableuser {% if not usr.is_active %}hidden{% endif %}" title="Disable" data-usrid="{{usr.id}}" data-action="disable" data-usr="{{usr.username}}"><i class="icon-action-undo"></i></button>
-                                                <button class="btn btn-success btn-icon-anim btn-circle enableuser {% if usr.is_active %}hidden{% endif %}" title="Enable" data-usrid="{{usr.id}}" data-action="enable" data-usr="{{usr.username}}"><i class="icon-action-redo"></i></button>
+                                                <div class="holla-row-actions">
+                                                    <button type="button" class="btn holla-icon-action" title="Edit {{usr.username}}" aria-label="Edit {{usr.username}}" data-toggle="modal" data-target=".bs-view-user-lg" data-action="edit" data-userid="{{usr.id}}"><i class="icon-pencil" aria-hidden="true"></i></button>
+                                                    <a class="btn holla-icon-action" href="{% url 'viewuser' usr.id %}" title="View {{usr.username}}" aria-label="View {{usr.username}}"><i class="icon-eye" aria-hidden="true"></i></a>
+                                                    <button type="button" class="btn holla-icon-action resetpassword" title="Reset password for {{usr.username}}" aria-label="Reset password for {{usr.username}}" data-usrid="{{usr.id}}" data-usr="{{usr.username}}"><i class="zmdi zmdi-refresh" aria-hidden="true"></i></button>
+                                                    <button type="button" class="btn holla-icon-action disableuser {% if not usr.is_active %}hidden{% endif %}" title="Disable {{usr.username}}" aria-label="Disable {{usr.username}}" data-usrid="{{usr.id}}" data-action="disable" data-usr="{{usr.username}}"><i class="icon-action-undo" aria-hidden="true"></i></button>
+                                                    <button type="button" class="btn holla-icon-action enableuser {% if usr.is_active %}hidden{% endif %}" title="Enable {{usr.username}}" aria-label="Enable {{usr.username}}" data-usrid="{{usr.id}}" data-action="enable" data-usr="{{usr.username}}"><i class="icon-action-redo" aria-hidden="true"></i></button>
+                                                </div>
                                             </td>
                                         </tr>
+                                        {% empty %}
+                                        <tr><td colspan="8"><div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-people"></i></span><h3>No users found</h3><p>Create a user to manage access to Holla.</p></div></td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -110,7 +114,7 @@
                                         </div>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label class="control-label mb-10" for="id_email">{% translate "Email address" %}</label>
+                                        <label class="control-label mb-10" for="email">{% translate "Email address" %}</label>
                                         <div class="input-group">
                                             <div class="input-group-addon"><i class="icon-envelope-open"></i></div>
                                             <input type="email" class="form-control" id="email" name="email" placeholder="Enter email" required>
@@ -129,10 +133,10 @@
                                         </div>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label class="control-label mb-10" for="id_role">{% translate "Province" %}</label>
+                                        <label class="control-label mb-10" for="id_province">{% translate "Province" %}</label>
                                         <div class="input-group">
                                             <div class="input-group-addon"><i class="icon-home"></i></div>
-                                            <select class="form-control" name="province" required>
+                                            <select class="form-control" id="id_province" name="province" required>
                                                 <option value="">--Select Province --</option>
                                                 {% for prov in provinces %}
                                                 <option value="{{prov.provinces}}">{{prov.provinces}}</option>
@@ -141,10 +145,10 @@
                                         </div>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label class="control-label mb-10" for="id_role">{% translate "User Extension" %}</label>
+                                        <label class="control-label mb-10" for="id_endpoint">{% translate "User Extension" %}</label>
                                         <div class="input-group">
                                             <div class="input-group-addon"><i class="icon-lock"></i></div>
-                                            <select class="form-control" name="endpoint" required>
+                                            <select class="form-control" id="id_endpoint" name="endpoint" required>
                                                 <option value="">--Select Extension--</option>
                                                 {% for ep in endpoints %}
                                                 <option value="{{ep.id}}">{{ep.id}}</option>

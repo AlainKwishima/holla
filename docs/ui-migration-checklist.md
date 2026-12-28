@@ -121,7 +121,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [ ] `users/templates/users/role_detail.html`
 - [ ] `users/templates/users/role_form.html`
 - [ ] `users/templates/users/roles.html`
-- [ ] `users/templates/users/users.html`
+- [~] `users/templates/users/users.html` — corrected invalid nested action markup, added 36px desktop/44px mobile icon actions, accessible action names and form labels, and a styled empty state; create dialog and list checked at desktop and mobile widths with no page overflow
 
 ## workforce (4 templates)
 

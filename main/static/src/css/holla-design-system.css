@@ -73,7 +73,7 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 
-html { min-height: 100%; background: var(--h-bg); }
+html { min-height: 100%; overflow-x: hidden; background: var(--h-bg); }
 body { background: var(--h-bg) !important; color: var(--h-text); font-family: var(--h-font); font-size: 14px; line-height: 1.5; }
 body, .wrapper, .page-wrapper, .container-fluid { transition: background-color .18s ease, color .18s ease; }
 .wrapper { background: var(--h-bg) !important; }
@@ -127,6 +127,10 @@ body, .wrapper, .page-wrapper, .container-fluid { transition: background-color .
 .bg-light { background: var(--h-surface-muted) !important; }
 .table { color: var(--h-text); background: var(--h-surface); border-color: var(--h-border); }
 .table > thead > tr > th { color: var(--h-text-muted); background: var(--h-surface-muted); border-bottom: 1px solid var(--h-border); font-size: 11px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+.table > tfoot > tr > th { color: var(--h-text-muted); background: var(--h-surface-muted); border-top: 1px solid var(--h-border); font-size: 11px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+.holla-row-actions { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.holla-row-actions .holla-icon-action { display: inline-grid; width: 36px; height: 36px; min-height: 36px; padding: 0; place-items: center; color: var(--h-text-muted) !important; background: var(--h-surface-muted) !important; border: 1px solid var(--h-border) !important; border-radius: 8px; }
+.holla-row-actions .holla-icon-action:hover, .holla-row-actions .holla-icon-action:focus-visible { color: var(--h-brand) !important; background: var(--h-info-bg) !important; border-color: var(--h-brand) !important; }
 .table > tbody > tr > td, .table > tbody > tr > th, .table > tfoot > tr > td { border-color: var(--h-border); vertical-align: middle; }
 .table-striped > tbody > tr:nth-of-type(odd) { background-color: var(--h-surface-muted); }
 .table-hover > tbody > tr:hover { background-color: var(--h-surface-hover); }
@@ -271,6 +275,7 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .holla-social-feed-page .chat-list-wrap .status { display: none; }
 .holla-social-feed-page .chat-body .holla-empty-state { margin: 20px 0; }
 @media (max-width: 767px) {
+  .holla-row-actions .holla-icon-action { width: 44px; height: 44px; min-height: 44px; }
   .holla-inbox-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .holla-inbox-heading h1 { font-size: 22px; }
   .holla-new-conversation { min-height: 40px; }
