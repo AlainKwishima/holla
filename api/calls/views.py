@@ -30,6 +30,8 @@ from holla import tasks
 import pytz
 from holla import settings
 from holla.utils.date_ranges import local_day_bounds
+from holla.utils.date_ranges import parse_datetime_range
+from rest_framework.exceptions import ValidationError
 
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 20
@@ -58,13 +60,10 @@ class CallsView(generics.ListAPIView):
             user = user if not str(user) == 'AnonymousUser' else False
         
         if items.get('daterange',False):
-            start,end = items.get('daterange').split("-")
-
-            start_date = datetime.strptime(start.strip(), '%d/%m/%Y %H:%M')
-            start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-            end_date = datetime.strptime(end.strip(), '%d/%m/%Y %H:%M')
-            end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
+            try:
+                start_date, end_date = parse_datetime_range(items.get('daterange'))
+            except ValueError as exc:
+                raise ValidationError({'daterange': str(exc)})
 
         else:
             start_date, end_date = local_day_bounds()

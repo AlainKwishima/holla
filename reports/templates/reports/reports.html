@@ -75,13 +75,13 @@
                                             <td><a href="{% url 'stat_cases' %}">Case Pivot</a></td>
                                         </tr> -->
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">MIS Report</a></td>
+                                            <td><a href="{% url 'metric_report' 'mis-report' %}">MIS Report</a></td>
                                         </tr>
                                         <!-- <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Hourly Report</a></td>
+                                            <td><a href="{% url 'metric_report' 'hourly-statistics' %}">Hourly Report</a></td>
                                         </tr> -->
                                         <!-- <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Language Report</a></td>
+                                            <td><a href="{% url 'metric_report' 'language-report' %}">Language Report</a></td>
                                         </tr> -->
                                         <tr>
                                             <td><a href="{% url 'agent_session' %}">Agent Session Summary</a></td>
@@ -120,22 +120,22 @@
                                             <td><a href="{% url 'stat_cases' %}">Case Pivot</a></td>
                                         </tr> -->
                                         <tr>
-                                            <td><a href="{% url 'general_report' %}">General Report</a></td>
+                                            <td><a href="{% url 'metric_report' 'general-report' %}">General Report</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'agent_statistics' %}">Agent Statistics</a></td>
+                                            <td><a href="{% url 'metric_report' 'agent-statistics' %}">Agent Statistics</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'daily_statistics' %}">Daily Statistics</a></td>
+                                            <td><a href="{% url 'metric_report' 'daily-statistics' %}">Daily Statistics</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'hourly_statistics' %}">Hourly Statistics</a></td>
+                                            <td><a href="{% url 'metric_report' 'hourly-statistics' %}">Hourly Statistics</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_ivr' %}">Weekday Statistics</a></td>
+                                            <td><a href="{% url 'metric_report' 'weekday-statistics' %}">Weekday Statistics</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'cdr_details' %}">CDR Details</a></td>
+                                            <td><a href="{% url 'metric_report' 'cdr-details' %}">CDR Details</a></td>
                                         </tr>
                                         <!-- <tr>
                                             <td><a href="{% url 'interval_process' %}">Interval Process Report</a></td>
@@ -173,19 +173,19 @@
                                             <td><a href="{% url 'agent_session' %}">Agent Session Report</a></td>
                                         </tr>
                                         <!-- <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Hourly Performance</a></td>
+                                            <td><a href="{% url 'metric_report' 'hourly-performance' %}">Hourly Performance</a></td>
                                         </tr> --
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Calls Answered Per Agent</a></td>
+                                            <td><a href="{% url 'metric_report' 'calls-answered-per-agent' %}">Calls Answered Per Agent</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Talk Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'talk-time' %}">Talk Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Hold Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'hold-time' %}">Hold Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Break Times</a></td>
+                                            <td><a href="{% url 'metric_report' 'break-times' %}">Break Times</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -206,13 +206,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Inbound Volume</a></td>
+                                            <td><a href="{% url 'metric_report' 'inbound-volume' %}">Inbound Volume</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Outbound Volume</a></td>
+                                            <td><a href="{% url 'metric_report' 'outbound-volume' %}">Outbound Volume</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Peak Volume</a></td>
+                                            <td><a href="{% url 'metric_report' 'peak-volume' %}">Peak Volume</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -233,13 +233,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Answered Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'answered-calls' %}">Answered Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'abandoned-calls' %}">Abandoned Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'missed-calls' %}">Missed Calls</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -260,13 +260,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Average Wait Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'average-wait' %}">Average Wait Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Max Wait Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'max-wait' %}">Max Wait Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Queue Times by Hour</a></td>
+                                            <td><a href="{% url 'metric_report' 'queue-times-by-hour' %}">Queue Times by Hour</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -289,13 +289,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Session Duration</a></td>
+                                            <td><a href="{% url 'metric_report' 'session-duration' %}">Session Duration</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'abandoned-calls' %}">Abandoned Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'missed-calls' %}">Missed Calls</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -316,13 +316,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">First Call Resolution</a></td>
+                                            <td><a href="{% url 'metric_report' 'first-call-resolution' %}">First Call Resolution</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Quality Assurance Scores</a></td>
+                                            <td><a href="{% url 'metric_report' 'quality-assurance-scores' %}">Quality Assurance Scores</a></td>
                                         </tr>
                                         <!-- <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'missed-calls' %}">Missed Calls</a></td>
                                         </tr> --
                                     </tbody>
                                 </table>
@@ -343,13 +343,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">IVR Call Volume</a></td>
+                                            <td><a href="{% url 'metric_report' 'ivr-call-volume' %}">IVR Call Volume</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">IVR Terminated Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'ivr-terminated' %}">IVR Terminated Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">IVR Abandonement Rate</a></td>
+                                            <td><a href="{% url 'metric_report' 'ivr-abandonment-rate' %}">IVR Abandonement Rate</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -370,16 +370,16 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Live Call Volume</a></td>
+                                            <td><a href="{% url 'metric_report' 'live-call-volume' %}">Live Call Volume</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Real-Time SLA</a></td>
+                                            <td><a href="{% url 'metric_report' 'real-time-sla' %}">Real-Time SLA</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Agent Status Overview</a></td>
+                                            <td><a href="{% url 'metric_report' 'agent-status-overview' %}">Agent Status Overview</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Queue Depth and Wait Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'queue-depth-and-wait-time' %}">Queue Depth and Wait Time</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -400,13 +400,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Hourly Call Metrics</a></td>
+                                            <td><a href="{% url 'metric_report' 'hourly-call-metrics' %}">Hourly Call Metrics</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Answered Thresholds</a></td>
+                                            <td><a href="{% url 'metric_report' 'answered-thresholds' %}">Answered Thresholds</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Abandoned Thresholds</a></td>
+                                            <td><a href="{% url 'metric_report' 'abandoned-thresholds' %}">Abandoned Thresholds</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -427,16 +427,16 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Offered Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'offered-calls' %}">Offered Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">OoO Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'ooo-calls' %}">OoO Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Answered & Abandoned Threshold</a></td>
+                                            <td><a href="{% url 'metric_report' 'answer-abandoned-threshold' %}">Answered & Abandoned Threshold</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Minimum, Maximum & Average Wait Times</a></td>
+                                            <td><a href="{% url 'metric_report' 'min-max-average-wait' %}">Minimum, Maximum & Average Wait Times</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -457,19 +457,19 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Talk Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'talk-time' %}">Talk Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_users' %}">Wrapup Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'wrapup-time' %}">Wrapup Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Idle Time</a></td>
+                                            <td><a href="{% url 'metric_report' 'idle-time' %}">Idle Time</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Utilization</a></td>
+                                            <td><a href="{% url 'metric_report' 'utilization' %}">Utilization</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Answer & Abandoned in Threshold</a></td>
+                                            <td><a href="{% url 'metric_report' 'answer-abandoned-threshold' %}">Answer & Abandoned in Threshold</a></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -490,13 +490,13 @@
                                 <table class="table table-hover mb-0">
                                     <tbody>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Agent Scorecards</a></td>
+                                            <td><a href="{% url 'metric_report' 'agent-scorecards' %}">Agent Scorecards</a></td>
                                         </tr>
                                         <!-- <tr>
-                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'abandoned-calls' %}">Abandoned Calls</a></td>
                                         </tr>
                                         <tr>
-                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                            <td><a href="{% url 'metric_report' 'missed-calls' %}">Missed Calls</a></td>
                                         </tr> --
                                     </tbody>
                                 </table>

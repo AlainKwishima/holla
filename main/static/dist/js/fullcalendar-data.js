@@ -47,154 +47,37 @@ $(document).ready(function() {
     var month = date.getMonth();
     var year = date.getFullYear();
 
-    var theevents = [
-        {
-            title: 'Conference',
-            start: '2022-02-25'
-        },
-        {
-            title: 'Meetings',
-            start: '2022-02-27'
-        },
-        {
-            title: 'Sports',
-            start: '2022-02-01'
-        },
-        {
-            title: 'Party',
-            start: '2022-02-22'
-        },
-        {
-            title: 'Travel',
-            start: '2022-02-10'
-        },
-        {
-            start: '2022-02-06',
-            end: '2022-02-08',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            start: '2022-02-19',
-            end: '2022-02-19',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            title: 'Conference',
-            start: '2022-08-25'
-        },
-        {
-            title: 'Meetings',
-            start: '2022-08-27'
-        },
-        {
-            title: 'Sports',
-            start: '2022-09-01'
-        },
-        {
-            title: 'Party',
-            start: '2022-09-22'
-        },
-        {
-            title: 'Travel',
-            start: '2022-09-10'
-        },
-        {
-            start: '2022-08-06',
-            end: '2022-09-08',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            start: '2022-09-19',
-            end: '2022-09-19',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            title: 'Conference',
-            start: '2022-08-25'
-        },
-        {
-            title: 'Meetings',
-            start: '2022-08-27'
-        },
-        {
-            title: 'Sports',
-            start: '2022-09-01'
-        },
-        {
-            title: 'Party',
-            start: '2022-08-22'
-        },
-        {
-            title: 'Travel',
-            start: '2022-09-10'
-        },
-        {
-            start: '2022-09-06',
-            end: '2022-09-08',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            start: '2022-08-29',
-            end: '2022-08-29',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        }
-        ,
-        {
-            title: 'Conference',
-            start: '2022-08-25'
-        },
-        {
-            title: 'Meetings',
-            start: '2022-08-27'
-        },
-        {
-            title: 'Sports',
-            start: '2022-08-01'
-        },
-        {
-            title: 'Party',
-            start: '2022-08-22'
-        },
-        {
-            title: 'Travel',
-            start: '2022-08-10'
-        },
-        {
-            start: '2022-08-07',
-            end: '2022-08-08',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        },
-        {
-            start: '2022-08-19',
-            end: '2022-08-19',
-            overlap: false,
-            rendering: 'background',
-            color: 'rgba(234, 108, 65, 0.3)'
-        }
-    ]
-
-    var getevents = function(){
-        $.get('../api/workforce/events/')
-        .done(function(response){
-            theevents = response.results
-        })
-        .fail(function(response){})
-    }
-    getevents()
+    var theevents = function (start, end, timezone, callback) {
+        var loadPage = function (page, events) {
+            $.getJSON('/api/workforce/events/', { page_size: 100, page: page })
+                .done(function (response) {
+                    if (Array.isArray(response)) {
+                        var emptyState = document.getElementById('calendar-empty');
+                        if (emptyState) emptyState.hidden = response.length > 0;
+                        callback(events.concat(response));
+                        return;
+                    }
+                    var pageEvents = response.results || [];
+                    var allEvents = events.concat(pageEvents);
+                    if (response.next && pageEvents.length) {
+                        loadPage(page + 1, allEvents);
+                    } else {
+                        var emptyState = document.getElementById('calendar-empty');
+                        if (emptyState) emptyState.hidden = allEvents.length > 0;
+                        callback(allEvents);
+                    }
+                })
+                .fail(function () {
+                    var emptyState = document.getElementById('calendar-empty');
+                    if (emptyState) {
+                        emptyState.hidden = false;
+                        emptyState.textContent = 'Calendar events could not be loaded. Refresh the page to try again.';
+                    }
+                    callback(events);
+                });
+        };
+        loadPage(1, []);
+    };
 
 
     setTimeout(() => {
@@ -205,8 +88,8 @@ $(document).ready(function() {
                 center: 'title',
                 right: 'month,agendaWeek,agendaDay'
             },
-            editable: true,
-            droppable: true, // this allows things to be dropped onto the calendar
+            editable: false,
+            droppable: false,
             eventLimit: true, // allow "more" link when too many events
         	
         eventMouseover: function (data, event, view) {

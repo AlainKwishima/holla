@@ -2,9 +2,10 @@ from django.shortcuts import get_object_or_404,render
 from forms.models import Forms,FormFields,FieldTypes,FormResults
 from calls.models import CDR
 from main.models import Categories
-from django.http import JsonResponse
+from django.http import HttpResponseNotAllowed, JsonResponse
 from django.forms.models import model_to_dict
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
 @login_required
 def forms(request,formid=False):
@@ -46,17 +47,22 @@ def form(request,formid,format=False):
         act = 'creat'
         try:
             if request.POST.get('fieldid',False):
-                field = FormFields.objects.get(pk=request.POST.get('fieldid',False))
+                field = get_object_or_404(form.form_fields, pk=request.POST.get('fieldid',False))
                 act = 'updat'
             else:
                 field = FormFields()
                 act = 'creat'
 
-            field.field_name = request.POST.get('field_name')
-            field.field_type = FieldTypes.objects.get(pk=request.POST.get('field_type'))
+            field_name = request.POST.get('field_name', '').strip()
+            if not field_name:
+                return JsonResponse({'message': 'Enter a field name.'}, status=400)
+            field.field_name = field_name
+            field.field_type = get_object_or_404(FieldTypes, pk=request.POST.get('field_type'))
 
             if request.POST.get('field_options',False):
-                field.field_categories = Categories.objects.get(pk=request.POST.get('field_options'))
+                field.field_categories = get_object_or_404(Categories, pk=request.POST.get('field_options'))
+            else:
+                field.field_categories = None
 
             relevance_id = request.POST.get('field_relevance', '').strip()
             if relevance_id:
@@ -73,9 +79,11 @@ def form(request,formid,format=False):
                 if not parent_id:
                     return JsonResponse({'message': 'Choose a parent field for this subfield.'}, status=400)
                 try:
-                    field.field_parent = FormFields.objects.get(pk=int(parent_id))
+                    field.field_parent = form.form_fields.get(pk=int(parent_id))
                 except (ValueError, FormFields.DoesNotExist):
                     return JsonResponse({'message': 'Choose a valid parent field.'}, status=400)
+                if field.field_parent.pk == getattr(field, 'pk', None):
+                    return JsonResponse({'message': 'A field cannot be its own parent.'}, status=400)
             else:
                 field.field_parent = None
 
@@ -83,10 +91,16 @@ def form(request,formid,format=False):
 
             if request.POST.get('field_min',False):
                 field.field_min = request.POST.get('field_min')
+            else:
+                field.field_min = None
             if request.POST.get('field_max',False):
                 field.field_max = request.POST.get('field_max')
+            else:
+                field.field_max = None
             if request.POST.get('field_length',False):
                 field.field_length = request.POST.get('field_length')
+            else:
+                field.field_length = None
 
             field.field_contains = request.POST.get('field_contains', '')
             
@@ -94,7 +108,12 @@ def form(request,formid,format=False):
             field.field_description = request.POST.get('field_description', '')
 
             if request.POST.get('field_section',False):
-                field.field_section = FormFields.objects.get(pk=request.POST.get('field_section'))
+                try:
+                    field.field_section = form.form_fields.get(pk=request.POST.get('field_section'))
+                except FormFields.DoesNotExist:
+                    return JsonResponse({'message': 'Choose a valid section from this form.'}, status=400)
+            else:
+                field.field_section = None
 
             field.field_required = True if  request.POST.get('field_required') else False
             # field.field_sub_section = request.POST.get('field_sub_section')
@@ -105,6 +124,8 @@ def form(request,formid,format=False):
             
             data['message'] = "Field %sed successfully" % act
             code = 201
+        except (FieldTypes.DoesNotExist, Categories.DoesNotExist, ValueError, TypeError):
+            return JsonResponse({'message': 'Choose valid field options and try again.'}, status=400)
         except Exception as e:
             data['message'] = "Error %sing field: %s " % (act,e.args[0])
             code = 500
@@ -117,7 +138,7 @@ def form(request,formid,format=False):
         data['form'] = dict(model_to_dict(form)) #.refresh_from_db
         data['form'].update({"form_fields":[]})
 
-        sections = list(form.form_fields.filter(field_type=1).values())
+        sections = list(form.form_fields.filter(field_type__type_name__iexact='Section').values())
         
         data['sections'] = []
 
@@ -128,6 +149,16 @@ def form(request,formid,format=False):
         if format == 'json':
             return JsonResponse(data,status=code)
         elif format=='html':
+            data['sections'] = [
+                {
+                    'section': section,
+                    'fields': form.form_fields.filter(
+                        field_section=section,
+                        field_status=True,
+                    ).select_related('field_type'),
+                }
+                for section in form.form_fields.filter(field_type__type_name__iexact='Section')
+            ]
             return render(request,'forms/qa-form.html',data)
 
     else:
@@ -135,17 +166,26 @@ def form(request,formid,format=False):
         data['types'] = FieldTypes.objects.all()
         data['form'] = form #.refresh_from_db
         data['selectfields'] = form.form_fields.filter(field_type=4)
-        data['sections'] = form.form_fields.filter(field_type=1)
+        data['sections'] = form.form_fields.filter(field_type__type_name__iexact='Section')
         data['fields'] = form.form_fields.all()
+        data['preview_sections'] = [
+            {
+                'section': section,
+                'fields': form.form_fields.filter(field_section=section, field_status=True).select_related('field_type'),
+            }
+            for section in data['sections']
+        ]
         
     return render(request,'forms/form.html',data)
 
 @login_required
 def form_field(request,fieldid,action=False):
     data = {}
-    field = FormFields.objects.get(pk=fieldid)
+    field = get_object_or_404(FormFields, pk=fieldid)
 
     if action:
+        if request.method != 'POST':
+            return HttpResponseNotAllowed(['POST'])
         if action in ['activate','deactivate']:
             try:
                 field.field_status = True if action == 'activate' else False
@@ -156,6 +196,8 @@ def form_field(request,fieldid,action=False):
                 data['message'] = "Could not %s field, try again!" % action
                 code = 500
         
+        else:
+            return JsonResponse({'message': 'Choose a valid field action.'}, status=400)
         return JsonResponse(data,status = code)
     
     data['field'] = field
@@ -164,12 +206,13 @@ def form_field(request,fieldid,action=False):
     data['form'] = form = Forms.objects.get(form_fields__id=data['field'].id)
     
     data['selectfields'] = form.form_fields.filter(field_type=4)
-    data['sections'] = form.form_fields.filter(field_type=1)
+    data['sections'] = form.form_fields.filter(field_type__type_name__iexact='Section')
     data['fields'] = form.form_fields.all()
 
     return render(request,'forms/edit-field.html',data)
 
 @login_required
+@require_POST
 def form_submit(request,formid):
     data = {"title":"Forms"}
     code = 200

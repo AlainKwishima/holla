@@ -83,11 +83,17 @@ $('#frmFields,#frmField').submit(function(e){
     })
 })
 
-$('.field_active').click(function(e){
+function getCookie(name){
+    var cookie = document.cookie.split('; ').find(function(item){ return item.startsWith(name + '=') })
+    return cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : ''
+}
+
+$(document).on('click','.field_active',function(e){
+    e.preventDefault()
     var fieldid = $(this).data('fieldid')
     var action = $(this).data('action')
 
-    $.ajax({"url": "../field/" + fieldid + '/' + action + '/',method:"GET"}).done(function(response){
+    $.ajax({"url": "/forms/field/" + fieldid + '/' + action + '/',method:"POST",headers:{'X-CSRFToken':getCookie('csrftoken')}}).done(function(response){
         Swal.fire({
             icon: 'success',
             title: 'Success',
@@ -99,7 +105,7 @@ $('.field_active').click(function(e){
         Swal.fire({
             icon: 'error',
             title: 'Error',
-            html: response.responseJSON.message
+            html: response.responseJSON ? response.responseJSON.message : 'The field could not be updated.'
         })
     })
 })

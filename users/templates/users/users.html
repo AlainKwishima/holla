@@ -8,15 +8,15 @@
             <div class="panel panel-default card-view">
                 <div class="panel-heading">
                     <div class="pull-left">
-                        <h6 class="panel-title txt-dark">User List</h6>
+                        <h1 class="panel-title" id="user-list-title">Users</h1>
                     </div>
-                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New User</button></span>
+                    {% if can_manage_users %}<span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New user</button></span>{% endif %}
                     <div class="clearfix"></div>
                 </div>
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
                         <div class="table-wrap">
-                            <div class="table-responsive">
+                            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="user-list-title" aria-label="Users. Scroll horizontally to view all columns.">
                                 <table id="datable_1" class="table table-hover display  pb-30" >
                                     <thead>
                                         <tr>
@@ -32,14 +32,14 @@
                                     </thead>
                                     <tfoot>
                                         <tr>
-                                            <th>#</th>
-                                            <th>Username</th>
-                                            <th>Email</th>
-                                            <th>Province</th>
-                                            <th>User Type</th>
-                                            <th>Status</th>
-					    <th>Queue Status</th>
-                                            <th>Action</th>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Username</th>
+                                            <th scope="col">Email</th>
+                                            <th scope="col">Province</th>
+                                            <th scope="col">User type</th>
+                                            <th scope="col">Status</th>
+					    <th scope="col">Queue status</th>
+                                            <th scope="col">Actions</th>
                                         </tr>
                                     </tfoot>
                                     <tbody>
@@ -50,9 +50,10 @@
                                             <td>{{usr.email}}</td>
                                             <td>{{usr.province }}</td>
                                             <td>{{usr.role.role_name }}</td>
-                                            <td>{% if usr.is_active %} Active {% else %} Inactive {% endif %}</td>
-                                            <td>{{usr.endpoint.ep_status}}</td>
+                                            <td><span class="label {% if usr.is_active %}label-success{% else %}label-default{% endif %}">{% if usr.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                                            <td>{{ usr.endpoint.ep_status|default:'No extension' }}</td>
                                             <td class="text-center">
+                                                {% if can_manage_users %}
                                                 <div class="holla-row-actions">
                                                     <button type="button" class="btn holla-icon-action" title="Edit {{usr.username}}" aria-label="Edit {{usr.username}}" data-toggle="modal" data-target=".bs-view-user-lg" data-action="edit" data-userid="{{usr.id}}"><i class="icon-pencil" aria-hidden="true"></i></button>
                                                     <a class="btn holla-icon-action" href="{% url 'viewuser' usr.id %}" title="View {{usr.username}}" aria-label="View {{usr.username}}"><i class="icon-eye" aria-hidden="true"></i></a>
@@ -60,6 +61,7 @@
                                                     <button type="button" class="btn holla-icon-action disableuser {% if not usr.is_active %}hidden{% endif %}" title="Disable {{usr.username}}" aria-label="Disable {{usr.username}}" data-usrid="{{usr.id}}" data-action="disable" data-usr="{{usr.username}}"><i class="icon-action-undo" aria-hidden="true"></i></button>
                                                     <button type="button" class="btn holla-icon-action enableuser {% if usr.is_active %}hidden{% endif %}" title="Enable {{usr.username}}" aria-label="Enable {{usr.username}}" data-usrid="{{usr.id}}" data-action="enable" data-usr="{{usr.username}}"><i class="icon-action-redo" aria-hidden="true"></i></button>
                                                 </div>
+                                                {% else %}<a href="{% url 'viewuser' usr.id %}" aria-label="View {{ usr.username }}">View profile</a>{% endif %}
                                             </td>
                                         </tr>
                                         {% empty %}
@@ -76,7 +78,7 @@
     </div>
 
     <!-- sample modal content -->
-    <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="createUserModalTitle" aria-hidden="true" style="display: none;">
+    {% if can_manage_users %}<div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="createUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
             <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
                 <div class="modal-header">
@@ -103,7 +105,7 @@
                                         <label class="control-label mb-10" for="id_lastname">{% translate "Last Name" %}</label>
                                         <div class="input-group">
                                             <div class="input-group-addon"><i class="icon-user"></i></div>
-                                            <input type="text" class="form-control" id="id_lastname" name="lastname" placeholder="{% translate 'Enter Last Name' %}">
+                                            <input type="text" class="form-control" id="id_lastname" name="lastname" placeholder="{% translate 'Enter Last Name' %}" required>
                                         </div>
                                     </div>
                                     <div class="form-group col-md-6">
@@ -185,7 +187,7 @@
                                     </div> -->
                                 </div>
                                     <button type="submit" class="btn btn-success mr-10">Submit</button>
-                                    <button type="reset" class="btn btn-default">Cancel</button>
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
                                 </form>
                             </div>
                         </div>
@@ -198,9 +200,9 @@
             <!-- /.modal-content -->
         </div>
         <!-- /.modal-dialog -->
-    </div>
+    </div>{% endif %}
     <!-- /.modal -->
-    <div class="modal fade bs-view-user-lg" role="dialog" data-backdrop="static" aria-labelledby="editUserModalTitle" aria-hidden="true" style="display: none;">
+    {% if can_manage_users %}<div class="modal fade bs-view-user-lg" role="dialog" data-backdrop="static" aria-labelledby="editUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
             <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
                 <div class="modal-header">
@@ -224,7 +226,7 @@
         <!-- /.modal-content -->
         </div>
         <!-- /.modal-dialog -->
-    </div>
+    </div>{% endif %}
     <!-- /.modal -->
 {% endblock content %}
 {% block scripts %}

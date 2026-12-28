@@ -98,45 +98,35 @@
     </div>
 </div>
 
-<!-- QA FORM -->
- 
-    <!-- sample modal content -->
-    <div class="modal qa-form pr-0" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
-        <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
-			<div class="modal-content mr-0" style="border-radius: 0px;border:none;min-height: 100vh;">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Preview Form</h5>
-                </div>
-                <div class="modal-body" style="min-height: 89.3vh; height:fit-content;">
-					<!-- Row -->
-					<div class="row">
-						<div class="col-md-12 col-sm-12">
-							<div class="panel panel-default card-view">
-								<div class="panel-wrapper collapse in"> 
-									<div class="panel-body" id="qaform">
-										<!-- INBOUND FORM -->
-										<form action="#" method="POST" id="frmQa" class="inbound qa">
-											{% csrf_token %}
-											<div id="frmLoadQA">
+<!-- Form preview -->
+<div class="modal qa-form pr-0" tabindex="-1" role="dialog" aria-labelledby="form-preview-title" aria-hidden="true" style="display:none;">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close preview">×</button>
+        <h2 class="modal-title h4" id="form-preview-title">{{ form.form_name }} preview</h2>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted" role="status">Preview only. Responses are not submitted from this screen.</p>
+        {% for preview in preview_sections %}
+        <section class="form-preview-section" aria-labelledby="preview-section-{{ preview.section.id }}">
+          <h3 class="h4" id="preview-section-{{ preview.section.id }}">{{ preview.section.field_name }}{% if preview.section.field_max %}<small> · {{ preview.section.field_max }} marks</small>{% endif %}</h3>
+          {% for field in preview.fields %}
+          <div class="form-group">
+            <label for="preview-field-{{ field.id }}">{{ field.field_name }}{% if field.field_max %} (maximum {{ field.field_max }}){% endif %}</label>
+            {% if field.field_type.type_name|lower == 'textbox' %}<textarea class="form-control" id="preview-field-{{ field.id }}" rows="3" disabled></textarea>
+            {% else %}<input class="form-control" id="preview-field-{{ field.id }}" type="number" min="0" {% if field.field_max != None %}max="{{ field.field_max }}"{% endif %} disabled>{% endif %}
+          </div>
+          {% empty %}<p class="text-muted">This section has no active fields.</p>{% endfor %}
+        </section>
+        {% empty %}<div class="holla-empty-state"><h3>No form sections yet</h3><p class="text-muted">Add a section and fields to preview the form.</p></div>{% endfor %}
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Close preview</button></div>
+    </div>
+  </div>
+</div>
+<!-- Form preview end -->
 
-											</div>
-
-											<div class="form-actions mt-10">
-												<button type="submit" class="btn btn-success  mr-10"> Save</button>
-												<button type="button" class="btn btn-default">Cancel</button>
-											</div>
-										</form>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
- <!-- QA FORM END -->
     <!-- sample modal content -->
     <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
@@ -164,8 +154,8 @@
 															<div class="row">
 																<div class="col-md-4">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Field Name</label>
-																		<input type="text" name="field_name" id="field_name" class="form-control" placeholder="Field Name" />
+																		<label class="control-label mb-10" for="new_field_name">Field Name</label>
+																		<input type="text" name="field_name" id="new_field_name" class="form-control" placeholder="Field Name" required />
 																	</div>
 																</div>
 																<!--/span-->
@@ -186,8 +176,8 @@
 																		<!-- <label class="control-label mb-10">Field Required</label>
 																		<input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
 																		<div class="checkbox checkbox-success">
-																			<input id="checkbox3" onchange="$(this).is(':checked') ? $('#parent_fielde').removeClass('hidden'):$('#parent_fielde').addClass('hidden')" name="field_issub" type="checkbox">
-																			<label for="checkbox3">
+																			<input id="new_field_issub" onchange="$(this).is(':checked') ? $('#parent_fielde').removeClass('hidden'):$('#parent_fielde').addClass('hidden')" name="field_issub" type="checkbox">
+																			<label for="new_field_issub">
 																				Field is sub category
 																			</label>
 																		</div>
@@ -197,7 +187,7 @@
 																<div class="col-md-3 hidden" id="parent_fielde">
 																	<div class="form-group">
 																		<label class="control-label mb-10">Select Parent Field</label>
-																		<select class="form-control select2" name="parent_field" data-placeholder="Choose Field" tabindex="1">
+																		<select class="form-control select2" name="field_parent" data-placeholder="Choose Field" tabindex="1">
                                                                             <option value="">Select Field</option>
                                                                             {% for sel in selectfields %}
                                                                             <option value="{{sel.id}}">{{sel.field_name}}</option>
@@ -278,8 +268,8 @@
 																		<input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
 
 																		<div class="checkbox checkbox-success">
-																			<input id="checkbox3" name="field_required" type="checkbox">
-																			<label for="checkbox3">
+																			<input id="new_field_required" name="field_required" type="checkbox">
+																			<label for="new_field_required">
 																				Field is Required
 																			</label>
 																		</div>
@@ -313,8 +303,8 @@
 																<!--/span-->
 																<div class="col-md-12">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Field Notes</label>
-																		<textarea name="field_description" id="field_description" class="form-control"></textarea>
+																		<label class="control-label mb-10" for="new_field_description">Field Notes</label>
+																		<textarea name="field_description" id="new_field_description" class="form-control"></textarea>
 																	</div>
 																</div>
 																<!--/span-->
@@ -323,7 +313,7 @@
 														</div>
 														<div class="form-actions mt-10">
 															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
+															<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
 														</div>
 													</form>
 												</div>
@@ -347,12 +337,12 @@
     <!-- /.modal -->
 	 
     <!-- sample modal content -->
-    <div class="modal field_edit" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+    <div class="modal field_edit" tabindex="-1" role="dialog" aria-labelledby="edit-field-title" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
 			<div class="modal-content mr-0" style="border-radius: 0px;">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title">Edit Form Field</h5>
+                    <h5 class="modal-title" id="edit-field-title">Edit Form Field</h5>
                 </div>
                 <div class="modal-body">
 					<!-- Row -->
@@ -370,7 +360,7 @@
 														</div>
 														<div class="form-actions mt-10" id="btnFieldEdit">
 															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
+															<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
 														</div>
 													</form>
 												</div>

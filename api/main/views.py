@@ -15,6 +15,8 @@ from django.db.models import Q
 
 from rest_framework.authentication import TokenAuthentication,SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError
+from holla.utils.date_ranges import local_day_bounds, parse_datetime_range
 
 class StandardResultsSetPagination(PageNumberPagination):
     """
@@ -68,13 +70,10 @@ class CaseReportView(generics.ListCreateAPIView):
             queryset = queryset.filter(case_category=items.get('category'))
 
         if items.get('daterange',False):
-            start,end = items.get('daterange').split("-")
-
-            start_date = datetime.strptime(start.strip(), '%d/%m/%Y %H:%M')
-            start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-            end_date = datetime.strptime(end.strip(), '%d/%m/%Y %H:%M')
-            end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
+            try:
+                start_date, end_date = parse_datetime_range(items.get('daterange'))
+            except ValueError as exc:
+                raise ValidationError({'daterange': str(exc)})
 
         else:
             start_date, end_date = local_day_bounds()
@@ -130,13 +129,10 @@ class CaseView(generics.ListCreateAPIView):
 
             
             if not items.get('daterange',"") == "":
-                start,end = items.get('daterange').split("-")
-
-                start_date = datetime.strptime(start.strip(), '%d/%m/%Y %H:%M')
-                start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-                end_date = datetime.strptime(end.strip(), '%d/%m/%Y %H:%M')
-                end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
+                try:
+                    start_date, end_date = parse_datetime_range(items.get('daterange'))
+                except ValueError as exc:
+                    raise ValidationError({'daterange': str(exc)})
 
             else:
                 today = datetime.now(pytz.timezone(settings.TIME_ZONE))

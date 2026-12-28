@@ -1,6 +1,6 @@
 # UI Migration Checklist
 
-Status tracks conversion to the Tailwind foundation. The repository has 113 HTML templates: 104 are in scope for the in-app UI; 7 email templates and 2 PDF/print templates are intentionally out of scope per the user’s direction. Shared and partial templates are listed too, so this is not a count of unique screens.
+Status tracks conversion to the Tailwind foundation. The repository currently has 114 HTML templates. Email and PDF/print templates remain out of scope per the user’s direction; shared and partial templates are listed too, so this is not a count of unique screens. The in-app migration and full visual review are still in progress.
 
 - [x] Tailwind v4 CLI dependency and Yarn lockfile
 - [x] CSS build and watch scripts
@@ -10,24 +10,27 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [~] Sign-in and reset-password rebuilt with Tailwind utilities; dashboard empty states, error-page layouts, and ticket shell use the shared tokens. Responsive browser review is still in progress.
 - [x] Sidebar active states now match exact named routes and route parameters; verified dashboard, sources, case list, escalation, reports, and settings paths.
 - [x] Compile every Django template; repaired missing template filters and tag-library load
-- [x] Existing Django suite: 76 tests pass, including ticket create/update/detail/comment/dashboard/delete regressions
+- [x] Latest full Django suite: 105 tests pass, including ticket, user-permission, calendar-event, shift, off-day, Forms, and report-range regression coverage
 - [~] OTP screen template compiled, but its routes remain disabled in the existing URL configuration. Routing and OTP policy were left unchanged.
 
 ## Current verification note
 
 - `yarn css:build`: passed, including a rebuild after deleting the generated output.
 - `git diff --check`: passed.
-- Django template compile pass: 113 templates compiled with zero syntax/filter errors after correcting the audit findings.
+- Django template compilation is due to be rerun for the current set of 114 templates after the report-template update.
 - Django route smoke checks: login/reset returned 200 and the custom 404 returned 404. The Tailwind asset was served by the local server in the earlier runtime check.
-- Django test suite: 70 passed after adding category, location, whitelist, and call QA regression tests. Local tests still log the unavailable email server and an incomplete ticket-sync URL; those integrations require staging validation.
+- Latest Django test suite: 105 passed. Local tests still log the unavailable email server and an incomplete ticket-sync URL; those integrations require staging validation.
 - Django `check`: passed with `DYLD_FALLBACK_LIBRARY_PATH` including Homebrew GLib/Pango/Cairo so WeasyPrint can load its native libraries.
 - Django `runserver` and unauthenticated login page: started and returned HTTP 200 with that environment setting; Chrome headless rendered the login page. Authenticated page-by-page visual and workflow review remains pending; representative route checks do not mark every screen complete.
 - Safe local page GET smoke pass: dashboard, cases, calls, sources, ticket, user, report, workforce, and form screens rendered with 200 responses. `/passwordreset/` redirected as expected for an authenticated user; `/sources/contacts/` is POST-only and returned 405. Email and Twitter source views logged unavailable local external services but returned 200; survey view returned 200 while logging that no survey record exists. These integrations/data conditions still need staging verification.
 - Representative desktop and mobile rendering check (dashboard, cases, calls, WhatsApp, Facebook, email, tickets, users, reports, workforce, and forms): all returned the authenticated application shell and had no horizontal overflow at 390px or 1440px.
 - WhatsApp short-screen follow-up: at 390×844, 756×469, 680×600, and 1440×900 there was no horizontal overflow. The composer is fully visible above the page footer at all four sizes after overriding the legacy global absolute positioning of HTML footers. The mobile drawer still opens, Escape closes it, and focus returns to the toggle.
-- Previous foundation verification: `manage.py check` passed, all 70 Django tests passed, all 113 templates compiled, checked first-party JavaScript files passed `node --check`, Tailwind rebuilt, and `git diff --check` passed. The later ticket follow-up below adds six tests.
-- Ticket follow-up: replaced placeholder dashboard figures with database counts; rebuilt list/create/update/detail/delete screens around canonical model fields; added list pagination and empty states; malformed date filters no longer return 500; internal comments are hidden from non-support roles and cannot be submitted by them. Ticket UI was checked in a real browser at 390px and 1440px without document overflow. Detail, edit, and delete routes were also rendered with a temporary record in both viewports; the record was removed after verification. Full suite now passes 76 tests, all 113 repository templates compile, `manage.py check`, JS syntax checks, Tailwind build, and `git diff --check` pass.
-- Local runtime limitations remain explicit: PDF export returns HTTP 503 because this machine lacks WeasyPrint's GLib/Pango native libraries; email tests log a refused local mail connection; ticket sync logs that its API base URL is unset. These integrations need their documented dependencies/configuration and staging credentials to validate fully.
+- The shared report catalog now links its visible metric labels to data-backed reports. The new report screen and legacy daily/hourly/weekday/CDR routes render; report styles were checked in dark and light themes at 390px and 1440px. Empty report states remain visible outside the horizontally scrolling table on small screens. Full suite: 105 tests passed; report suite: 11 passed; CSS build and Django system check passed.
+- Earlier verification records below describe the state at those checkpoints; the latest totals above supersede their test/template counts.
+- User/workforce follow-up: direct user-management writes now require an administrator, account admin status follows the chosen Administrator role instead of being forced true, inactive users remain listed so they can be re-enabled, and role names reject case-insensitive duplicates. The calendar uses saved API events and real start/end times; shift create/edit checks overlap and time order, and delete now asks for confirmation before the supported delete request. Schedule/off-day screens handle non-list historical off-day values safely. User/workforce pages were revisited at 390px and 1440px; a saved temporary calendar event appeared in the calendar; shift edit values and confirmed-delete prompt were checked at both widths. Focused user/workforce suite: 24 tests pass.
+- Forms follow-up: creation/edit parent binding, boolean control state, same-form relationship validation, preview, POST-only status updates, and the active QA HTML endpoint are covered by 10 tests; browser checks at 390px and 1440px found no overflow or duplicate IDs.
+- Reports follow-up: all active date-range endpoints now reject malformed/reversed ranges with 400 responses instead of raising server errors; a missing survey configuration displays an empty state; the per-user activity route now applies its user ID. The legacy daily/hourly/weekday/CDR detail routes render templates without the data those templates expect, and the report catalog contains many metric links that point to unrelated generic reports; these need product/contract decisions before replacement.
+- Local runtime limitations remain explicit: PDF export works when the documented Homebrew GLib/Pango library path is exported; the ticket PDF suite passes in that environment. Email tests log a refused local mail connection; ticket sync logs that its API base URL is unset. Those integrations need service configuration and staging credentials to validate fully.
 - Shared dialog accessibility check: case and survey dialogs now have distinct title IDs instead of colliding on every page; SMS, WhatsApp, and email dialogs have real, uniquely identified title headings. Rendered checks on user profile, form list, WhatsApp, SMS, email, and shifts found no duplicate IDs, missing `aria-labelledby` targets, or horizontal overflow at 390px and 1440px.
 - Form metadata edit path: the view and rendered edit control have regression coverage; the current local database has no saved forms, so live browser verification covered the empty state and create dialog, not a populated edit dialog. Verify that interaction with staging data.
 - Additional active-page DOM audit found and corrected duplicate ticket filter IDs, an unnamed ticket detail dialog, duplicate report table/filter/timer IDs, and the off-shifts dialog that posted fields the view did not accept. Ticket filters now use real model choices and supported query fields; off days remain editable through the existing checkboxes. Regression tests cover ticket filters and off-day updates.
@@ -54,7 +57,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - Targeted control-name pass found the shared case-search icon button, in-app email compose fields, and rich-text editor link/image controls were missing accessible labels. They now have explicit names; the email integration remains a staging check because its local mail service is unavailable.
 - Chrome mobile check: the sign-in screen rendered in the device-default theme at 390px with no horizontal overflow; the manual switch changed the theme and its accessible label. The navigation drawer opened, the focus moved into it, Tab stayed inside, and Escape closed it, restored focus, and removed the body scroll lock.
 - Chrome desktop check: the main shell rendered at 1440px without horizontal overflow; the nav toggle changed the content offset between the expanded and collapsed states. Legacy hover behavior still affects the collapsed rail while the pointer is over it.
-- `runserver` reports five unapplied migrations in `calls`, `main`, `sources`, `ticket`, and `users`. They were not applied during UI work because there is no verified database backup in this workspace.
+- Five previously pending migrations in `calls`, `main`, `sources`, `ticket`, and `users` were first applied to a copied SQLite database; schema changes passed and the application/data counts remained intact. A pre-migration SQLite backup was then made at `/tmp/holla-pre-migration-backup.sqlite3`, the same migrations were applied locally, and `migrate --plan` is now clear. PostgreSQL migration execution remains pending a reachable service.
 
 ## main (31 templates)
 
@@ -143,25 +146,25 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 
 ## users (5 templates)
 
-- [~] `users/templates/users/edit.html` — fixed email/province/extension label associations and made Cancel close the edit dialog
-- [ ] `users/templates/users/role_detail.html`
-- [ ] `users/templates/users/role_form.html`
-- [ ] `users/templates/users/roles.html`
-- [~] `users/templates/users/users.html` — corrected invalid nested action markup, added 36px desktop/44px mobile icon actions, accessible action names and form labels, a styled empty state, and a working edit-form POST target; create dialog and list checked at desktop and mobile widths with no page overflow
+- [x] `users/templates/users/edit.html` — unique edit field IDs prevent collisions with the still-present create form; labels remain connected and Cancel closes the dialog
+- [x] `users/templates/users/role_detail.html` — readable role summary, active-user list, and empty state
+- [x] `users/templates/users/role_form.html` — labelled fields, retained validation messages/values, and clear cancel/save actions
+- [x] `users/templates/users/roles.html` — consistent role list, admin-only create/edit actions, and empty state
+- [x] `users/templates/users/users.html` — corrected nested action markup, accessible action names/form labels, empty state, and edit target; shows disabled accounts so the enable action is reachable
 
 ## workforce (4 templates)
 
-- [ ] `workforce/templates/workforce/index.html`
-- [~] `workforce/templates/workforce/offshifts.html` — removed a dead “New Shift” dialog that submitted unsupported fields and referenced an undefined handler; kept the working off-day checkbox workflow and fixed error feedback
-- [ ] `workforce/templates/workforce/schedule.html`
-- [~] `workforce/templates/workforce/shifts.html` — fixed start/end time label associations, made Cancel close the dialog, and gave its two dialogs distinct title IDs
+- [x] `workforce/templates/workforce/index.html` — calendar now loads persisted API events, waits for page results, and shows empty/error states rather than stale hard-coded demo events
+- [x] `workforce/templates/workforce/offshifts.html` — kept the supported checkbox flow, added keyboard-scroll and empty states, and restores the checkbox when a save fails
+- [x] `workforce/templates/workforce/schedule.html` — responsive keyboard-scroll schedule table with agent/day headings, dates, and empty state
+- [x] `workforce/templates/workforce/shifts.html` — edit modal resets stale state, prefills model times, and offers confirmed delete; shift actions now validate overlaps and return accurate errors
 
 ## forms (4 templates)
 
-- [ ] `forms/templates/forms/edit-field.html`
-- [ ] `forms/templates/forms/form.html`
+- [x] `forms/templates/forms/edit-field.html` — fixed parent/category bindings and boolean checkbox state, made loaded field IDs unique, and connected labels
+- [x] `forms/templates/forms/form.html` — field preview renders active fields; parent binding, cancel controls, unique dialog IDs, and POST-only status actions are covered
 - [~] `forms/templates/forms/forms.html` — fixed the page title and create-dialog labels, added an empty state and required fields, and wired the existing edit control to update form metadata; create dialog checked on mobile and desktop, and metadata update/list have regression tests
-- [ ] `forms/templates/forms/qa-form.html`
+- [x] `forms/templates/forms/qa-form.html` — fixed the HTML endpoint’s model/dictionary mismatch, rendered correct field types, and added labelled inputs and empty state
 
 ## reports (27 templates)
 
@@ -186,6 +189,7 @@ Status tracks conversion to the Tailwind foundation. The repository has 113 HTML
 - [ ] `reports/templates/reports/ivr-list.html`
 - [~] `reports/templates/reports/language-stats.html`
 - [~] `reports/templates/reports/reports.html` — separated its call timer ID from the globally included case dialog timer
+- [x] `reports/templates/reports/metric-report.html` — added data-backed metric results, date filter, keyboard-scrollable tables, and a narrow-screen empty state
 - [ ] `reports/templates/reports/stats-calls.html`
 - [ ] `reports/templates/reports/survey.html`
 - [ ] `reports/templates/reports/user-activity.html`

@@ -9,13 +9,14 @@
 
 {% endblock css %}
 {% block content %}  
+<section class="workforce-page" aria-labelledby="shifts-title">
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h6 class="panel-title txt-dark">Shifts</h6>
+                    <h1 id="shifts-title" class="panel-title">Shift templates</h1>
                 </div>
                 <span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New Shift</button></span>
                 <div class="clearfix"></div>
@@ -57,10 +58,10 @@
                                         <!-- <td>{{shift.shift_length}}</td> -->
                                         <td>{% if shift.is_active %} Active {% else %} Inactive {% endif %}</td>
                                         <td class="text-center">
-                                            <button class="btn btn-default btn-icon-anim btn-circle disableshift disableshift{{shift.id}}  {% if not shift.is_active %}hidden{% endif %}" title="Deactivate" data-shiftid="{{shift.id}}" data-action="disable"><i class="icon-action-redo"></i></button>
-                                            <button class="btn btn-success btn-icon-anim btn-circle enableshift enableshift{{shift.id}}  {% if shift.is_active %}hidden{% endif %}" title="Activate" data-shiftid="{{shift.id}}" data-action="enable"><i class="icon-action-undo"></i></button>
-                                            <button class="btn btn-warning btn-icon-anim btn-circle editshift disableshift{{shift.id}}  {% if not shift.is_active %}hidden{% endif %}"  data-toggle="modal" data-target=".bs-example-modal-lg"  title="Edit" data-shiftdata="{{shift.id}},{{shift.shift_starttime}},{{shift.shift_endtime}}" data-action="edit"><i class="glyphicon glyphicon-edit"></i></button>
-                                            <button class="btn btn-danger btn-icon-anim btn-circle deleteshift enableshift{{shift.id}}" title="Delete" data-shiftid="{{shift.id}}" data-action="delete"><i class="glyphicon glyphicon-trash"></i></button>
+                                            <button type="button" class="btn btn-default btn-icon-anim btn-circle disableshift disableshift{{shift.id}} {% if not shift.is_active %}hidden{% endif %}" title="Deactivate shift" aria-label="Deactivate {{ shift.dayofweek }} shift" data-shiftid="{{shift.id}}" data-action="disable"><i class="icon-action-redo" aria-hidden="true"></i></button>
+                                            <button type="button" class="btn btn-success btn-icon-anim btn-circle enableshift enableshift{{shift.id}} {% if shift.is_active %}hidden{% endif %}" title="Activate shift" aria-label="Activate {{ shift.dayofweek }} shift" data-shiftid="{{shift.id}}" data-action="enable"><i class="icon-action-undo" aria-hidden="true"></i></button>
+                                            <button type="button" class="btn btn-warning btn-icon-anim btn-circle editshift {% if not shift.is_active %}hidden{% endif %}" data-toggle="modal" data-target=".bs-example-modal-lg" title="Edit shift" aria-label="Edit {{ shift.dayofweek }} shift" data-shiftid="{{ shift.id }}" data-day="{{ shift.dayofweek }}" data-start="{{ shift.shift_starttime|time:'g:i A' }}" data-end="{{ shift.shift_endtime|time:'g:i A' }}" data-action="edit"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i></button>
+                                            <button type="button" class="btn btn-danger btn-icon-anim btn-circle deleteshift" title="Delete shift" aria-label="Delete {{ shift.dayofweek }} shift" data-shiftid="{{shift.id}}" data-action="delete"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i></button>
                                         </td>
                                     </tr>
                                     {% endfor %}
@@ -107,7 +108,7 @@
                                     <div class="form-group col-md-6">
                                         <label class="control-label mb-10" for="id_starttime">{% translate "Start Time" %}</label>
                                         <div class='input-group date' id='datetimepicker2'>
-                                            <input type='text' id="id_starttime" name="starttime" class="form-control" />
+                                            <input type='text' id="id_starttime" name="starttime" class="form-control" required />
                                             <span class="input-group-addon">
                                                 <span class="fa fa-clock-o"></span>
                                             </span>
@@ -123,7 +124,7 @@
                                     <div class="form-group col-md-6">
                                         <label class="control-label mb-10" for="id_closetime">{% translate "Closing Time" %}</label>
                                         <div class='input-group date' id='datetimepicker3'>
-                                            <input type='text' id="id_closetime" name="closetime" class="form-control" />
+                                            <input type='text' id="id_closetime" name="closetime" class="form-control" required />
                                             <span class="input-group-addon">
                                                 <span class="fa fa-clock-o"></span>
                                             </span>
@@ -172,6 +173,7 @@
         <!-- /.modal-dialog -->
     </div>
     <!-- /.modal -->
+</section>
 {%endblock content %}
 {% block scripts %}
 {% include 'main/common/datatables.html' %}
@@ -199,104 +201,26 @@
             },
     }).data("DateTimePicker").date(moment());
 
-    $('.bs-example-modal-lg').on('show.bs.modal', function (e) {
-        var r = e.relatedTarget
-        if($(r).data('action') == 'edit'){
-            var vals = String($(r).data('shiftdata')).split(",")
-
-            $('input[name="starttime"]').val(formatTime(vals[1])).after('<input name="shiftid" value="' + vals[0] + '" type="hidden" />')
-            $('input[name="closetime"]').val(formatTime(vals[2]))
-            
-            // $('input[name="duration"]').val(vals[2]).after('<input name="shiftid" value="' + vals[0] + '" type="hidden" />')
-            $('select[name="weekday"]').attr('required',false)
-            $('.weekday').addClass('hidden')
-
-            // calcEnd(vals[2])
+    $('.bs-example-modal-lg').on('show.bs.modal', function (event) {
+        var trigger = event.relatedTarget;
+        var form = $('#frmShift');
+        form[0].reset();
+        form.find('input[name="shiftid"]').remove();
+        $('.weekday').removeClass('hidden');
+        $('#id_day').prop('required', true);
+        if ($(trigger).data('action') === 'edit') {
+            var shiftId = $(trigger).data('shiftid');
+            $('#id_day').val($(trigger).data('day')).prop('required', false);
+            $('.weekday').addClass('hidden');
+            $('#id_starttime').val($(trigger).data('start'));
+            $('#id_closetime').val($(trigger).data('end'));
+            form.append('<input name="shiftid" value="' + String(shiftId) + '" type="hidden">');
+            $('#shift-create-title').text('Edit shift');
+        } else {
+            $('#shift-create-title').text('Create new shift');
         }
-    })
-    function formatTime(d){
-        if(d.toString() == 'noon') d = '12:00 PM'
-        if(d.toString() == 'midnight') d = '12:00 AM'
+    });
 
-        var parts = d.split(" ")
-        var ampm = parts[1].toUpperCase().replaceAll('.','')
-        parts = parts[0].split(":")
-        var h = parts[0]
-        
-        if(ampm == 'PM')
-            ampm = 12 
-        else{
-            ampm = 0
-            if(parseInt(h) == 12) h = 0
-        }
-        
-        var dd = new Date()
-        dd.setHours(parseInt(h) + parseInt(ampm))
-        dd.setMinutes(parts[1] || 0)
-        dd.setSeconds(parts[2] || 0)
-
-        
-        var h = dd.getHours()
-        h = h == 0 ? '00':h
-        var m = dd.getMinutes()
-        m = m < 10 ? '0' + m.toString():m
-        
-        var ap = h > 12 ? 'PM' : 'AM'
-        h = h > 12 ? h - 12 : h
-        h = h == '00' ? 12 : h
-
-        return `${h}:${m} ${ap}`
-    }
-    var calcEnd = function(elem){
-        var el = 'duration'
-        if(el == elem) el = 'starttime'
-
-        el = $(el).val()
-        elem = $(elem).val()
-
-        if(el == "" || elem == "") return false
-
-        let tarehe = new Date();
-        
-        let duration = $('input[name="duration"]').val();
-        var saa = $('input[name="starttime"]').val().split(' ')
-
-        var ampm = saa[1].replace(".","").toUpperCase()
-        saa = saa[0].split(':')
-        saa[2] = 0
-        var h = saa[0]
-
-        if(ampm == 'PM'){
-            ampm = 12 
-            if(parseInt(saa[0]) == 12) ampm = 0
-        }else{
-            ampm = 0
-            if(parseInt(h) == 12) h = 0
-        }
-
-        if(saa[1] == "" || saa[1] == null) saa[1] = 0
-        sasa = parseInt(h) + parseInt(ampm) + parseInt(duration)
-        
-        tarehe.setHours(sasa)
-        tarehe.setMinutes(saa[1])
-        tarehe.setSeconds(saa[2])
-        
-        h = tarehe.getHours()
-        var m = tarehe.getMinutes()
-        
-        m = m < 10 ? '0' + m.toString():m
-        if(h >= 12){
-            var ap = 'PM'
-            h = h - 12
-        }else{
-            h = h == 0 ? '00':h
-            var ap = 'AM'
-        }
-        
-        $('input[name="closetime"]').val(`${h}:${m} ${ap}`) //.toLocaleTimeString('en-US'),timeoptions)
-        
-    }
-    
     $('.disableshift,.enableshift').click(function(e){
         var shiftid = $(this).data('shiftid')
         var action = $(this).data('action')
@@ -319,11 +243,33 @@
 			.fail(function(response){
 				Swal.fire({
 					title: response.statusText,
-					html: response.responseJSON.message,
+					text: response.responseJSON && response.responseJSON.message ? response.responseJSON.message : 'The shift could not be updated.',
 					icon: 'error'
 				});
 			})
     })
+
+    $('.deleteshift').click(function(){
+        var shiftId = $(this).data('shiftid');
+        Swal.fire({
+            title: 'Delete this shift?',
+            text: 'This will remove the shift from the weekly schedule.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete shift',
+            confirmButtonColor: '#b91c1c'
+        }).then(function(result){
+            if (!result.isConfirmed) return;
+            $.post('', {action: 'delete', shift: shiftId, csrfmiddlewaretoken: '{{ csrf_token }}'})
+                .done(function(response){
+                    Swal.fire({title: 'Shift deleted', text: response.message, icon: 'success'}).then(function(){ window.location.reload(); });
+                })
+                .fail(function(xhr){
+                    var message = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'The shift could not be deleted.';
+                    Swal.fire({title: 'Could not delete shift', text: message, icon: 'error'});
+                });
+        });
+    });
 
     $('#frmShift').submit(function(e){
         var frm = $(this)
@@ -339,7 +285,7 @@
         .fail(function(response){
             Swal.fire({
                 title: response.statusText,
-                html: response.responseJSON.message,
+                text: response.responseJSON && response.responseJSON.message ? response.responseJSON.message : 'The shift could not be saved.',
                 icon: 'error'
             });
         })

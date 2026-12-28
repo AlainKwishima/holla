@@ -2,26 +2,28 @@
 {% load netags %}
 {% load i18n %}
 {% block content %}  
+<section class="workforce-page" aria-labelledby="offdays-title">
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h6 class="panel-title txt-dark">Agent off days</h6>
+                    <h1 id="offdays-title" class="panel-title">Agent off days</h1>
                 </div>
                 <div class="clearfix"></div>
             </div>
             <div class="panel-wrapper collapse in">
                 <div class="panel-body">
                     <div class="table-wrap">
-                        <div class="table-responsive">
+                        {% if users %}<div class="workforce-scroll-hint" aria-hidden="true">Scroll horizontally to view all weekdays</div>
+                        <div class="table-responsive workforce-table-scroll" tabindex="0" role="region" aria-label="Agent off days by weekday. Scroll horizontally to view all weekdays.">
                             <table id="datable_3" class="table table-hover table-bordered display mb-30" >
                                 <thead>
                                     <tr>
-                                        <th style="width: 3%;">#</th>
-                                        <th style="width: 30%;">Days</th>
-                                        <th>Off Days</th>
+                                        <th scope="col" style="width: 3%;">#</th>
+                                        <th scope="col" style="width: 30%;">Agent</th>
+                                        <th scope="col">Select off days</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -32,7 +34,7 @@
                                         <td data-usr="{{usr.id}}">
                                             {% for dat in days %}
                                             <div class="checkbox inline-block">
-                                                <input id="checkbox_{{dat}}_{{usr.id}}" value="{{dat}}" {% if dat in usr.offdays %} checked {% endif %} name="weekday_{{dat}}_{{usr.id}}" type="checkbox">
+                                                <input id="checkbox_{{dat}}_{{usr.id}}" value="{{dat}}" {% if dat in usr.offdays %} checked {% endif %} name="weekday_{{dat}}_{{usr.id}}" type="checkbox" aria-label="{{ dat }} off day for {{ usr.firstname }} {{ usr.lastname }}">
                                                 <label for="checkbox_{{dat}}_{{usr.id}}">
                                                     {{dat}}
                                                 </label>
@@ -41,10 +43,11 @@
                                             {% endfor %}
                                         </td>
                                     </tr>
+                                    {% empty %}<tr><td colspan="3"><div class="holla-empty-state"><h3>No agents to schedule</h3><p class="text-muted">Active users with the Agent role will appear here.</p></div></td></tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
-                        </div>
+                        </div>{% else %}<p class="text-muted">No active agents have been added yet.</p>{% endif %}
                     </div>	
                 </div>	
             </div>	
@@ -52,6 +55,7 @@
     </div>
 </div>
 <!-- /Row -->
+</section>
 
 
 {%endblock content %}
@@ -61,17 +65,20 @@
 <script>
     // var shifts = {{shifts|safe}}
     $('input[type="checkbox"]').on('change',function(){
+        var checkbox = this;
         var action = 0
-        if($(this).prop('checked')){
+        if($(checkbox).prop('checked')){
             action=1
         }
-        $.post("",{"action":action,"day":$(this).val(),"usr":$(this).closest('[data-usr]').data('usr'),"csrfmiddlewaretoken":"{{csrf_token}}"}).done(function(response){
+        checkbox.disabled = true;
+        $.post("",{"action":action,"day":$(checkbox).val(),"usr":$(checkbox).closest('[data-usr]').data('usr'),"csrfmiddlewaretoken":"{{csrf_token}}"}).done(function(response){
             Swal.fire({icon:'success',title:"Success",text:response.message})
         })
         .fail(function(xhr){
+            checkbox.checked = !checkbox.checked;
             var message = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : "Could not update this agent's off days.";
             Swal.fire({icon:'error',title:"Error",text:message})
-        })
+        }).always(function(){ checkbox.disabled = false; })
     })
 
 </script>

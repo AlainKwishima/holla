@@ -1,8 +1,13 @@
+import io
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 
 from sources.models import SMS, WhatsApp
 from users.models import Roles
+from sources.views import syncemail
 
 
 class SourceInboxTests(TestCase):
@@ -53,3 +58,29 @@ class SourceInboxTests(TestCase):
             'contact_email': 'contact@example.invalid',
         })
         self.assertEqual(response.status_code, 201)
+
+    @override_settings(
+        EMAIL_IMAP='imap.example.invalid', EMAIL_IMAP_PORT=993,
+        EMAIL_USN='mail-user-secret', EMAIL_PASS='mail-password-secret',
+    )
+    def test_mail_sync_does_not_print_configured_credentials(self):
+        class FakeMailbox:
+            def login(self, username, password):
+                self.credentials = (username, password)
+
+            def select(self, mailbox):
+                return 'OK', []
+
+            def search(self, charset, criteria):
+                return 'OK', [b'']
+
+        output = io.StringIO()
+        request = RequestFactory().get('/sources/email/sync/')
+        request.user = self.user
+        with patch('sources.views.imap.IMAP4_SSL', return_value=FakeMailbox()):
+            with redirect_stdout(output):
+                result = syncemail(request)
+
+        self.assertEqual(result['mails'], [])
+        self.assertNotIn('mail-user-secret', output.getvalue())
+        self.assertNotIn('mail-password-secret', output.getvalue())

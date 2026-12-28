@@ -2,83 +2,68 @@
 {% load static %}
 {% load netags %}
 {% block css %}
-<style>
-    .bootstrap-tagsinput input{
-        display: none;
-    }
-    .bootstrap-tagsinput{
-        border:none !important;
-    }
-</style>
 <!-- Calendar CSS -->
 <link href="{% static 'vendors/fullcalendar/dist/fullcalendar.css' %}" rel="stylesheet" type="text/css"/>
-<!-- bootstrap-tagsinput CSS -->
-<link href="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.css' %}" rel="stylesheet" type="text/css"/>
 
 {% endblock css %}
 {% block content %}  
+<section class="workforce-page" aria-labelledby="schedule-title">
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h6 class="panel-title txt-dark">Schedules</h6>
+                    <h1 id="schedule-title" class="panel-title">Weekly schedule</h1>
                 </div>
                 <div class="clearfix"></div>
             </div>
             <div class="panel-wrapper collapse in">
                 <div class="panel-body">
                     <div class="table-wrap">
-                        <div class="table-responsive">
-                            <table id="datable_3" class="table table-hover table-bordered display mb-30" >
+                        {% if users %}<div class="workforce-scroll-hint" aria-hidden="true">Scroll horizontally to view all days</div>
+                        <div class="table-responsive workforce-table-scroll" tabindex="0" role="region" aria-label="Agent schedule by day. Scroll horizontally to view all days.">
+                            <table id="datable_3" class="table table-hover display mb-30">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Days</th>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Agent</th>
                                         {% for siku in days %}
-                                        <th>{{siku}}</th>
+                                        <th scope="col">{{ siku }}<small class="workforce-date">{{ dates|getitem:forloop.counter0 }}</small></th>
                                         {% endfor %}
-                                        <th>Total Off Days</th>
+                                        <th scope="col">Total off days</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <th>#</th>
-                                        <th><strong></strong>Name</strong></th>
-                                        {% for tarehe in dates %}
-                                        <th><strong>{{tarehe}}</strong></th>
-                                        {% endfor %}
-                                        <th>&nbsp;</th>
-                                    </tr>
                                     {% for usr in users %}
                                     <tr>
                                         <td>{{forloop.counter}}.</td>
                                         <td>{{usr.firstname}}&nbsp;{{usr.lastname}}</td>
                                         {% for dat in days %}
-                                        <th>
+                                        <td>
                                             {% with sh=shifts|getitem:dat %}
                                             {% if sh|length > 0 %}
                                             {% if dat in usr.offdays %}
-                                            <span class="text-danger">OFF</span>
+                                            <span class="label label-warning">Off</span>
                                             {% else %}
                                             {% for s in sh %}
-                                            <div class="bootstrap-tagsinput"><span class="tag label">{{s}}<span data-role="remove"></span></span></div>
+                                            <span class="label label-default workforce-shift-tag">{{ s }}</span>
                                             {% endfor %}
                                             {% endif %}
+                                            {% else %}<span class="text-muted">—</span>
                                             {% endif %}
                                             {% endwith %}
-                                            <!-- <input type="text" disabled class="form-control" value="{{shifts|getitem:dat}}" data-role="tagsinput" /-->
-                                        </th>
+                                        </td>
                                         {% endfor %}
-                                        <th>
+                                        <td>
                                             {{usr.offdays|length|default:0}}
-                                        </th>
+                                        </td>
                                     </tr>
+                                    {% empty %}<tr><td colspan="10"><div class="holla-empty-state"><h3>No agents to schedule</h3><p class="text-muted">Active users with the Agent role will appear here.</p></div></td></tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
-                        </div>
+                        </div>{% else %}<p class="text-muted">No active agents have been added yet.</p>{% endif %}
                     </div>	
                 </div>	
             </div>	
@@ -89,23 +74,5 @@
 </div>
 
 
+</section>
 {%endblock content %}
-{% block scripts %}
-{% include 'main/common/datatables.html' %}
-<!-- Bootstrap Tagsinput JavaScript -->
-<script src="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.min.js' %}"></script>
-<script>
-    // setTimeout(function(){
-    //     const el = document.querySelectorAll('[data-role="remove"]')
-    //     console.log(el)
-    //     $(el).click(function(){
-    //         if($(this).parent('span').hasClass('label-info')){
-    //             alert("OFF")
-    //         }else{
-    //             alert("NOT OFF")
-    //         }
-    //     })
-    // },500)
-    
-</script>
-{% endblock %}

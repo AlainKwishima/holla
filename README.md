@@ -22,6 +22,16 @@ Open <http://127.0.0.1:8000/>. The local defaults use SQLite, an in-memory Chann
 
 `TICKETTHREAD=1` prevents the legacy ticket polling thread from contacting external services during local startup. Do not set it when intentionally running that integration with its credentials configured.
 
+SQLite remains the default. For PostgreSQL, set `DATABASE_URL` before running Django commands; the pinned PostgreSQL driver is already in `requirements.txt`:
+
+```sh
+export DATABASE_URL='postgresql://USER:PASSWORD@HOST:5432/DB_NAME?sslmode=require'
+TICKETTHREAD=1 .venv/bin/python manage.py migrate
+TICKETTHREAD=1 .venv/bin/python manage.py check
+```
+
+Use the provider’s connection values and keep the URL in your deployment secret store. A local SQLite file can also be selected with `DATABASE_URL=sqlite:///db.sqlite3`; the default without `DATABASE_URL` is unchanged.
+
 ## Checks
 
 ```sh
@@ -54,4 +64,4 @@ Phone operations require a configured Asterisk AMI server. Ticket polling and em
 
 Ticket notifications are disabled unless `SEND_TICKET_NOTIFICATIONS=1` is set. Enable this only when the outgoing email integration is configured.
 
-Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` through the environment when deploying. The built-in secret and host defaults are for local development only.
+Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, and `DJANGO_ALLOWED_HOSTS` through the environment when deploying. With debug disabled, HTTPS redirects and secure session/CSRF cookies default on. Set `DJANGO_SECURE_HSTS_SECONDS` only after confirming the site is served exclusively over HTTPS; subdomains and preload have separate opt-in flags. If TLS terminates at a trusted reverse proxy, set `DJANGO_TRUST_X_FORWARDED_PROTO=true` only when that proxy overwrites the forwarded protocol header. The built-in secret and host defaults are for local development only.

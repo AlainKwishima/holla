@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import pytz
+from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase
 from rest_framework.test import APITestCase
 from django.urls import resolve
@@ -8,6 +9,7 @@ from django.urls import resolve
 from api.calls.serializer import AorsSerializer
 from calls.models import Aors, IVR
 from holla.utils.date_ranges import local_day_bounds
+from users.models import Roles
 
 
 class CallsApiContractTests(SimpleTestCase):
@@ -46,3 +48,18 @@ class TelephonyConfigurationAccessTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content.decode(), '1,1,welcome.wav,1,1')
+
+    def test_invalid_call_date_range_returns_400(self):
+        role, _ = Roles.objects.get_or_create(
+            pk=1, defaults={'role_name': 'Administrator'},
+        )
+        user = get_user_model().objects.create_user(
+            email='calls-range@example.invalid', username='calls-range',
+            password='test-only-password', firstname='Calls', lastname='Range',
+            province='Kigali', role=role,
+        )
+        self.client.force_authenticate(user)
+
+        response = self.client.get('/api/calls/', {'daterange': 'not-a-range'})
+
+        self.assertEqual(response.status_code, 400)

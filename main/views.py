@@ -1867,7 +1867,9 @@ def beneficiaries(request):
             "password":settings.API_PASS
         }
         
-        response = requests.post(settings.API_URL + 'auth/login',headers=headers,json=post).json()
+        response = requests.post(
+            settings.API_URL + 'auth/login', headers=headers, json=post, timeout=(5, 20),
+        ).json()
         
         if(not response.get('status',False) == 200):
             data['message'] = 'Could not authenticate API'
@@ -1883,7 +1885,9 @@ def beneficiaries(request):
             "registrationNumber":request.GET.get('regno')
         }
 
-        response = requests.post(settings.API_URL + 'access/beneficiary',headers=headers,json=post).json()
+        response = requests.post(
+            settings.API_URL + 'access/beneficiary', headers=headers, json=post, timeout=(5, 20),
+        ).json()
         
         if(not response.get('status',False) == 200):
             data['message'] = response.get('message')

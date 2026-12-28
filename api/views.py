@@ -14,7 +14,7 @@ from datetime import datetime
 from requests.exceptions import HTTPError
 from holla import settings,hollachoices as HC
 from rest_framework.authentication import TokenAuthentication,SessionAuthentication
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 
 import xml.etree.ElementTree as ET
 from xml.parsers.expat import ExpatError
@@ -27,26 +27,27 @@ from rest_framework.response import Response
 import logging
 
 logger = logging.getLogger(__name__)
+HTTP_TIMEOUT = (5, 20)
 
 class UserViewSet(viewsets.ModelViewSet):
     """
     API endpoint that allows users to be viewed or edited.
     """
-    queryset = User.objects.all() #.order_by('-date_joined')
+    queryset = User.objects.all().order_by('-id')
     serializer_class = UserSerializer
 
     authentication_classes = (TokenAuthentication,)
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminUser]
 
 class GroupViewSet(viewsets.ModelViewSet):
     """
     API endpoint that allows groups to be viewed or edited.
     """
-    queryset = Group.objects.all()
+    queryset = Group.objects.all().order_by('name', 'id')
     serializer_class = GroupSerializer
 
     authentication_classes = (TokenAuthentication,)
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminUser]
 
 class SourcesViewSet(viewsets.ViewSet):
     queryset = Web.objects.all().order_by('-id')
@@ -65,14 +66,14 @@ class SourcesViewSet(viewsets.ViewSet):
         return Response(serializer_class.data)
 
     def create(self, request):
-        
+
         posted = request.data
 
         serializer = self.serializer_class(data=posted)
 
         if serializer.is_valid():
             case = Web.objects.create(**serializer.validated_data)
-            
+
             if case.chat_source == 'WENI':
                 # push chat to helpline
                 print("FROM WENI")
@@ -86,7 +87,7 @@ class SourcesViewSet(viewsets.ViewSet):
 class WebViewSet(viewsets.ViewSet):
     queryset = Web.objects.all().order_by('-id')
     serializer_class = WebSerializer
-    
+
     authentication_classes = (TokenAuthentication,)
     permission_classes = [permissions.IsAuthenticated]
 
@@ -118,7 +119,7 @@ class WebViewSet(viewsets.ViewSet):
     def helpline_case(self,case):
         # sending case to helpline
         # get token
-        
+
         token = False
         try:
 
@@ -127,34 +128,34 @@ class WebViewSet(viewsets.ViewSet):
                 "accept": "*/*"
                 }
 
-            response = requests.post(settings.HELPLINE_BASE,headers=headers)
+            response = requests.post(settings.HELPLINE_BASE,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
             token = json_response["ss"][0][0]
 
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP token error: {http_err}')
+            logger.warning('Helpline authentication request failed.')
         except Exception as err:
-            print(f'Other token error occurred: {err}') 
+            logger.warning('Helpline authentication request failed.')
         else:
             print('Token Success!')
-        
+
         if token:
             try:
                 headers = {
                     "Content-Type":"application/json",
                     "Authorization":"Bearer %s" % token
                     }
-                
+
                 reporter = {"fname":case.reporter_name,"landmark":case.reporter_landmark,"phone":str(case.reporter_phone).strip('+'),"email":case.reporter_email,"src":"call","src_ts":case.case_date.timestamp(),"src_uid":HC.getRandomString(),"src_callid":"","src_address":"","src_usr":"","src_vector":"1"}
-                reporter_res = requests.post("%sreporters/" % settings.HELPLINE_BASE,json=reporter,headers=headers)
+                reporter_res = requests.post("%sreporters/" % settings.HELPLINE_BASE,json=reporter,headers=headers,timeout=HTTP_TIMEOUT)
                 reporter = reporter_res.json()
                 # reporter_res.raise_for_status()
                 reporter_id = reporter.get('reporters')[0][0]
-                
+
                 client = {"fname":case.client_name,"age":int(case.client_ageyears) + int(case.client_agemonths)/12,"age_group_id":"","landmark":case.client_landmark,"phone":"","email":"","src":"API","src_ts":"","src_uid":HC.getRandomString(5),"src_callid":"","src_address":"","src_usr":"","src_vector":"1"}
-                client_res = requests.post("%sclients/" % settings.HELPLINE_BASE,json=client,headers=headers)
+                client_res = requests.post("%sclients/" % settings.HELPLINE_BASE,json=client,headers=headers,timeout=HTTP_TIMEOUT)
                 client = client_res.json()
 
                 # print("Client: %s:%s" %(client_res.status_code,client))
@@ -193,16 +194,16 @@ class WebViewSet(viewsets.ViewSet):
 					"status":"1",
 					"disposition_id":"362527"}
 
-                response = requests.post("%scases/" % settings.HELPLINE_BASE,json=case,headers=headers)
+                response = requests.post("%scases/" % settings.HELPLINE_BASE,json=case,headers=headers,timeout=HTTP_TIMEOUT)
                 json_response = response.json()
-                print("Case: %s:%s" %(response.status_code,json_response))
+                logger.info('Helpline case request completed with HTTP %s.', response.status_code)
 
                 # If the response was successful, no Exception will be raised
                 response.raise_for_status()
             except HTTPError as http_err:
-                print(f'HTTP case error: {http_err}')
+                logger.warning('Helpline case request failed.')
             except Exception as err:
-                print(f'Other case error occurred: {err}') 
+                logger.warning('Helpline case request failed.')
             else:
                 print('Case Success!')
 
@@ -225,7 +226,7 @@ class ChatViewSet(viewsets.ViewSet):
 
 
     def create(self, request,sessionid=False):
-        
+
         posted = request.data
 
         if sessionid:
@@ -244,7 +245,7 @@ class ChatViewSet(viewsets.ViewSet):
 
         if serializer.is_valid():
             chat = Chats.objects.create(**serializer.validated_data)
-            
+
             if chat.chat_source == 'WENI':
                 # push chat to helpline
                 self.send_to_helpline(chat)
@@ -258,7 +259,7 @@ class ChatViewSet(viewsets.ViewSet):
         return Response({'status': 'Bad Request %s ' % request.data,
                          'message': serializer.is_valid()},
                           status=status.HTTP_400_BAD_REQUEST)
-    
+
     def send_to_helpline(self,chat_data):
         # send chat to helpline
         token = False
@@ -269,17 +270,16 @@ class ChatViewSet(viewsets.ViewSet):
                 "accept": "*/*"
                 }
 
-            response = requests.post(settings.HELPLINE_BASE,headers=headers,verify=False)
+            response = requests.post(settings.HELPLINE_BASE,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
-            print("CHERU TOKEN: %s " % json_response)
             token = json_response["ss"][0][0]
 
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP token error: {http_err}')
+            logger.warning('Helpline authentication request failed.')
         except Exception as err:
-            print(f'Other token error occurred: {err}') 
+            logger.warning('Helpline authentication request failed.')
         else:
             print('Token Success!')
 
@@ -297,18 +297,18 @@ class ChatViewSet(viewsets.ViewSet):
 
                 headers = {"Authorization":"Bearer %s" % token,'Content-Type':'application/json' }
 
-                response = requests.post('%smsg/' % settings.HELPLINE_BASE, json=chat,headers=headers,verify=False)
+                response = requests.post('%smsg/' % settings.HELPLINE_BASE, json=chat,headers=headers,timeout=HTTP_TIMEOUT)
                 json_response = response.json()
-                print("CHAT: %s:%s" %(response.status_code,json_response))
+                logger.info('Helpline message request completed with HTTP %s.', response.status_code)
                 # If the response was successful, no Exception will be raised
                 response.raise_for_status()
             except HTTPError as http_err:
-                print(f'HTTP helpline chat error occurred: {http_err}')
+                logger.warning('Helpline chat request failed.')
             except Exception as err:
-                print(f'Other helpline chat error occurred: {err}') 
+                logger.warning('Helpline chat request failed.')
             else:
                 print('Success!')
-    
+
     def send_to_weni(self,chat_data):
         # send chat to WENI
         try:
@@ -320,19 +320,19 @@ class ChatViewSet(viewsets.ViewSet):
 
             headers = {"Authorization":"Token 050476536085c9e293406afb3fa6b99dde5ecb09"}
 
-            response = requests.post('https://rapidpro.ilhasoft.mobi/api/v2/broadcasts', json=chat,headers=headers)
+            response = requests.post('https://rapidpro.ilhasoft.mobi/api/v2/broadcasts', json=chat,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
+            logger.warning('External message request failed.')
         except Exception as err:
-            print(f'Other error occurred: {err}') 
+            logger.warning('External message request failed.')
         else:
             print('Success!')
-    
+
     def send_to_facebook(request,chat_data):
-        # 
+        #
         # send chat to WENI
         try:
             chat = {
@@ -346,21 +346,21 @@ class ChatViewSet(viewsets.ViewSet):
 
             fburl = 'https://graph.facebook.com/v2.6/me/messages?access_token=%s&recipient=3412749322156758' % settings.FACEBOOK_ACCESS_TOKEN
 
-            response = requests.post(fburl, json=chat,headers=headers)
+            response = requests.post(fburl, json=chat,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
+            logger.warning('External message request failed.')
         except Exception as err:
-            print(f'Other error occurred: {err}') 
+            logger.warning('External message request failed.')
         else:
             print('Success!')
 
 class WhatsAppViewSet(viewsets.ViewSet):
     queryset = WhatsApp.objects.all().order_by('-id')
     serializer_class = WhatsAppSerializer
-    
+
     # authentication_classes = (TokenAuthentication,)
     # permission_classes = [permissions.IsAuthenticated]
 
@@ -371,7 +371,7 @@ class WhatsAppViewSet(viewsets.ViewSet):
         mode = request.GET.get('hub.mode',False)
         token = request.GET.get('hub.verify_token',False)
         challenge = request.GET.get('hub.challenge',False)
-        
+
         if(mode and token):
             if mode == "subscribe" and token == settings.FB_VERIFY_TOKEN: # 'aYyHMLNwmE)Y?-G};x)a2zt6wrl48gayahugfnlBx!Rfh%e&x':
                 return Response(int(challenge),status=200)
@@ -396,7 +396,7 @@ class WhatsAppViewSet(viewsets.ViewSet):
                     response_message = self.saveItem(request.data,posted)
 
             return  Response(response_message, status=status.HTTP_200_OK)
-                
+
         return Response({'status': 'Bad Request %s ' % request.data,
                          'message': "Could not process request"},
                           status=status.HTTP_400_BAD_REQUEST)
@@ -428,7 +428,7 @@ class WhatsAppViewSet(viewsets.ViewSet):
                 return False
         except Exception as e:
             logger.error(f"Error saving whatsapp item: {e}")
-            return False 
+            return False
     # def process_message(self,dat,waid):
     #     try:
     #         unique = dat.get('wa_unique') # request.data.sms_phone
@@ -439,19 +439,19 @@ class WhatsAppViewSet(viewsets.ViewSet):
     #         if text in ['*','#']:
     #             # stop the conversation
     #             return {"conv":False,"message":"You have stopped the conversation."}
-            
+
     #         contact = Contacts.objects.filter(cont_address=wa_from).first()
     #         if not contact:
     #             contact = Contacts()
     #             contact.cont_address = wa_from
     #             contact.save()
-            
+
     #         wa = WhatsApp.objects.get(pk=waid)
 
     #         conversation = Conversations.objects.filter(conv_person=contact.id,conv_closed=False).first()
     #         message = 'Hi, this service is currently not available, please call 116 or find us on other channels, thank you.'
     #         #'We have come to the end of the converation, reply with 1 to continue to agent menu'
-            
+
     #         botmessage = None
     #         if not conversation:
     #             try:
@@ -465,7 +465,7 @@ class WhatsAppViewSet(viewsets.ViewSet):
     #             conversation = Conversations()
     #             conversation.conv_person = contact
     #             # conversation.conv_stage = null
-                    
+
     #             conversation.conv_closed = False
     #             conversation.conv_stage = botmessage
     #             conversation.conv_source = 'WHATSAPP'
@@ -485,12 +485,12 @@ class WhatsAppViewSet(viewsets.ViewSet):
     #             # if not botmessage == None:
     #             #     sms = SMS()
     #             #     sms.sms_text = message
-                    
+
     #             #     sms.sms_conv = conversation
     #             #     sms.sms_phone = conversation.conv_person.cont_phone
     #             #     sms.save()
     #             #     return {'status':False,'message':sms.sms_text}
-                            
+
     #         else:
     #             wa.wa_conv = conversation
     #             # sms.sms_phone = conversation.conv_person.cont_phone
@@ -505,23 +505,23 @@ class WhatsAppViewSet(viewsets.ViewSet):
     #                 chat_responses.resp_conv = conversation
     #                 chat_responses.resp_response = text
     #                 chat_responses.save()
-                    
+
     #                 if currentmessage.bot_relevance:
     #                     botmessage = BotMessages.objects.filter(parent=conversation.conv_stage.id,bot_selector=text).first()
     #                 else:
     #                     botmessage = BotMessages.objects.filter(id__gt=conversation.conv_stage.id).order_by('id').first()
     #             else:
-    #                 botmessage = BotMessages.objects.filter(parent__isnull=True).first() 
+    #                 botmessage = BotMessages.objects.filter(parent__isnull=True).first()
     #             # if conversation.conv_next or not str(text).isdigit():
     #             #     botmessage = BotMessages.objects.get(pk=conversation.conv_next)
     #             # else:
     #             #     botmessage = BotMessages.objects.filter(parent=conversation.conv_stage,bot_selector=text).first()
-            
+
     #         if botmessage:
     #             conversation.conv_stage = botmessage
     #             conversation.save()
     #             message = botmessage.name
-        
+
     #         wa = WhatsApp()
     #         wa.wa_message = message
     #         wa.wa_conv = conversation
@@ -534,12 +534,12 @@ class WhatsAppViewSet(viewsets.ViewSet):
     #         return {"conv":conversation.id,"message":message}
     #     except Exception as e:
     #         return {"conv":False,"message":"Could not complete: %s " % e.args[0]}
-    
+
 class FacebookViewSet(viewsets.ViewSet):
 
     queryset = Facebook.objects.all().order_by('-id')
     serializer_class = FacebookSerializer
-    
+
     # authentication_classes = (TokenAuthentication,)
     # permission_classes = [permissions.IsAuthenticated]
 
@@ -550,7 +550,7 @@ class FacebookViewSet(viewsets.ViewSet):
         mode = request.GET.get('hub.mode',False)
         token = request.GET.get('hub.verify_token',False)
         challenge = request.GET.get('hub.challenge',False)
-        
+
         if(mode and token):
             if mode == "subscribe" and token == settings.FB_VERIFY_TOKEN: # 'aYyHMLNwmE)Y?-G};x)a2zt6wrl48gayahugfnlBx!Rfh%e&x':
                 return Response(int(challenge),status=200)
@@ -580,14 +580,14 @@ class FacebookViewSet(viewsets.ViewSet):
                         response_message = self.handleAttachmentMessage()
                     elif (message.get('text',False)):
                         response_message = self.handleTextMessage(request.data,posted)
-                        
+
                         message = {"text":"Ninafurahi kukukaribisha, naitwa  #Malezi. Mimi ni roboti  ya @SemaTanzania. Kwanza kabisa naomba tufahamiane. Kama hutojali nitakuuliza maswali mawiliili kuweza kukufahamu nakusaidia kuboresha huduma zetu."}
-                        
+
                         self.send_message(recipient, message)
                         response_message = self.handlePayload()
                         self.send_message(recipient, response_message)
-            
-                
+
+
             elif (posted.get('postback',False)):
                 response_message = self.handlePostback()
             elif (posted.get('referral',False)):
@@ -598,14 +598,14 @@ class FacebookViewSet(viewsets.ViewSet):
                 response_message = self.handlePassThreadControlHandover()
 
             return  Response(response_message, status=status.HTTP_200_OK)
-                
+
         return Response({'status': 'Bad Request %s ' % request.data,
                          'message': "Could not process request"},
                           status=status.HTTP_400_BAD_REQUEST)
     def handleTextMessage(self,data,message):
         ret = self.saveItem(data,message)
     def saveItem(self,data,posted):
-        
+
             post = {
                 "fb_unique":posted.get('message').get('mid'),
                 "fb_message":posted.get('message').get('text'),
@@ -618,7 +618,7 @@ class FacebookViewSet(viewsets.ViewSet):
 
             if serializer.is_valid():
                 fb = Facebook.objects.create(**serializer.validated_data)
-                
+
                 # self.send_to_helpline(fb)
                 # res = self.send_to_facebook(posted)
                 return True #  Response("Success", status=status.HTTP_200_OK)# Response(serializer.validated_data, status=status.HTTP_200_OK) #1_CREATED)
@@ -630,7 +630,7 @@ class FacebookViewSet(viewsets.ViewSet):
             payload = "WELCOME"
         else:
             payload = payload.upper()
-        
+
         responses = {
             "WELCOME":{
                 "text":"Tafadhali chagua namba inayokutambulisha vyema zaidi: \n Je, jinsia yako ni: -\n",
@@ -672,11 +672,11 @@ class FacebookViewSet(viewsets.ViewSet):
 
     def send_message(self,recipient_id, message):
         """Send a response to Facebook"""
-        
+
         headers = {"access_token":settings.FACEBOOK_ACCESS_TOKEN}
-        
+
         fburl = 'https://graph.facebook.com/v2.6/me/messages?access_token=%s&recipient=3412749322156758' % settings.FACEBOOK_ACCESS_TOKEN
-        
+
         try:
             chat = {
                 "recipient":{
@@ -686,14 +686,14 @@ class FacebookViewSet(viewsets.ViewSet):
                 "message":message
                 }
             # print("DATA: %s " % chat)
-            response = requests.post(fburl, json=chat,headers=headers)
+            response = requests.post(fburl, json=chat,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
+            logger.warning('External message request failed.')
         except Exception as err:
-            print(f'Other error occurred: {err}') 
+            logger.warning('External message request failed.')
         else:
             print('Success!')
         return response.json()
@@ -710,22 +710,22 @@ class FacebookViewSet(viewsets.ViewSet):
                 "accept": "*/*"
                 }
 
-            response = requests.post(settings.HELPLINE_BASE,headers=headers,verify=False)
+            response = requests.post(settings.HELPLINE_BASE,headers=headers,timeout=HTTP_TIMEOUT)
             json_response = response.json()
             token = json_response["ss"][0][0]
 
             # If the response was successful, no Exception will be raised
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP token error: {http_err}')
+            logger.warning('Helpline authentication request failed.')
         except Exception as err:
-            print(f'Other token error occurred: {err}') 
+            logger.warning('Helpline authentication request failed.')
         else:
             print('Token Success!')
 
         if token:
             try:
-                
+
                 tm = time.mktime(datetime.now().timetuple())
                 chat = {
                     "channel":"chat",
@@ -739,77 +739,52 @@ class FacebookViewSet(viewsets.ViewSet):
 
                 headers = {"Authorization":"Bearer %s" % token,'Content-Type':'application/json' }
 
-                response = requests.post('%smsg/' % settings.HELPLINE_BASE, json=chat,headers=headers,verify=False)
+                response = requests.post('%smsg/' % settings.HELPLINE_BASE, json=chat,headers=headers,timeout=HTTP_TIMEOUT)
                 json_response = response.json()
-                print("CHAT: %s:%s" %(response.status_code,json_response))
+                logger.info('Helpline message request completed with HTTP %s.', response.status_code)
                 # If the response was successful, no Exception will be raised
                 response.raise_for_status()
             except HTTPError as http_err:
-                print(f'HTTP helpline chat error occurred: {http_err}')
+                logger.warning('Helpline chat request failed.')
             except Exception as err:
-                print(f'Other helpline chat error occurred: {err}') 
+                logger.warning('Helpline chat request failed.')
             else:
                 print('Success!')
-    
+
     def send_to_facebook(self,chat_data):
+        chat = None
         try:
-            
             headers = {"access_token":settings.FACEBOOK_ACCESS_TOKEN}
-            
             fburl = 'https://graph.facebook.com/v2.6/me/messages?access_token=%s&recipient=3412749322156758' % settings.FACEBOOK_ACCESS_TOKEN
-            
             if chat_data.get('message',False) and not chat_data.get('is_echo',False):
-                message = chat_data.get('message') 
-                if(message.get('quick_reply',False)):
-                    message = self.getResponse(message.get('quick_reply').get('payload'))
-                    # message = self.getResponse(pl)
-                else:   
-                    chat = {
-                        "recipient": {
-                        "id":chat_data.get('sender').get('id'), # "3412749322156758"
-                        },
-                        "message": {"text":"Ninafurahi kukukaribisha, naitwa  #Malezi. Mimi ni roboti  ya @SemaTanzania. Kwanza kabisa naomba tufahamiane. Kama hutojali nitakuuliza maswali mawiliili kuweza kukufahamu nakusaidia kuboresha huduma zetu."}
-                    }
-                    response = requests.post(fburl, json=chat,headers=headers)
+                incoming_message = chat_data.get('message')
+                if incoming_message.get('quick_reply',False):
+                    message = self.getResponse(incoming_message.get('quick_reply').get('payload'))
+                else:
                     message = {
-                                "text":"Tafadhali chagua namba inayokutambulisha vyema zaidi:\n Je, jinsia yako ni: -", 
-                                "quick_replies":[{
-                                    "content_type":"text",
-                                    "title":"01: Mwanamke",
-                                    "payload":"MWANAMKE"
-                                },{
-                                    "content_type":"text",
-                                    "title":"02: Mwanamme",
-                                    "payload":"MWANAMKE"
-                                },{
-                                    "content_type":"text",
-                                    "title":"03 Naomba nisijubu swali hili",
-                                    "payload":"MWANAMKE"
-                                }
-                                ]
-                            }
+                        "text": "Tafadhali chagua namba inayokutambulisha vyema zaidi:\n Je, jinsia yako ni: -",
+                        "quick_replies": [
+                            {"content_type": "text", "title": "01: Mwanamke", "payload": "MWANAMKE"},
+                            {"content_type": "text", "title": "02: Mwanamme", "payload": "MWANAMKE"},
+                            {"content_type": "text", "title": "03 Naomba nisijubu swali hili", "payload": "MWANAMKE"},
+                        ],
+                    }
             else:
                 message = {"text":"2:Ninafurahi kukukaribisha, naitwa  #Malezi. Mimi ni roboti  ya @SemaTanzania. Kwanza kabisa naomba tufahamiane. Kama hutojali nitakuuliza maswali mawiliili kuweza kukufahamu nakusaidia kuboresha huduma zetu."}
-            
+
             chat = {
-                "recipient":{
-                    "id":chat_data.get('sender').get('id')
-                },
-                # "messaging_type": "RESPONSE",
-                "message":message
-                }
-                
-            response = requests.post(fburl, json=chat,headers=headers)
-            json_response = response.json()
-            print("THE MESSAGE: %s " % json_response)
-            # If the response was successful, no Exception will be raised
+                "recipient": {"id": chat_data.get('sender').get('id')},
+                "message": message,
+            }
+            response = requests.post(fburl, json=chat,headers=headers,timeout=HTTP_TIMEOUT)
+            logger.info('Facebook message request completed with HTTP %s.', response.status_code)
             response.raise_for_status()
         except HTTPError as http_err:
-            print(f'HTTP error occurred: {http_err}')
-        except Exception as err:
-            print(f'Other error occurred: {err}') 
+            logger.warning('External message request failed.')
+        except Exception:
+            logger.warning('External message request failed.')
         else:
-            print('Success!')
+            logger.info('Facebook message request succeeded.')
 
         return chat
 
@@ -818,7 +793,7 @@ class TwitterViewSet(viewsets.ViewSet):
 
     queryset = Twitter.objects.all().order_by('-id')
     serializer_class = TwitterSerializer
-    
+
     # authentication_classes = (TokenAuthentication,)
     # permission_classes = [permissions.IsAuthenticated]
 
@@ -852,12 +827,12 @@ class TwitterViewSet(viewsets.ViewSet):
                 "tw_to":posted.get('recipient').get('id')
             }
 
-            # {'object': 'page', 'entry': [{'id': '379177569599649', 'time': 1662798923038, 'messaging': [{'sender': {'id': '3412749322156758'}, 'recipient': {'id': '379177569599649'}, 'timestamp': 1662795371999, 'message': {'mid': 'm_NEf-F398IC5LSB1kVK15fjw9B9-lqkmk2Y-ySamD-Prqj1PJ5wVhwwf7Xg0BwqP8D6BGM5-mZ9BfduKDjTAApw', 'text': 'Sisi ndio hao', 'nlp': {'intents': [], 'entities': {}, 'traits': {'witgreetings': [{'id': '5900cc2d-41b7-45b2-b21f-b950d3ae3c5c', 'value': 'true', 'confidence': 0.8493}]}, 'detected_locales': [{'locale': 'sw_KE', 'confidence': 1}]}}}]}]} 
+            # {'object': 'page', 'entry': [{'id': '379177569599649', 'time': 1662798923038, 'messaging': [{'sender': {'id': '3412749322156758'}, 'recipient': {'id': '379177569599649'}, 'timestamp': 1662795371999, 'message': {'mid': 'm_NEf-F398IC5LSB1kVK15fjw9B9-lqkmk2Y-ySamD-Prqj1PJ5wVhwwf7Xg0BwqP8D6BGM5-mZ9BfduKDjTAApw', 'text': 'Sisi ndio hao', 'nlp': {'intents': [], 'entities': {}, 'traits': {'witgreetings': [{'id': '5900cc2d-41b7-45b2-b21f-b950d3ae3c5c', 'value': 'true', 'confidence': 0.8493}]}, 'detected_locales': [{'locale': 'sw_KE', 'confidence': 1}]}}}]}]}
             serializer = self.serializer_class(data=posted)
 
             if serializer.is_valid():
                 fb = Twitter.objects.create(**serializer.validated_data)
-                
+
                 self.send_to_helpline(fb)
 
 
@@ -878,55 +853,55 @@ class USSDServiceView(APIView):
     HALOTEL_PASS = 'crdb#123'
     CP_USER = 'halotel'
     CP_PASS = 'halotel#123'
-    
+
     def validate_credentials(self, user, password, ip_address=None):
         """Validate user credentials"""
         # In production, implement proper authentication
         if user == self.HALOTEL_USER and password == self.HALOTEL_PASS:
             return True
         return False
-    
+
     def parse_soap_request(self, xml_data):
         """Parse SOAP request and extract parameters"""
         try:
             root = ET.fromstring(xml_data)
-            
+
             # Define namespace
             namespaces = {
                 'soap': 'http://schemas.xmlsoap.org/soap/envelope/',
                 'temp': 'http://tempuri.org/'
             }
-            
+
             # Find InsertM0 element
             insert_m0 = root.find('.//temp:InsertM0', namespaces)
             if insert_m0 is None:
                 insert_m0 = root.find('.//{http://tempuri.org/}InsertM0')
-            
+
             if insert_m0 is None:
                 return None
-            
+
             # Extract parameters
             params = {}
             elements = ['user', 'pass', 'msisdn', 'msg', 'sessionid', 'transactionid', 'requestType', 'ussdgw_id']
-            
+
             for element in elements:
                 elem = insert_m0.find(element)
                 params[element] = elem.text if elem is not None else None
-            
+
             return params
-            
+
         except ExpatError as e:
             logger.error(f"XML parsing error: {e}")
             return None
         except Exception as e:
             logger.error(f"Error parsing SOAP request: {e}")
             return None
-    
+
     def create_soap_response(self, error_code=0):
         """Create SOAP response XML"""
         soap_response = f"""<?xml version="1.0" encoding="utf-8"?>
-            <soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-                        xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+            <soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
                         xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
                 <soap:Body>
                     <ussdresponse>
@@ -935,14 +910,14 @@ class USSDServiceView(APIView):
                 </soap:Body>
             </soap:Envelope>"""
         return soap_response
-    
+
     def create_menu_soap(self, transaction_id, menu_text, request_type="202", msisdn=None):
         """Create SOAP message to send menu to customer"""
         if msisdn is None:
             msisdn_text = "null"
         else:
             msisdn_text = msisdn
-            
+
         soap_request = f"""<?xml version="1.0" encoding="utf-8"?>
             <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -961,30 +936,30 @@ class USSDServiceView(APIView):
                 </soap:Body>
             </soap:Envelope>"""
         return soap_request
-    
+
     @method_decorator(csrf_exempt)
     def dispatch(self, *args, **kwargs):
         return super().dispatch(*args, **kwargs)
-    
+
     def post(self, request):
         """Handle incoming SOAP requests"""
         try:
             # Get raw XML data
             xml_data = request.body.decode('utf-8')
             logger.info(f"Received USSD request: {xml_data[:500]}...")
-            
+
             # Parse SOAP request
             params = self.parse_soap_request(xml_data)
-            
+
             if not params:
                 error_response = self.create_soap_response(error_code=-1)
                 return HttpResponse(error_response, content_type='text/xml', status=400)
-            
+
             # Validate credentials
             if not self.validate_credentials(params['user'], params['pass']):
                 error_response = self.create_soap_response(error_code=1)
                 return HttpResponse(error_response, content_type='text/xml', status=401)
-            
+
             # Extract parameters
             msisdn = params['msisdn']
             message = params['msg']
@@ -992,10 +967,10 @@ class USSDServiceView(APIView):
             transaction_id = params['transactionid']
             request_type = params['requestType']
             ussdgw_id = params['ussdgw_id']
-            
+
             # Log the request
             logger.info(f"Processing USSD: MSISDN={msisdn}, Type={request_type}, Transaction={transaction_id}")
-            
+
             # Handle different request types
             response = self.handle_ussd_request(
                 msisdn=msisdn,
@@ -1005,43 +980,43 @@ class USSDServiceView(APIView):
                 ussdgw_id=ussdgw_id,
                 session_id=session_id
             )
-            
+
             return response
-            
+
         except Exception as e:
             logger.error(f"Error processing USSD request: {e}")
             error_response = self.create_soap_response(error_code=-1)
             return HttpResponse(error_response, content_type='text/xml', status=500)
-    
+
     def handle_ussd_request(self, msisdn, message, transaction_id, request_type, ussdgw_id, session_id):
         """Route USSD requests based on type"""
-        
+
         # Convert request_type to integer
         try:
             req_type = int(request_type)
         except ValueError:
             req_type = 0
-        
+
         # Handle different request types
         if req_type == 100:  # First request (e.g., *123#)
             return self.handle_first_request(msisdn, message, transaction_id, ussdgw_id)
 
         elif req_type == 101:  # Customer input/selection
             return self.handle_user_input(msisdn, message, transaction_id)
-        
+
         elif req_type == 102:  # Customer cancel
             return self.handle_customer_cancel(transaction_id)
-        
+
         elif req_type == 103:  # Notification success
             return self.handle_notification_success(transaction_id)
-        
+
         elif req_type == 104:  # Error cancellation
             return self.handle_error_cancel(transaction_id)
         else:
             # Unknown request type
             error_response = self.create_soap_response(error_code=-1)
             return HttpResponse(error_response, content_type='text/xml')
-    
+
     def handle_first_request(self, msisdn, message, transaction_id, ussdgw_id):
         """Handle initial USSD request (type 100)"""
         try:
@@ -1055,24 +1030,24 @@ class USSDServiceView(APIView):
                     'status': 'active'
                 }
             )
-            
+
             if not created:
                 # Update existing transaction
                 transaction.msisdn = msisdn
                 transaction.ussdgw_id = ussdgw_id
                 transaction.status = 'active'
                 transaction.save()
-            
+
             # Send welcome menu (this would be sent separately to HALOTEL)
             # For now, just return success response
             response = self.create_soap_response(error_code=0)
             return HttpResponse(response, content_type='text/xml')
-            
+
         except Exception as e:
             logger.error(f"Error handling first request: {e}")
             error_response = self.create_soap_response(error_code=-1)
             return HttpResponse(error_response, content_type='text/xml')
-    
+
     def handle_user_input(self, msisdn, message, transaction_id):
         """Handle user input/selection (type 101)"""
         try:
@@ -1082,86 +1057,86 @@ class USSDServiceView(APIView):
             except USSDTransaction.DoesNotExist:
                 error_response = self.create_soap_response(error_code=2)
                 return HttpResponse(error_response, content_type='text/xml')
-            
+
             # Update user data
             if 'user_data' not in transaction.user_data:
                 transaction.user_data['user_data'] = {}
-            
+
             # Store the input based on current menu
             current_menu = transaction.current_menu
             transaction.user_data['user_data'][current_menu] = message
             transaction.save()
-            
+
             # Process based on current menu and input
             if current_menu == 'main_menu':
                 if message == '1':
                     # Registration selected
                     transaction.current_menu = 'registration'
                     transaction.save()
-                    
+
                     # Ask for registration details
                     # This would be sent as a separate request to HALOTEL
                     response = self.create_soap_response(error_code=0)
                     return HttpResponse(response, content_type='text/xml')
-                
+
                 elif message == '2':
                     # Other option
                     transaction.current_menu = 'other_option'
                     transaction.save()
-                    
+
                     response = self.create_soap_response(error_code=0)
                     return HttpResponse(response, content_type='text/xml')
-            
+
             elif current_menu == 'registration':
                 # Process registration with the provided input
                 # Here you would implement your registration logic
-                
+
                 # For example, mark as completed
                 transaction.status = 'completed'
                 transaction.save()
-                
+
                 # Send success message (this would be sent separately)
                 response = self.create_soap_response(error_code=0)
                 return HttpResponse(response, content_type='text/xml')
-            
+
             # Default success response
             response = self.create_soap_response(error_code=0)
             return HttpResponse(response, content_type='text/xml')
-            
+
         except Exception as e:
             logger.error(f"Error handling user input: {e}")
             error_response = self.create_soap_response(error_code=-1)
             return HttpResponse(error_response, content_type='text/xml')
-    
+
     def handle_customer_cancel(self, transaction_id):
         """Handle customer cancellation (type 102)"""
         try:
             transaction = USSDTransaction.objects.get(transaction_id=transaction_id)
             transaction.status = 'cancelled'
             transaction.save()
-            
+
             response = self.create_soap_response(error_code=0)
             return HttpResponse(response, content_type='text/xml')
-            
+
         except USSDTransaction.DoesNotExist:
             error_response = self.create_soap_response(error_code=2)
             return HttpResponse(error_response, content_type='text/xml')
-    
+
     def handle_notification_success(self, transaction_id):
         """Handle notification success (type 103)"""
         response = self.create_soap_response(error_code=0)
         return HttpResponse(response, content_type='text/xml')
-    
+
     def handle_error_cancel(self, transaction_id):
         """Handle error cancellation (type 104)"""
         try:
             transaction = USSDTransaction.objects.get(transaction_id=transaction_id)
             transaction.status = 'error'
             transaction.save()
-            
+
             response = self.create_soap_response(error_code=0)
             return HttpResponse(response, content_type='text/xml')
-            
+
         except USSDTransaction.DoesNotExist:
             error_response = self.create_soap_response(error_code=2)
             return HttpResponse(error_response, content_type='text/xml')
@@ -1170,28 +1145,28 @@ class USSDMenuSenderView(APIView):
     """
     View to send menus/results to customers (simulating CP → HALOTEL communication)
     """
-    
+
     def post(self, request):
         """Send menu or result to customer"""
         # This would be called internally to send menus/results
         # In production, this would make an HTTP request to HALOTEL's endpoint
-        
+
         data = request.data
         transaction_id = data.get('transaction_id')
         menu_text = data.get('menu_text')
         request_type = data.get('request_type', '202')
         msisdn = data.get('msisdn')
-        
+
         # Create the SOAP request that would be sent to HALOTEL
         soap_request = self.create_menu_soap(transaction_id, menu_text, request_type, msisdn)
-        
+
         # In production, you would send this to HALOTEL's endpoint
         # For now, just return it for demonstration
         return Response({
             'soap_request': soap_request,
             'message': 'Menu created successfully'
         })
-    
+
     def create_menu_soap(self, transaction_id, menu_text, request_type, msisdn=None):
         """Create menu SOAP message"""
         # Similar to the method in USSDServiceView

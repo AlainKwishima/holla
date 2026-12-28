@@ -1,11 +1,11 @@
 from operator import is_
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from users.models import User
 from workforce.models import DayShifts,CalendarEvents
 from holla import hollachoices as HC
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from datetime import datetime
 
 # Create your views here.
@@ -22,6 +22,8 @@ def calendarevents(request):
     timeframe = request.POST.get('timeframe', '').strip()
     if not event_name or not timeframe:
         return JsonResponse({'message': 'Event name and timeframe are required.'}, status=400)
+    if len(event_name) > 100:
+        return JsonResponse({'message': 'Event name must be 100 characters or fewer.'}, status=400)
 
     try:
         start_text, end_text = timeframe.split(' - ', 1)
@@ -29,6 +31,8 @@ def calendarevents(request):
         end_at = datetime.strptime(end_text.strip(), '%d/%m/%Y %I:%M %p')
     except ValueError:
         return JsonResponse({'message': 'Enter a valid start and end time.'}, status=400)
+    if end_at < start_at:
+        return JsonResponse({'message': 'The end time must be after the start time.'}, status=400)
 
     event = CalendarEvents.objects.create(
         event_name=event_name,
@@ -58,7 +62,10 @@ def schedule(request):
         else:
             data['shifts'].update({shift.dayofweek:[dat]})
 
-    data['users'] = User.objects.filter(is_active=True,role__role_name='Agent').values('username','firstname','lastname','offdays')
+    data['users'] = list(User.objects.filter(is_active=True, role__role_name='Agent').values('username', 'firstname', 'lastname', 'offdays'))
+    for agent in data['users']:
+        if not isinstance(agent['offdays'], list):
+            agent['offdays'] = []
     return render(request, 'workforce/schedule.html',data)
 
 def timediff(s, n):
@@ -75,92 +82,75 @@ def timediff(s, n):
         h = 12
     return "{:02d}:{:02d}{}m".format(h, m, suffix)
 
-def timeconvert(str1):
-    str = str1.split(' ')
-    ap = str[1]
-    h,m = str[0].split(":")
-
-    if ap == "AM" and h == "12":
-        return "00:%s" % m
-    elif ap == "AM" or  h == "12":
-        return "%s:%s" %(h,m) 
-    else:
-        rr = int(h) + 12
-        return "%s:%s" %(rr,m)
+def timeconvert(value):
+    return datetime.strptime(value.strip().upper().replace('.', ''), '%I:%M %p').time()
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def DayShift(request):
-    data = {"title":"Shifts"}
-    data['days'] = HC.weekdays()
-    # data['dates'] = HC.weekdates()
-    cr = True
+    data = {"title": "Shifts", "days": HC.weekdays()}
+    if request.method == 'POST':
+        action = request.POST.get('action', '').lower()
+        shift_id = request.POST.get('shift') or request.POST.get('shiftid')
+        shift = None
+        if shift_id:
+            try:
+                shift = DayShifts.objects.get(pk=shift_id)
+            except (DayShifts.DoesNotExist, ValueError):
+                return JsonResponse({'message': 'Shift not found.'}, status=404)
 
-    if request.method.upper() == 'POST':
+        if action == 'delete':
+            if not shift:
+                return JsonResponse({'message': 'Select a shift first.'}, status=400)
+            shift.delete()
+            return JsonResponse({'message': 'Shift deleted.'})
+        if action in {'enable', 'disable'}:
+            if not shift:
+                return JsonResponse({'message': 'Select a shift first.'}, status=400)
+            if action == 'enable' and DayShifts.objects.filter(
+                dayofweek=shift.dayofweek, is_active=True,
+                shift_starttime__lt=shift.shift_endtime, shift_endtime__gt=shift.shift_starttime,
+            ).exclude(pk=shift.pk).exists():
+                return JsonResponse({'message': 'This time overlaps another active shift on that day.'}, status=400)
+            shift.is_active = action == 'enable'
+            shift.save(update_fields=['is_active'])
+            return JsonResponse({'message': f'Shift {action}d successfully.'})
+        if action not in {'', 'create', 'edit'}:
+            return JsonResponse({'message': 'Choose a valid shift action.'}, status=400)
+
         try:
-            if request.POST.get('shift'):
-                shift = DayShifts.objects.get(pk=int(request.POST.get('shift')))
-                shift.is_active = True if request.POST.get('action').lower() == 'enable' else False
-                shift.save()
+            starttime = timeconvert(request.POST.get('starttime', ''))
+            closetime = timeconvert(request.POST.get('closetime', ''))
+        except (ValueError, TypeError):
+            return JsonResponse({'message': 'Enter valid start and end times.'}, status=400)
+        if closetime <= starttime:
+            return JsonResponse({'message': 'The end time must be after the start time.'}, status=400)
 
-                message = "Shift %sd Successfully" % request.POST.get('action').lower()
-                code = 200
-            elif request.POST.get('shiftid'):
-                starttime = timeconvert(request.POST.get('starttime'))
-                closetime = timeconvert(request.POST.get('closetime'))
+        day = request.POST.get('weekday') or (shift.dayofweek if shift else '')
+        if day not in HC.weekdays():
+            return JsonResponse({'message': 'Choose a valid day of the week.'}, status=400)
+        conflicts = DayShifts.objects.filter(
+            dayofweek=day, is_active=True,
+            shift_starttime__lt=closetime, shift_endtime__gt=starttime,
+        )
+        if shift:
+            conflicts = conflicts.exclude(pk=shift.pk)
+        if conflicts.exists():
+            return JsonResponse({'message': 'This time overlaps an active shift on that day.'}, status=400)
 
-                # tim = datetime.strptime(tim,'%H:%M %p')
-                # tim = tim.strftime('%H:%M %p')
+        is_update = bool(shift)
+        shift = shift or DayShifts(shift_createdby=request.user)
+        shift.dayofweek = day
+        shift.shift_starttime = starttime
+        shift.shift_endtime = closetime
+        shift.save()
+        return JsonResponse({'message': 'Shift updated successfully.' if is_update else 'Shift created successfully.'}, status=200 if is_update else 201)
 
-                shift = DayShifts.objects.get(pk=int(request.POST.get('shiftid')))
-                shift.shift_starttime = starttime
-                # shift.shift_length = 0 #request.POST.get('duration')
-                shift.shift_endtime = closetime #timediff(tim,int(request.POST.get('duration'))*60)
-                
-                shift.save()
-
-                message = "Shift updated Successfully"
-                code = 200
-            else:
-                message = "Shift created Successfully"
-                shift = DayShifts()
-
-                
-                starttime = timeconvert(request.POST.get('starttime'))
-                closetime = timeconvert(request.POST.get('closetime'))
-                
-                ch = DayShifts.objects.filter(dayofweek=request.POST.get('weekday'),shift_starttime__lte=starttime,shift_endtime__gte=closetime).count()
-                if ch and ch > 0:
-                    message = "A shift within the selected time already exists, try again"
-                    cr = False 
-                    code = 500
-                if cr:
-
-                    # tim = request.POST.get('starttime')
-                    
-                    # tim = datetime.strptime(tim,'%H:%M %p')
-                    # tim = tim.strftime('%H:%M %p')
-
-                    shift.dayofweek = request.POST.get('weekday')
-                    shift.shift_starttime = starttime #request.POST.get('starttime')
-                    # shift.shift_length = request.POST.get('duration')
-                    
-                    shift.shift_endtime = closetime # timediff(tim,int(request.POST.get('duration'))*60)
-                    
-                    shift.shift_createdby = request.user
-                    shift.save()
-                    code = 201
-        except Exception as e:
-            print("Shift error: %s " % e.args[0])
-            message ="Error updating shift: %s" % e.args[0]
-            code=500
-        
-        return JsonResponse({"message":message},status=code)
-
-    data['shifts'] = DayShifts.objects.filter()
-
-    return render(request, 'workforce/shifts.html',data)
+    data['shifts'] = DayShifts.objects.all()
+    return render(request, 'workforce/shifts.html', data)
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def OffShift(request):
     data = {"title":"Off Shifts"}
     data['days'] = HC.weekdays()
@@ -169,30 +159,23 @@ def OffShift(request):
     offdays = []
 
     if request.method.upper() == 'POST':
-        try:
-            shiftusr = User.objects.get(pk=request.POST.get('usr'))
-            offdays = shiftusr.offdays
-            
-            if(not isinstance(offdays,list)):
-                offdays = []
+        day = request.POST.get('day', '')
+        action = request.POST.get('action', '')
+        if day not in HC.weekdays() or action not in {'0', '1'}:
+            return JsonResponse({'message': 'Choose a valid weekday and update action.'}, status=400)
+        shiftusr = get_object_or_404(User, pk=request.POST.get('usr'), role__role_name='Agent')
+        offdays = list(shiftusr.offdays) if isinstance(shiftusr.offdays, list) else []
+        if action == '0' and day in offdays:
+            offdays.remove(day)
+        elif action == '1' and day not in offdays:
+            offdays.append(day)
+        shiftusr.offdays = offdays
+        shiftusr.save(update_fields=['offdays'])
+        return JsonResponse({'message': 'Shift days updated successfully.'})
 
-            action = request.POST.get('action')
-            if action == '0':
-                offdays.remove(request.POST.get('day'))
-            elif action == '1':
-                if not request.POST.get('day') in offdays:
-                    offdays.append(str(request.POST.get('day')))
-            
-            shiftusr.offdays = offdays
-            shiftusr.save()
-            message = "Shift days updated successfully"
-            code = 200
-        except Exception as e:
-            code = 500
-            message = "Could not update shift days, try again %s " % e.args[0]
-        
-        return JsonResponse({"message":message},status=code)
-
-    data['users'] = User.objects.filter(is_active=True,role__role_name='Agent').values('id','username','firstname','lastname','offdays').order_by('id')
+    data['users'] = list(User.objects.filter(is_active=True, role__role_name='Agent').values('id', 'username', 'firstname', 'lastname', 'offdays').order_by('id'))
+    for agent in data['users']:
+        if not isinstance(agent['offdays'], list):
+            agent['offdays'] = []
 
     return render(request, 'workforce/offshifts.html',data)

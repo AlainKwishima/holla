@@ -1,0 +1,67 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css">
+{% endblock css %}
+{% block content %}
+<main class="container-fluid holla-page holla-report-page">
+  <header class="holla-page-header">
+    <div>
+      <p class="holla-eyebrow">Reports</p>
+      <h1 class="holla-page-title">{{ title }}</h1>
+      <p class="holla-page-description">{{ summary }}</p>
+    </div>
+    <a class="btn btn-default" href="{% url 'reports' %}">All reports</a>
+  </header>
+
+  <section class="holla-card" aria-labelledby="metric-filter-title">
+    <h2 class="holla-section-title" id="metric-filter-title">Date range</h2>
+    <form method="get" class="row holla-form-row">
+      <div class="col-sm-6 col-md-4">
+        <label for="metric-daterange">From and to</label>
+        <input id="metric-daterange" class="form-control input-daterange-timepicker" name="daterange" value="{{ fldate }}" autocomplete="off">
+      </div>
+      <div class="col-sm-3 col-md-2 holla-form-actions">
+        <button class="btn btn-primary" type="submit">Apply</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="holla-card" aria-label="{{ title }} results">
+    {% if rows %}
+    <div class="table-responsive holla-table-scroll" tabindex="0" aria-label="Scrollable {{ title }} results">
+      <table class="table table-hover holla-data-table">
+        <thead>
+          <tr>{% for column, label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>{% for column, label in columns %}<td>{{ row|getitem:column|default_if_none:"—" }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="holla-empty-state">
+      <h3>No matching records</h3>
+      <p>There is no data for this report and date range.</p>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock content %}
+{% block scripts %}
+<script src="{% static 'vendors/moment/min/moment.min.js' %}"></script>
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script>
+  if (window.jQuery && $.fn.daterangepicker) {
+    $('.input-daterange-timepicker').daterangepicker({
+      timePicker: true,
+      timePicker24Hour: true,
+      timePickerSeconds: false,
+      locale: { format: 'DD/MM/YYYY HH:mm' }
+    });
+  }
+</script>
+{% endblock scripts %}

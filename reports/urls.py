@@ -30,4 +30,5 @@ urlpatterns = [
     path('statistics/activity/',views.user_activity,name='users_activity'),
     path('statistics/activity/<int:userid>/',views.user_activity,name='user_activity'),
     path('survey/',views.survey,name='survey'),
+    path('metrics/<slug:metric>/', views.metric_report, name='metric_report'),
 ]

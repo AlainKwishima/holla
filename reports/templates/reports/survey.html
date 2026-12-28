@@ -39,7 +39,8 @@
                                                     <div class="row">
                                                         <div class="col-lg-3">
                                                             <div class="form-group mb-0">
-                                                                <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="daterange" value="{{fldate}}"/>
+                                                                <label class="sr-only" for="survey-daterange">Survey date range</label>
+                                                                <input id="survey-daterange" type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="daterange" value="{{fldate}}"/>
                                                             </div>
                                                         </div>
                                                         <div class="col-sm-3">
@@ -63,33 +64,32 @@
                                         <table id="datable_1" class="table table-hover display  pb-30" >
                                             <thead>
                                                 <tr>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Survey Date</th>
-                                                        <th>Customer Name </th>
-                                                        <th>Customer Phone</th>
-                                                        <th>Agent Name </th>
-                                                        {% for q in quiz %}
-                                                        <th>{{quiz|getitem:q|getitem:'eng'}}</th>
-                                                        {% endfor  %}
-                                                    </tr>
+                                                    <th>#</th>
+                                                    <th>Survey Date</th>
+                                                    <th>Customer Name </th>
+                                                    <th>Customer Phone</th>
+                                                    <th>Agent Name </th>
+                                                    {% for q in quiz %}
+                                                    <th>{{quiz|getitem:q|getitem:'eng'}}</th>
+                                                    {% endfor  %}
                                                 </tr>
                                             </thead>
                                             <tfoot>
                                                 <tr>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Survey Date</th>
-                                                        <th>Customer Name </th>
-                                                        <th>Customer Phone</th>
-                                                        <th>Agent Name </th>
-                                                        {% for q in quiz %}
-                                                        <th>{{quiz|getitem:q|getitem:'eng'}}</th>
-                                                        {% endfor  %}
-                                                    </tr>
+                                                    <th>#</th>
+                                                    <th>Survey Date</th>
+                                                    <th>Customer Name </th>
+                                                    <th>Customer Phone</th>
+                                                    <th>Agent Name </th>
+                                                    {% for q in quiz %}
+                                                    <th>{{quiz|getitem:q|getitem:'eng'}}</th>
+                                                    {% endfor  %}
                                                 </tr>
                                             </tfoot>
                                             <tbody>
+                                                {% if not quiz %}
+                                                <tr><td colspan="5">No survey is configured.</td></tr>
+                                                {% else %}
                                                 {% for response in responses %}
                                                 <tr>
                                                     <td>{{forloop.counter}}.</td>
@@ -98,10 +98,13 @@
                                                     <td>{{response.phone}}</td>
                                                     <td>{{response.agent}} </td>
                                                     {% for q in quiz %}
-                                                    <th>{{answers|getobject:response.survey_case|getitem:q}}</th>
+                                                    <td>{{answers|getobject:response.survey_case|getitem:q}}</td>
                                                     {% endfor  %}
                                                 </tr>
+                                                {% empty %}
+                                                <tr><td colspan="{{ quiz|length|add:5 }}">No survey responses match this date range.</td></tr>
                                                 {% endfor %}
+                                                {% endif %}
                                             </tbody>
                                         </table>
                                     </div>

@@ -204,3 +204,69 @@ try:
 except ModuleNotFoundError as exc:
     if exc.name != 'holla.localsettings':
         raise
+
+# Production deployments should default to HTTPS-only cookies and redirects.
+# Local development remains HTTP-friendly while DEBUG is enabled.
+_truthy = {'1', 'true', 'yes', 'on'}
+SECURE_SSL_REDIRECT = os.environ.get(
+    'DJANGO_SECURE_SSL_REDIRECT', str(not DEBUG),
+).strip().lower() in _truthy
+SESSION_COOKIE_SECURE = os.environ.get(
+    'DJANGO_SESSION_COOKIE_SECURE', str(not DEBUG),
+).strip().lower() in _truthy
+CSRF_COOKIE_SECURE = os.environ.get(
+    'DJANGO_CSRF_COOKIE_SECURE', str(not DEBUG),
+).strip().lower() in _truthy
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get(
+    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', 'false',
+).strip().lower() in _truthy
+SECURE_HSTS_PRELOAD = os.environ.get(
+    'DJANGO_SECURE_HSTS_PRELOAD', 'false',
+).strip().lower() in _truthy
+if os.environ.get('DJANGO_TRUST_X_FORWARDED_PROTO', 'false').strip().lower() in _truthy:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Keep SQLite as the zero-configuration local default, while allowing the same
+# application settings to point at a PostgreSQL service in staging/production.
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    database_url = urlparse(DATABASE_URL)
+    database_scheme = database_url.scheme.lower()
+    if database_scheme == 'sqlite':
+        sqlite_path = unquote(database_url.path)
+        if sqlite_path == '/:memory:':
+            database_name = ':memory:'
+        elif sqlite_path.startswith('//'):
+            database_name = sqlite_path[1:]
+        elif sqlite_path:
+            database_name = str(BASE_DIR / sqlite_path.lstrip('/'))
+        else:
+            raise ValueError('DATABASE_URL for SQLite must include a database path.')
+        DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': database_name}}
+    elif database_scheme in {'postgres', 'postgresql'}:
+        database_name = unquote(database_url.path.lstrip('/'))
+        if not database_name or not database_url.hostname:
+            raise ValueError('PostgreSQL DATABASE_URL must include a database name and host.')
+        database_query = parse_qs(database_url.query)
+        database_options = {
+            key: values[-1]
+            for key, values in database_query.items()
+            if key in {'sslmode', 'application_name', 'connect_timeout'} and values
+        }
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': database_name,
+                'USER': unquote(database_url.username or ''),
+                'PASSWORD': unquote(database_url.password or ''),
+                'HOST': database_url.hostname,
+                'PORT': str(database_url.port or ''),
+                'OPTIONS': database_options,
+                'CONN_MAX_AGE': int(os.environ.get('DATABASE_CONN_MAX_AGE', '60')),
+            }
+        }
+    else:
+        raise ValueError('DATABASE_URL must use sqlite, postgres, or postgresql.')

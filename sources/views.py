@@ -11,6 +11,7 @@ from django.conf import settings
 from django.http import HttpResponse,JsonResponse
 from django.db.models import Max
 from django.views.decorators.http import require_POST
+import logging
 
 # gmail
 
@@ -22,6 +23,7 @@ from email.message import EmailMessage
 
 # If modifying these scopes, delete the file token.json.
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly","https://www.googleapis.com/auth/gmail.addons.current.action.compose"]
+logger = logging.getLogger(__name__)
 
 @login_required
 def sources(request,source=False):
@@ -116,7 +118,6 @@ def syncemail(request):
     res = {}
     try:
         con = imap.IMAP4_SSL(settings.EMAIL_IMAP,settings.EMAIL_IMAP_PORT)
-        print("THE CRED: %s " % (settings.EMAIL_USN,settings.EMAIL_PASS))
         con.login(settings.EMAIL_USN,settings.EMAIL_PASS)
 
         con.select("INBOX")
@@ -160,10 +161,10 @@ def syncemail(request):
             mails.append(mail)
             
         res['mails'] = mails
-        print("THE EMAILS: %s " % mails.emails)
+        logger.info('Retrieved %s messages from the inbox.', len(mails))
     except Exception as e:
-        res['message'] = "Could not retrieve emails %s " % e
-        print("THE MESSAGE: %s " % res['message'])
+        res['message'] = "Could not retrieve emails. Check the mail service configuration and try again."
+        logger.exception('Could not retrieve inbox messages.')
     return res
 
 
@@ -287,7 +288,11 @@ def twitter(request):
         # get the tweets
         headers = {"Authorization":"Bearer %s " % settings.TW_TOKEN}
         params = 'max_results=100&tweet.fields=attachments,author_id,context_annotations,conversation_id,created_at,edit_controls,edit_history_tweet_ids,entities,geo,id,in_reply_to_user_id,lang,referenced_tweets,reply_settings,source,text,withheld&user.fields=created_at,description,entities,id,location,name,pinned_tweet_id,profile_image_url,protected,public_metrics,url,username,verified,verified_type,withheld'
-        tweets = requests.get('https://api.twitter.com/2/users/788302328210321408/mentions?%s' % params,headers=headers).json()
+        tweets = requests.get(
+            'https://api.twitter.com/2/users/788302328210321408/mentions?%s' % params,
+            headers=headers,
+            timeout=(5, 20),
+        ).json()
         
         for tweet in tweets.get("data"):
             if tweet.get("text"):

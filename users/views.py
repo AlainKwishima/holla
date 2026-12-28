@@ -14,6 +14,8 @@ from django.template.defaulttags import register
 from holla import hollachoices as HC
 from urllib.parse import quote
 from django.db.models import F
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from holla.utils.email_utils import send_otp_email, send_otp_sms,send_reset_email
 from django.contrib import messages
 from django.utils.crypto import get_random_string
@@ -37,11 +39,23 @@ def roles(request, roleid=None, action=None):
         role = get_object_or_404(Roles, pk=roleid) if action == "edit" else Roles()
         if request.method == "POST":
             role_name = request.POST.get("role_name", "").strip()
+            role_description = request.POST.get("role_desc", "").strip()
+            role.role_name = role_name
+            role.role_description = role_description
+            duplicate = Roles.objects.filter(role_name__iexact=role_name)
+            if role.pk:
+                duplicate = duplicate.exclude(pk=role.pk)
             if not role_name:
-                data.update({"message": "Role name is required.", "role": role})
+                data.update({"message": "Role name is required.", "role": role, "is_edit": action == "edit"})
+                return render(request, "users/role_form.html", data, status=400)
+            if len(role_name) > 100 or len(role_description) > 200:
+                data.update({"message": "Role name must be 100 characters or fewer and description 200 characters or fewer.", "role": role, "is_edit": action == "edit"})
+                return render(request, "users/role_form.html", data, status=400)
+            if duplicate.exists():
+                data.update({"message": "A role with this name already exists.", "role": role, "is_edit": action == "edit"})
                 return render(request, "users/role_form.html", data, status=400)
             role.role_name = role_name
-            role.role_description = request.POST.get("role_desc", "").strip()
+            role.role_description = role_description
             role.save()
             return redirect("roles")
         data["role"] = role
@@ -73,6 +87,12 @@ def users(request,userid=False,action=False):
     User management view/function
     """
     data = {'title':"User List",'message':False,"status":"success"}
+    data['can_manage_users'] = bool(request.user.is_admin)
+
+    # Account administration routes must not be writable by every signed-in user.
+    if action in ('edit', 'resetpassword', 'disable', 'enable') or (request.method == 'POST' and not action):
+        if not request.user.is_admin:
+            return HttpResponseForbidden('Administrator access is required to manage user accounts.')
     messages = {'passwordreset':"Could not reset password, try again","edit":"User edit failed,try agaian","changepassword":"Password change failed,try again"}
     
     from main.models import Locations
@@ -100,6 +120,8 @@ def users(request,userid=False,action=False):
                 try:
                     status = True if action == 'enable' else False
                     usr =  User.objects.get(pk=userid)
+                    if action == 'disable' and usr.is_admin and User.objects.filter(is_active=True, is_admin=True).count() <= 1:
+                        return JsonResponse({"status": "error", "message": "Keep at least one active administrator account."}, status=400)
                     usr.is_active = status
                     usr.save()
                     code = 200
@@ -126,30 +148,60 @@ def users(request,userid=False,action=False):
                 usr = User()
                 usr.username = str(request.POST.get("username")).lower()
                 usr.set_password(usr.username)
-                usr.offdays = 0
+                usr.offdays = []
 
-            usr.firstname = request.POST.get("firstname") 
-            usr.lastname  = request.POST.get("lastname")
-            usr.email  = request.POST.get("email")
-            usr.province  = request.POST.get("province")
+            firstname = request.POST.get("firstname", "").strip()
+            lastname = request.POST.get("lastname", "").strip()
+            email = request.POST.get("email", "").strip()
+            province = request.POST.get("province", "").strip()
+            role_id = request.POST.get('role')
+            endpoint_id = request.POST.get('endpoint')
+            if not all((firstname, lastname, email, province, role_id, endpoint_id)):
+                return JsonResponse({"status": "error", "message": "First name, last name, email, province, role, and extension are required."}, status=400)
+            if action != 'edit' and not request.POST.get('username', '').strip():
+                return JsonResponse({"status": "error", "message": "Username is required."}, status=400)
+            if action != 'edit' and User.objects.filter(username__iexact=request.POST.get('username', '').strip()).exists():
+                return JsonResponse({"status": "error", "message": "This username is already in use."}, status=400)
+            try:
+                validate_email(email)
+                role = Roles.objects.get(pk=role_id)
+                ep = Endpoints.objects.get(pk=endpoint_id)
+            except ValidationError:
+                return JsonResponse({"status": "error", "message": "Enter a valid email address."}, status=400)
+            except (Roles.DoesNotExist, Endpoints.DoesNotExist, ValueError):
+                return JsonResponse({"status": "error", "message": "Select a valid role and extension."}, status=400)
+            if User.objects.filter(email__iexact=email).exclude(pk=usr.pk if usr.pk else None).exists():
+                return JsonResponse({"status": "error", "message": "An account with this email already exists."}, status=400)
+
+            usr.firstname = firstname
+            usr.lastname = lastname
+            usr.email = email
+            usr.province = province
             usr.address  = "N/A" # request.POST.get("address")
             # usr.date_of_birth = datetime.now()
             # usr.location  = Locations.objects.get(request.POST.get("location"))
-            usr.role = Roles.objects.get(pk=request.POST.get("role"))
+            usr.role = role
             # usr.phone = request.POST.get("phone")
             usr.avatar = request.POST.get("fl_avatar")
             usr.can_login = True
-            usr.is_admin = True
+            new_is_admin = role.role_name.strip().casefold() == 'administrator'
+            if usr.pk and usr.is_active and usr.is_admin and not new_is_admin and User.objects.filter(is_active=True, is_admin=True).count() <= 1:
+                return JsonResponse({"status": "error", "message": "Keep at least one active administrator account."}, status=400)
+            usr.is_admin = new_is_admin
 
-            ep = Endpoints.objects.get(pk=request.POST.get("endpoint"))
             usr.endpoint = ep
             usr.save()
             # set endpoint context depending on role
-            if(ep):
-                contexts = ['helplineadmin','helplineagents','helplinesupervisor','helplinesupervisor']
-                ep.context = contexts[usr.role.id - 1] # 'helplineagents' if usr.role.id == 1 else 'helplineadmin'
-                # ep.skill = request.POST.get("servicerole")
-                ep.save()
+            role_contexts = {
+                'administrator': 'helplineadmin',
+                'agent': 'helplineagents',
+                'supervisor': 'helplinesupervisor',
+                'second supervisor': 'helplinesupervisor',
+            }
+            endpoint_context = role_contexts.get(usr.role.role_name.strip().casefold())
+            if endpoint_context:
+                ep.context = endpoint_context
+                ep.save(update_fields=['context'])
 
             data["message"] = "User created successfully"
             code = 201
@@ -195,7 +247,7 @@ def users(request,userid=False,action=False):
         template = 'main/profile.html'
         data["title"] = 'User Profile'
     else:
-        data["users"] = User.objects.filter(is_active=True).order_by('-id') #.annotate(lastactivity=LogEntries.objects.filter(log_user_id=F('id')).last()).order_by('-id')
+        data["users"] = User.objects.all().order_by('-id')
         data['logged'] = User.objects.filter(id__in=HC.get_all_logged_in_users()) #.annotate(lastactivity=LogEntries.objects.filter(log_user_id=F('id')).last())
         used_endpoints =  list(User.objects.filter(is_active=True).values('endpoint__id'))
         used_endpoints = [x.get('endpoint__id') for x in used_endpoints]

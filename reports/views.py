@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from calls.models import CDR
+from calls.models import CDR, CDRLive, Scores
 from main.models import Cases,Categories,Sources,SurveyResponses,Surveys
 from holla import hollachoices as HC
 from datetime import datetime,date,timedelta
@@ -21,10 +21,292 @@ from collections import defaultdict
 
 from reports.portable_metrics import aggregate_call_metrics, disposition_totals, seconds_between
 
+METRIC_REPORTS = {
+    'hourly-performance': ('Hourly Performance', 'period', {'bucket': 'hour'}),
+    'calls-answered-per-agent': ('Calls Answered Per Agent', 'agent', {'answered_only': True}),
+    'talk-time': ('Talk Time', 'agent', {'field': 'talk'}),
+    'hold-time': ('Hold Time', 'agent', {'field': 'hold'}),
+    'break-times': ('Break Times', 'performance', {'field': 'break'}),
+    'inbound-volume': ('Inbound Volume', 'period', {'direction': 'INBOUND'}),
+    'outbound-volume': ('Outbound Volume', 'period', {'direction': 'OUTBOUND'}),
+    'peak-volume': ('Peak Volume', 'period', {'bucket': 'hour', 'sort_count': True}),
+    'answered-calls': ('Answered Calls', 'period', {'disposition': 'ANSWERED'}),
+    'abandoned-calls': ('Abandoned Calls', 'period', {'dispositions': ('NO ANSWER', 'BUSY', 'ABANDONED')}),
+    'missed-calls': ('Missed Calls', 'period', {'disposition': 'MISSED'}),
+    'average-wait': ('Average Wait Time', 'period', {'bucket': 'hour'}),
+    'max-wait': ('Maximum Wait Time', 'period', {'bucket': 'hour'}),
+    'queue-times-by-hour': ('Queue Times by Hour', 'period', {'bucket': 'hour'}),
+    'session-duration': ('Session Duration', 'performance', {'field': 'login'}),
+    'first-call-resolution': ('First Call Resolution', 'fcr', {}),
+    'quality-assurance-scores': ('Quality Assurance Scores', 'scores', {}),
+    'ivr-call-volume': ('IVR Call Volume', 'ivr', {}),
+    'ivr-terminated': ('IVR Terminated Calls', 'ivr', {'ended_only': True}),
+    'ivr-abandonment-rate': ('IVR Abandonment Rate', 'ivr', {'rate': True}),
+    'live-call-volume': ('Live Call Volume', 'live', {}),
+    'real-time-sla': ('Real-Time SLA', 'period', {'sla': True}),
+    'agent-status-overview': ('Agent Status Overview', 'agent_status', {}),
+    'queue-depth-and-wait-time': ('Queue Depth and Wait Time', 'live', {'by_queue': True}),
+    'hourly-call-metrics': ('Hourly Call Metrics', 'period', {'bucket': 'hour'}),
+    'answered-thresholds': ('Answered Thresholds', 'threshold', {'disposition': 'ANSWERED'}),
+    'abandoned-thresholds': ('Abandoned Thresholds', 'threshold', {'dispositions': ('NO ANSWER', 'BUSY', 'ABANDONED')}),
+    'offered-calls': ('Offered Calls', 'period', {'direction': 'INBOUND', 'exclude_ivr': True}),
+    'ooo-calls': ('Out of Office Calls', 'period', {'disposition': 'OOO'}),
+    'answer-abandoned-threshold': ('Answered and Abandoned Thresholds', 'threshold', {}),
+    'min-max-average-wait': ('Minimum, Maximum, and Average Wait Times', 'period', {'bucket': 'hour'}),
+    'wrapup-time': ('Wrapup Time', 'agent', {'field': 'wrapup'}),
+    'idle-time': ('Idle Time', 'performance', {'field': 'idle'}),
+    'utilization': ('Agent Utilization', 'performance', {'field': 'utilization'}),
+    'agent-scorecards': ('Agent Scorecards', 'scores', {'by_agent': True}),
+    'daily-statistics': ('Daily Statistics', 'period', {'bucket': 'day'}),
+    'hourly-statistics': ('Hourly Statistics', 'period', {'bucket': 'hour'}),
+    'weekday-statistics': ('Weekday Statistics', 'period', {'bucket': 'weekday'}),
+    'cdr-details': ('CDR Details', 'detail', {}),
+    'language-report': ('Language Report', 'ivr', {'by_language': True}),
+    'mis-report': ('MIS Report', 'period', {'bucket': 'day'}),
+    'general-report': ('General Report', 'period', {'bucket': 'day'}),
+    'agent-statistics': ('Agent Statistics', 'agent', {}),
+}
+
+
+def _parse_report_range(request, parameter, default, *, allow_seconds=False):
+    """Parse a report's displayed date range and return a safe 400 for bad input."""
+    raw_range = request.GET.get(parameter)
+    if not raw_range:
+        return default, None
+    try:
+        start_text, end_text = raw_range.split(' - ', 1)
+        formats = ['%d/%m/%Y %H:%M:%S', '%d/%m/%Y %H:%M'] if allow_seconds else ['%d/%m/%Y %H:%M']
+        parsed = None
+        for date_format in formats:
+            try:
+                parsed = (
+                    datetime.strptime(start_text, date_format),
+                    datetime.strptime(end_text, date_format),
+                )
+                break
+            except ValueError:
+                continue
+        if parsed is None or parsed[1] < parsed[0]:
+            raise ValueError('Invalid range')
+        return parsed, None
+    except (AttributeError, TypeError, ValueError):
+        return (None, None), JsonResponse(
+            {'message': 'Invalid date range. Use DD/MM/YYYY HH:MM - DD/MM/YYYY HH:MM.'},
+            status=400,
+        )
+
+
 @login_required
 def index(request):
     data = {"title":"Reports"}
     return render(request, 'reports/reports.html',data)
+
+
+@login_required
+def metric_report(request, metric):
+    """Render a metric defined from persisted call, agent, case, or score data."""
+    definition = METRIC_REPORTS.get(metric)
+    if not definition:
+        return JsonResponse({'message': 'Unknown report metric.'}, status=404)
+    title, kind, options = definition
+    (start_date, end_date), error = _parse_report_range(
+        request, 'daterange', local_month_bounds(),
+    )
+    if error:
+        return error
+
+    rows = []
+    columns = []
+    summary = ''
+    queryset = CDR.objects.filter(calldate__range=(start_date, end_date))
+    if options.get('direction'):
+        queryset = queryset.filter(direction=options['direction'])
+    if options.get('disposition'):
+        queryset = queryset.filter(disposition=options['disposition'])
+    if options.get('dispositions'):
+        queryset = queryset.filter(disposition__in=options['dispositions'])
+    if options.get('exclude_ivr'):
+        queryset = queryset.exclude(disposition='IVR')
+
+    if kind == 'period':
+        group_by = options.get('bucket', 'day')
+        buckets = defaultdict(list)
+        for call in queryset.only(
+            'calldate', 'direction', 'disposition', 'waittime', 'deviationtime', 'end',
+            'receivetime', 'lastapp', 'holdtime', 'wrapuptime', 'thresh_category',
+        ).iterator():
+            if options.get('sla') and call.direction != 'INBOUND':
+                continue
+            if group_by == 'hour':
+                key = call.calldate.strftime('%Y-%m-%d %H:00')
+            elif group_by == 'weekday':
+                key = call.calldate.strftime('%A')
+            else:
+                key = call.calldate.date().isoformat()
+            buckets[key].append(call)
+        for key, calls in sorted(buckets.items(), reverse=True):
+            waits = [int(call.waittime or 0) for call in calls]
+            answered = [call for call in calls if call.disposition == 'ANSWERED']
+            within_sla = [call for call in answered if int(call.deviationtime or 0) <= 30]
+            talk_seconds = sum(
+                max(0, seconds_between(call.end, call.receivetime))
+                for call in answered if call.lastapp == 'HANGUP'
+            )
+            rows.append({
+                'period': key,
+                'calls': len(calls),
+                'answered': len(answered),
+                'abandoned': sum(call.disposition in {'NO ANSWER', 'BUSY', 'ABANDONED'} for call in calls),
+                'missed': sum(call.disposition == 'MISSED' for call in calls),
+                'ooo': sum(call.disposition == 'OOO' for call in calls),
+                'min_wait': min(waits) if waits else 0,
+                'max_wait': max(waits) if waits else 0,
+                'average_wait': round(sum(waits) / len(waits), 2) if waits else 0,
+                'talk_seconds': int(talk_seconds),
+                'within_sla': len(within_sla),
+                'sla_percent': round(len(within_sla) / len(answered) * 100, 2) if answered else 0,
+            })
+        if options.get('sort_count'):
+            rows.sort(key=lambda row: (-row['calls'], row['period']))
+        columns = [
+            ('period', 'Period'), ('calls', 'Calls'), ('answered', 'Answered'),
+            ('abandoned', 'Abandoned'), ('missed', 'Missed'), ('ooo', 'Out of office'),
+            ('min_wait', 'Min wait (s)'), ('max_wait', 'Max wait (s)'),
+            ('average_wait', 'Average wait (s)'), ('talk_seconds', 'Talk time (s)'),
+            ('within_sla', 'Answered within 30s'), ('sla_percent', 'Within threshold (%)'),
+        ]
+        summary = f'{sum(row["calls"] for row in rows)} calls in {len(rows)} periods.'
+        if options.get('sla'):
+            summary = 'Counts answered inbound CDRs with a recorded deviation time of 30 seconds or less.'
+    elif kind == 'agent':
+        grouped = defaultdict(list)
+        for call in queryset.select_related('usr').only(
+            'usr__username', 'usr__firstname', 'usr__lastname', 'disposition',
+            'end', 'receivetime', 'lastapp', 'holdtime', 'wrapuptime',
+        ).iterator():
+            if call.usr_id:
+                grouped[call.usr].append(call)
+        for user, calls in sorted(grouped.items(), key=lambda item: item[0].username.lower()):
+            answered = [call for call in calls if call.disposition == 'ANSWERED']
+            rows.append({
+                'agent': str(user), 'calls': len(calls), 'answered': len(answered),
+                'talk_seconds': int(sum(
+                    max(0, seconds_between(call.end, call.receivetime))
+                    for call in answered if call.lastapp == 'HANGUP'
+                )),
+                'hold_seconds': sum(int(call.holdtime or 0) for call in calls),
+                'wrapup_seconds': sum(int(call.wrapuptime or 0) for call in calls),
+            })
+        if options.get('answered_only'):
+            rows = [row for row in rows if row['answered']]
+        columns = [
+            ('agent', 'Agent'), ('calls', 'Calls'), ('answered', 'Answered'),
+            ('talk_seconds', 'Talk time (s)'), ('hold_seconds', 'Hold time (s)'),
+            ('wrapup_seconds', 'Wrapup time (s)'),
+        ]
+        summary = f'{len(rows)} agents with calls in this date range.'
+    elif kind == 'performance':
+        records = Performance.objects.filter(tarehe__range=(start_date.date(), end_date.date())).select_related('user').order_by('tarehe', 'user__username')
+        for record in records:
+            breaks = (record.break_time or 0) + (record.personal_break or 0) + (record.coaching_time or 0)
+            denominator = (record.login_time or 0) - breaks
+            rows.append({
+                'period': record.tarehe.isoformat(), 'agent': str(record.user),
+                'login_seconds': record.login_time or 0, 'break_seconds': breaks,
+                'idle_seconds': record.idle_time or 0, 'available_seconds': record.available_time or 0,
+                'utilization': round((record.available_time or 0) / denominator * 100, 2) if denominator > 0 else 0,
+            })
+        columns = [
+            ('period', 'Date'), ('agent', 'Agent'), ('login_seconds', 'Login (s)'),
+            ('break_seconds', 'Break (s)'), ('idle_seconds', 'Idle (s)'),
+            ('available_seconds', 'Available (s)'), ('utilization', 'Utilization (%)'),
+        ]
+        summary = f'{len(rows)} daily agent performance records.'
+    elif kind == 'agent_status':
+        rows = [
+            {'agent': str(user), 'status': user.queue_status or 'Unavailable', 'last_call': user.lastcalltime}
+            for user in User.objects.filter(is_active=True).order_by('username')
+        ]
+        columns = [('agent', 'Agent'), ('status', 'Current status'), ('last_call', 'Last call')]
+        summary = f'{len(rows)} active agents.'
+    elif kind == 'live':
+        live_calls = CDRLive.objects.select_related('cdr_agent', 'cdr_queue').order_by('-calldate')
+        if options.get('by_queue'):
+            grouped = defaultdict(list)
+            for call in live_calls:
+                grouped[call.cdr_queue.queue_name if call.cdr_queue else 'Unassigned'].append(call)
+            rows = [{'queue': name, 'active_calls': len(calls)} for name, calls in sorted(grouped.items())]
+            columns = [('queue', 'Queue'), ('active_calls', 'Active calls')]
+            summary = f'{sum(row["active_calls"] for row in rows)} active calls across {len(rows)} queues.'
+        else:
+            rows = [{'status': call.cdr_status, 'active_calls': 1, 'agent': str(call.cdr_agent or ''), 'since': call.calldate} for call in live_calls]
+            columns = [('status', 'Status'), ('agent', 'Agent'), ('since', 'Started')]
+            summary = f'{len(rows)} live call records.'
+    elif kind == 'scores':
+        score_rows = Scores.objects.filter(score_time__range=(start_date, end_date)).select_related('score_by', 'call__usr').order_by('-score_time')
+        if options.get('by_agent'):
+            grouped = defaultdict(list)
+            for score in score_rows:
+                grouped[score.call.usr or score.score_by].append(score)
+            rows = [
+                {'agent': str(user), 'reviews': len(items), 'average_score': round(sum(item.score_average for item in items) / len(items), 2)}
+                for user, items in sorted(grouped.items(), key=lambda item: item[0].username.lower())
+            ]
+            columns = [('agent', 'Agent'), ('reviews', 'Reviews'), ('average_score', 'Average score')]
+        else:
+            rows = [{'date': score.score_time, 'agent': str(score.call.usr or score.score_by), 'score': score.score_average, 'total': score.total} for score in score_rows]
+            columns = [('date', 'Reviewed'), ('agent', 'Agent'), ('score', 'Score'), ('total', 'Maximum')]
+        summary = f'{len(rows)} quality review records.'
+    elif kind == 'ivr':
+        ivr_calls = queryset.filter(disposition='IVR').only('calldate', 'ivr_lang', 'lastapp')
+        if options.get('rate'):
+            inbound_total = CDR.objects.filter(calldate__range=(start_date, end_date), direction='INBOUND').count()
+            ivr_total = ivr_calls.count()
+            rows = [{'ivr_calls': ivr_total, 'inbound_calls': inbound_total, 'rate': round(ivr_total / inbound_total * 100, 2) if inbound_total else 0}]
+            columns = [('ivr_calls', 'IVR-ended calls'), ('inbound_calls', 'Inbound calls'), ('rate', 'Share of inbound (%)')]
+            summary = 'Share of inbound CDRs recorded with the IVR disposition; this does not identify gateway disconnect reasons.'
+        elif options.get('ended_only'):
+            rows = [{'date': call.calldate, 'language': call.ivr_lang, 'last_app': call.lastapp} for call in ivr_calls if call.lastapp == 'HANGUP']
+            columns = [('date', 'Call time'), ('language', 'IVR language code'), ('last_app', 'Last application')]
+            summary = f'{len(rows)} IVR records ended at HANGUP.'
+        else:
+            grouped = defaultdict(int)
+            for call in ivr_calls:
+                grouped[call.calldate.date().isoformat()] += 1
+            rows = [{'period': day, 'ivr_calls': count} for day, count in sorted(grouped.items(), reverse=True)]
+            columns = [('period', 'Date'), ('ivr_calls', 'IVR calls')]
+            summary = f'{sum(grouped.values())} IVR calls in {len(grouped)} days.'
+    elif kind == 'threshold':
+        grouped = defaultdict(int)
+        for call in queryset.only('disposition', 'thresh_category'):
+            threshold = int(call.thresh_category or 0)
+            if options.get('disposition') and call.disposition != options['disposition']:
+                continue
+            if options.get('dispositions') and call.disposition not in options['dispositions']:
+                continue
+            grouped[(call.disposition, threshold)] += 1
+        rows = [{'disposition': disposition, 'threshold': threshold, 'calls': count} for (disposition, threshold), count in sorted(grouped.items())]
+        columns = [('disposition', 'Outcome'), ('threshold', 'Threshold (s)'), ('calls', 'Calls')]
+        summary = f'{sum(grouped.values())} calls grouped by stored threshold.'
+    elif kind == 'fcr':
+        completed = Cases.objects.filter(
+            case_createdon__range=(start_date, end_date), case_disposition__iexact='Complete',
+        ).annotate(linked_calls=Count('callcase')).filter(linked_calls__gt=0)
+        total = completed.count()
+        resolved_first_call = completed.filter(linked_calls=1).count()
+        rows = [{'completed_cases_with_calls': total, 'one_call_cases': resolved_first_call, 'rate': round(resolved_first_call / total * 100, 2) if total else 0}]
+        columns = [('completed_cases_with_calls', 'Completed cases with linked calls'), ('one_call_cases', 'Cases with one linked call'), ('rate', 'One-call share (%)')]
+        summary = 'Proxy definition: completed cases with exactly one linked CDR, divided by completed cases with at least one linked CDR.'
+    else:
+        details = queryset.select_related('usr').order_by('-calldate')[:500]
+        rows = [{'date': call.calldate, 'caller': call.src, 'direction': call.direction, 'outcome': call.disposition, 'wait_seconds': call.waittime, 'agent': str(call.usr or '')} for call in details]
+        columns = [('date', 'Date'), ('caller', 'Caller'), ('direction', 'Direction'), ('outcome', 'Outcome'), ('wait_seconds', 'Wait (s)'), ('agent', 'Agent')]
+        summary = 'Showing up to 500 matching call detail records.'
+
+    return render(request, 'reports/metric-report.html', {
+        'title': title, 'metric': metric, 'columns': columns, 'rows': rows,
+        'summary': summary, 'fldate': f'{start_date:%d/%m/%Y %H:%M} - {end_date:%d/%m/%Y %H:%M}',
+    })
 
 @login_required
 def escalated(request):
@@ -119,23 +401,19 @@ def agent_statistics(request):
 
 @login_required
 def daily_statistics(request):
-    data = {"title":"Daily Statistics"}
-    return render(request, 'reports/daily-statistics.html',data)
+    return metric_report(request, 'daily-statistics')
 
 @login_required
 def hourly_statistics(request):
-    data = {"title":"Hourly Statistics"}
-    return render(request, 'reports/hourly-statistics.html',data)
+    return metric_report(request, 'hourly-statistics')
 
 @login_required
 def weekday_statistics(request):
-    data = {"title":"Weekday Statistics"}
-    return render(request, 'reports/weekday-statistics.html',data)
+    return metric_report(request, 'weekday-statistics')
 
 @login_required
 def cdr_details(request):
-    data = {"title":"CDR Details"}
-    return render(request, 'reports/cdr-details.html',data)
+    return metric_report(request, 'cdr-details')
 
 @login_required
 def cases(request):
@@ -178,15 +456,9 @@ def case_list(request):
     if request.GET.get('case_priority') and not request.GET.get('case_priority') == "":
         filter_params[u'case_priority'] = u'%s' % request.GET.get('case_priority')
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
     data = list(Cases.objects.filter(case_createdon__range=[start_date,end_date],**filter_params)
     .values('case_number','case_freshdesk','case_source_number','case_category','case_createdby__username','case_createdby__firstname',
@@ -213,15 +485,9 @@ def call_list(request):
     if(request.user.role.role_name.lower() == 'agent'):
         filter_params[u'agent'] = u'%s' % request.user.id
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
     if request.GET.get('direction') and not request.GET.get('direction') == "":
         filter_params[u'direction'] = u'%s' % request.GET.get('direction')
@@ -273,15 +539,9 @@ def cases_pivot(request,json=False):
 
     filter_params = dict()
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
     if request.GET.get('case_category') and not request.GET.get('case_category') == "":
         filter_params[u'case_category'] = u'%s' % request.GET.get('case_category')
@@ -328,15 +588,9 @@ def calls_pivot(request,json=False):
 
     filter_params = dict()
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
     if request.GET.get('direction') and not request.GET.get('direction') == "":
         filter_params[u'direction'] = u'%s' % request.GET.get('direction')
@@ -371,15 +625,9 @@ def calls_pivot(request,json=False):
 def calls_statistics(request):
     data = {"title":"MIS Report"}
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_month_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_month_bounds())
+    if error:
+        return error
 
     report_calls = list(CDR.objects.filter(
         calldate__range=[start_date, end_date],
@@ -439,18 +687,16 @@ def custom_statistics(request):
 @login_required
 def ivr_list(request):
     data = {"title":"IVR Product Area Reports"}
-
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        today = datetime.now(pytz.timezone(settings.TIME_ZONE))
-        start_date = datetime.strptime(today.strftime('%d/%m/%Y 00:00:00'),'%d/%m/%Y %H:%M:%S')
-        end_date = datetime.strptime(today.strftime('%d/%m/%Y 23:59:59'),'%d/%m/%Y %H:%M:%S')
+    today = datetime.now(pytz.timezone(settings.TIME_ZONE))
+    default_range = (
+        datetime.strptime(today.strftime('%d/%m/%Y 00:00:00'), '%d/%m/%Y %H:%M:%S'),
+        datetime.strptime(today.strftime('%d/%m/%Y 23:59:59'), '%d/%m/%Y %H:%M:%S'),
+    )
+    (start_date, end_date), error = _parse_report_range(
+        request, 'daterange', default_range, allow_seconds=True,
+    )
+    if error:
+        return error
 
     data['calls'] = list(CDR.objects.filter(
         calldate__range=(start_date, end_date)
@@ -464,16 +710,9 @@ def ivr_list(request):
 @login_required
 def ivr_statistics(request):
     data = {"title":"IVR Statistics Reports"}
-
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_month_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_month_bounds())
+    if error:
+        return error
 
     # get dates within the range
     date_list = []
@@ -517,15 +756,9 @@ def ivr_statistics(request):
 @login_required
 def agent_session_summary(request):
     data = {'title': 'Agent Session Summary'}
-    if request.GET.get('date'):
-        try:
-            start_text, end_text = request.GET['date'].split(' - ', 1)
-            start_date = datetime.strptime(start_text, '%d/%m/%Y %H:%M')
-            end_date = datetime.strptime(end_text, '%d/%m/%Y %H:%M')
-        except (ValueError, TypeError):
-            return JsonResponse({'message': 'Invalid date range.'}, status=400)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'date', local_day_bounds())
+    if error:
+        return error
 
     first_day, last_day = start_date.date(), end_date.date()
     tarehe = [day.isoformat() for day in (first_day + timedelta(days=offset) for offset in range((last_day - first_day).days + 1))]
@@ -585,15 +818,9 @@ def agent_session_summary(request):
 @login_required
 def agent_performance(request):
     data = {'title': 'Agent Performance'}
-    if request.GET.get('date'):
-        try:
-            start_text, end_text = request.GET['date'].split(' - ', 1)
-            start_date = datetime.strptime(start_text, '%d/%m/%Y %H:%M')
-            end_date = datetime.strptime(end_text, '%d/%m/%Y %H:%M')
-        except (ValueError, TypeError):
-            return JsonResponse({'message': 'Invalid date range.'}, status=400)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'date', local_day_bounds())
+    if error:
+        return error
 
     first_day, last_day = start_date.date(), end_date.date()
     tarehe = [day.isoformat() for day in (first_day + timedelta(days=offset) for offset in range((last_day - first_day).days + 1))]
@@ -680,15 +907,11 @@ def agent_performance(request):
 @login_required
 def interval_process(request):
     data = {'title': 'Interval Process Reports'}
-    if request.GET.get('daterange'):
-        try:
-            start_text, end_text = request.GET['daterange'].split(' - ', 1)
-            start_date = datetime.strptime(start_text, '%d/%m/%Y %H:%M:%S')
-            end_date = datetime.strptime(end_text, '%d/%m/%Y %H:%M:%S')
-        except (ValueError, TypeError):
-            return JsonResponse({'message': 'Invalid date range.'}, status=400)
-    else:
-        start_date, end_date = local_month_bounds()
+    (start_date, end_date), error = _parse_report_range(
+        request, 'daterange', local_month_bounds(), allow_seconds=True,
+    )
+    if error:
+        return error
 
     data['fldate'] = f"{start_date:%d/%m/%Y %H:%M} - {end_date:%d/%m/%Y %H:%M}"
     calls = list(CDR.objects.filter(
@@ -728,39 +951,25 @@ def interval_processx(request):
 @login_required
 def user_activity(request,userid=False):
     data = {"title":"User Login Sessions"}
-
-
-    if request.GET.get('date'):
-        today = str(request.GET.get('date')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'date', local_day_bounds())
+    if error:
+        return error
 
     data['sessions'] = LogEntries.objects.filter(actiontime__range=[start_date,end_date])
+    if userid:
+        data['sessions'] = data['sessions'].filter(log_user_id=userid)
     return render(request, 'reports/user-activity.html',data)
 
 
 @login_required
 def survey(request,userid=False):
-    data = {"title":"Survey Results"}
+    data = {"title":"Survey Results", 'quiz': {}, 'responses': [], 'answers': {}}
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
-
-    try:
-        survey = Surveys.objects.get(pk=1)
-
+    survey = Surveys.objects.filter(pk=1).first()
+    if survey:
         data['quiz'] = {str(k.get('id')):k.get('survey_question') for k in list(survey.survey_questions.values('id','survey_question').all())} #list(SurveyQuestions.objects.filter(survey=survey).values('id','survey_question'))
         data['responses'] = SurveyResponses.objects.filter(survey_case__case_createdon__range=[start_date,end_date]).values('survey_case','survey_case__case_createdon').annotate(coun=Count('survey_case'),reporter=Concat('survey_case__case_reporter__firstname',Value(' '),'survey_case__case_reporter__lastname'),agent=Concat('survey_case__case_createdby__username',Value('')),\
             phone=Concat('survey_case__case_reporter__phone',Value('')))
@@ -774,24 +983,15 @@ def survey(request,userid=False):
             ] = resp['response_answer']
 
         data['answers'] = response
-    except Exception as e:
-        print("THE ERROR: %s " % e.args[0])
     return render(request, 'reports/survey.html',data)
 
 @login_required
 def calls_waittime(request):
 
     data = {"title":"Survey Results"}
-
-    if request.GET.get('daterange'):
-        today = str(request.GET.get('daterange')).split(" - ")
-        start_date = datetime.strptime(today[0], '%d/%m/%Y %H:%M')
-        start_date = datetime(start_date.year,start_date.month,start_date.day,start_date.hour,start_date.minute,0)
-
-        end_date = datetime.strptime(today[1], '%d/%m/%Y %H:%M')
-        end_date = datetime(end_date.year,end_date.month,end_date.day,end_date.hour,end_date.minute,0)
-    else:
-        start_date, end_date = local_day_bounds()
+    (start_date, end_date), error = _parse_report_range(request, 'daterange', local_day_bounds())
+    if error:
+        return error
 
 
     calls = list(CDR.objects.filter(

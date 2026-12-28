@@ -98,6 +98,83 @@ class UserManagerAndRoleWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Roles.objects.filter(role_name='Unauthorized').exists())
 
+    def test_duplicate_role_names_are_rejected(self):
+        admin = self.make_user('duplicate-role-admin', is_admin=True)
+        self.client.force_login(admin)
+        response = self.client.post(reverse('newrole'), {'role_name': 'administrator', 'role_desc': 'duplicate'})
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, 'A role with this name already exists.', status_code=400)
+        self.assertEqual(Roles.objects.filter(role_name__iexact='administrator').count(), 1)
+
+    def test_non_admin_cannot_open_or_submit_user_management(self):
+        user = self.make_user('not-user-admin')
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse('edituser', args=[user.id, 'edit'])).status_code, 403)
+        response = self.client.post(reverse('users'), {
+            'username': 'blocked-user', 'firstname': 'Blocked', 'lastname': 'User',
+            'email': 'blocked@example.invalid', 'province': 'North', 'role': '2', 'endpoint': '9003',
+        })
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.filter(username='blocked-user').exists())
+
+    def test_user_created_with_agent_role_is_not_an_administrator(self):
+        admin = self.make_user('create-agent-admin', is_admin=True)
+        Endpoints.objects.create(id='9004', aors='', auth='')
+        self.client.force_login(admin)
+        response = self.client.post(reverse('users'), {
+            'username': 'new-agent', 'firstname': 'New', 'lastname': 'Agent',
+            'email': 'new-agent@example.invalid', 'province': 'North', 'role': '2', 'endpoint': '9004',
+        })
+        self.assertEqual(response.status_code, 201, response.content.decode())
+        agent = get_user_model().objects.get(username='new-agent')
+        self.assertFalse(agent.is_admin)
+        self.assertEqual(agent.role.role_name, 'Agent')
+
+    def test_inactive_accounts_remain_visible_and_can_be_enabled(self):
+        admin = self.make_user('enable-user-admin', is_admin=True)
+        target = self.make_user('inactive-target')
+        target.is_active = False
+        target.save(update_fields=['is_active'])
+        self.client.force_login(admin)
+        listing = self.client.get(reverse('users'))
+        self.assertContains(listing, 'inactive-target')
+        response = self.client.post(reverse('edituser', args=[target.id, 'enable']))
+        self.assertEqual(response.status_code, 200)
+        target.refresh_from_db()
+        self.assertTrue(target.is_active)
+
+    def test_last_active_administrator_cannot_be_disabled_or_demoted(self):
+        admin = self.make_user('last-admin', is_admin=True)
+        endpoint = Endpoints.objects.create(id='9005', aors='', auth='')
+        admin.endpoint = endpoint
+        admin.save(update_fields=['endpoint'])
+        self.client.force_login(admin)
+        disabled = self.client.post(reverse('edituser', args=[admin.id, 'disable']))
+        self.assertEqual(disabled.status_code, 400)
+        demoted = self.client.post(reverse('edituser', args=[admin.id, 'edit']), {
+            'firstname': 'Admin', 'lastname': 'User', 'email': admin.email,
+            'province': 'North', 'role': '2', 'endpoint': endpoint.id,
+        })
+        self.assertEqual(demoted.status_code, 400)
+        admin.refresh_from_db()
+        self.assertTrue(admin.is_active)
+        self.assertTrue(admin.is_admin)
+
+    def test_custom_role_user_creation_does_not_index_fixed_role_ids(self):
+        admin = self.make_user('custom-role-admin', is_admin=True)
+        custom_role = Roles.objects.create(role_name='Call Observer')
+        endpoint = Endpoints.objects.create(id='9006', aors='', auth='')
+        self.client.force_login(admin)
+        response = self.client.post(reverse('users'), {
+            'username': 'call-observer', 'firstname': 'Call', 'lastname': 'Observer',
+            'email': 'call-observer@example.invalid', 'province': 'North',
+            'role': str(custom_role.pk), 'endpoint': endpoint.id,
+        })
+        self.assertEqual(response.status_code, 201, response.content.decode())
+        created = get_user_model().objects.get(username='call-observer')
+        self.assertEqual(created.role_id, custom_role.pk)
+        self.assertFalse(created.is_admin)
+
     def test_user_edit_form_posts_to_edit_route_and_updates_existing_user(self):
         admin = self.make_user('edit-admin', is_admin=True)
         target = self.make_user('edit-target')
@@ -105,6 +182,11 @@ class UserManagerAndRoleWorkflowTests(TestCase):
         target.endpoint = endpoint
         target.save(update_fields=['endpoint'])
         self.client.force_login(admin)
+
+        edit_form = self.client.get(reverse('edituser', args=[target.id, 'edit']))
+        self.assertEqual(edit_form.status_code, 200)
+        self.assertContains(edit_form, 'id="edit_firstname"')
+        self.assertNotContains(edit_form, 'id="id_firstname"')
 
         response = self.client.post(reverse('edituser', args=[target.id, 'edit']), {
             'userid': str(target.id),

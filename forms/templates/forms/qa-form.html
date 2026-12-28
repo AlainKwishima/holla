@@ -20,18 +20,19 @@
                                         {% csrf_token %}
                                         <input type="hidden" id="cdrid" name="cdrid" />
                                         <!-- DYNAMIC FORM FIELDS -->
-                                        {% for section in sections %}
+                                        {% for item in sections %}
+                                        {% with section=item.section %}
                                         <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}">0</span>/{{section.field_max}} Marks)<br /></span></h3>
             
                                         <fieldset name="fld{{section.id}}">
                                             <!-- /Row -->
-                                            {% for field in section.fields %}
-                                            {% if field.field_type__type_name == 'Textbox' %}
+                                            {% for field in item.fields %}
+                                            {% if field.field_type.type_name|lower == 'textbox' or field.field_type.type_name|lower == 'text' %}
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label class="control-label mb-10">{{field.field_name}}</label>
-                                                        <textarea class="form-control" rows="7" required name="{{field.id}}"></textarea>
+                                                        <label class="control-label mb-10" for="qa-field-{{field.id}}">{{field.field_name}}</label>
+                                                        <textarea class="form-control" id="qa-field-{{field.id}}" rows="7" {% if field.field_required %}required{% endif %} name="{{field.id}}"></textarea>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
@@ -41,13 +42,13 @@
                                             <div class="row pt-5">
                                                <div class="col-md-10">
                                                     <div class="form-group">
-                                                        <label class="control-label">{{field.field_name}}(Max. {{field.field_max}})</label>
+                                                    <label class="control-label" for="qa-field-{{field.id}}">{{field.field_name}}(Max. {{field.field_max}})</label>
                                                     </div>
                                                 </div>
                                                 <!--/span-->
                                                 <div class="col-md-2">
                                                     <div class="input-group">
-                                                        <input type="{{field.field_type_name }}" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" placeholder="Score">
+                                                        <input type="number" id="qa-field-{{field.id}}" style="width:72px;" name="{{field.id}}" min="0" class="form-control" {% if field.field_required %}required{% endif %} {% if field.field_max != None %}max="{{field.field_max}}"{% endif %} placeholder="Score">
                                                     </div>
                                                 </div>
                                                 <!--/span-->
@@ -57,6 +58,9 @@
                                             <hr />
                                             {% endfor %}
                                         </fieldset>
+                                        {% endwith %}
+                                         {% empty %}
+                                         <p class="text-muted">This form has no sections yet.</p>
                                          {% endfor %}
                                     </form>
                                     <!-- OUTBOUND FORM END -->
