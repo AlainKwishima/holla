@@ -1,0 +1,287 @@
+{% load netags %}
+	<!-- Row -->
+	<div class="row" id="qareport">
+		<div class="col-md-12 col-md-offset-1" style="margin: 0px;">
+			<div class="panel panel-default card-view">
+				<div class="panel-wrapper collapse in">
+					<div class="panel-body">
+						<div class="row">
+							<div class="col-xs-6">
+								<span class="txt-dark head-font inline-block capitalize-font mb-5">Total Score</span>
+								<address class="mb-15">
+									<!-- {{calls.casetotal|add:calls.calltotal}}/200 -->
+								</address>
+								<span class="txt-dark head-font inline-block capitalize-font mb-5">Percentage Score</span>
+								<address class="mb-15">
+									{{calls.score_average|default:0}}
+								</address>
+							</div>
+							<div class="col-xs-6 text-right">
+								<!-- <span class="txt-dark head-font inline-block capitalize-font mb-5">Ticket</span> -->
+								<address class="mb-15">
+									<span class="address-head mb-5">Done By: {{calls.score_by.username}}</span>
+									<abbr title="Phone">Date:</abbr>{{calls.score_time}}
+								</address>
+							</div>
+						</div>
+						<hr />
+						<div class="row">
+							<div class="col-md-9 col-sm-12">
+								<!-- <h4>Call Results - Total: {{calls.calltotal}}</h4> -->
+							</div>
+							<!--div class="col-lg-3  col-sm-12 pull-right">
+								<span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio><br><span class="label label-danger hidden" style="font-size:10px;" id="audiomsg">Loading audio..</span></span>
+							</div-->
+							<hr />
+							<div class="col-md-12 col-sm-12">
+								<div class="invoice-bill-table">
+									<div class="table-responsive">
+										{% if calls.call.direction == 'INBOUND' %}
+										<table class="table table-hover">
+											<tbody>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Communication Skills</u></th>
+												</tr>
+												<tr>
+													<th>Did the agent greet the caller within 15 seconds, introducing themselves and asking how they could assist in mentioning the customer's name?</th>
+													<td class="txt-dark">{{calls.scores|getitem:0}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent paraphrase the caller's concerns for clarity?( By using phrases like if understand well, you mean that...)</th>
+													<td class="txt-dark">{{calls.scores|getitem:1}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent effectively demonstrate empathy, maintain proper tone and pace , use courteous language, avoid jargon and slang, and apologize as needed?</th>
+													<td class="txt-dark">{{calls.scores|getitem:2}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent listen attentively during the call to clarify the caller's concerns?</th>
+													<td class="txt-dark">{{calls.scores|getitem:3}}/5</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Problem-Solving Skills & Knowledge:</u></th>
+												</tr>
+												<tr>
+													<th>Did the agent ask probing questions to understand the caller's issue?</th>
+													<td class="txt-dark">{{calls.scores|getitem:4}}/20</td>
+												</tr>
+												<tr>
+													<th>Did the agent persistently troubleshoot problems(used available resources ) and escalate when needed?</th>
+													<td class="txt-dark">{{calls.scores|getitem:5}}/20</td>
+												</tr> 
+												<tr>
+													<th>Did the agent provide tailored solutions to all questions resulting in customer satisfaction?</th>
+													<td class="txt-dark">{{calls.scores|getitem:6}}/20</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Call Procedure and Data Privacy Policy:</u></th>
+												</tr>
+												<tr>
+													<th>Did the agent adhere to the hold time limits(1min) and express gratitude?</th>
+													<td class="txt-dark">{{calls.scores|getitem:7}}/10</td>
+												</tr>
+												<tr>
+													<th>Did the agent conclude the call professionally by mentioning their names , addressing any additional questions and expressing gratitude?</th>
+													<td class="txt-dark">{{calls.scores|getitem:8}}/10</td>
+												</tr>
+												<tr>
+													<th colspan="2" class="txt-dark"><u>General Comments</u></th>
+												</tr>
+												<tr>
+													<td  colspan="2">{{calls.comments}}</td>
+												</tr>
+												<tr><th colspan="2"><h4>Case Results  - Total: {{calls.casetotal}}</h4></th></tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Documentation Score</u></th>
+												</tr>
+												<tr>
+													<th>Did the agent collect all necessary information?</th>
+													<td class="txt-dark">{{calls.scores|getitem:9}}/10</td>
+												</tr>
+												<tr>
+													<th>Is the Issue well-documented, with proper sentence structure?</th>
+													<td class="txt-dark">{{calls.scores|getitem:10}}/10</td>
+												</tr>
+												<tr>
+													<th>Is the resolution comment correctly documented?</th>
+													<td class="txt-dark">{{calls.scores|getitem:11}}/10</td>
+												</tr>
+												<tr>
+													<th>Is the ticket documented in a widely used preferred language?</th>
+													<td class="txt-dark">{{calls.scores|getitem:12}}/10</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Classification</u></th>
+												</tr>
+												<tr>
+													<th>Did the agent choose the correct ticket Type/Product area?</th>
+													<td class="txt-dark">{{calls.scores|getitem:13}}/10</td>
+												</tr>
+												<tr>
+													<th>Did the agent choose the correct ticket category?</th>
+													<td class="txt-dark">{{calls.scores|getitem:14}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent choose the correct service?</th>
+													<td class="txt-dark">{{calls.scores|getitem:15}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent choose correct Tag?</th>
+													<td class="txt-dark">{{calls.scores|getitem:16}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent select the requester type?</th>
+													<td class="txt-dark">{{calls.scores|getitem:17}}/5</td>
+												</tr>
+												<tr>
+													<th>Did the agent choose the correct issue description ?</th>
+													<td class="txt-dark">{{calls.scores|getitem:18}}/10</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Process and compliance</u></th>
+												</tr>
+												<tr>
+													<th>Was the issue escalated (if necessary)</th>
+													<td class="txt-dark">{{calls.scores|getitem:19}}/10</td>
+												</tr>
+												<tr>
+													<th>Did the agent add a note and all information for further follow up?</th>
+													<td class="txt-dark">{{calls.scores|getitem:20}}/10</td>
+												</tr>
+												<tr>
+													<th colspan="2" class="txt-dark"><u>General Comments</u></th>
+												</tr>
+												<tr>
+													<td  colspan="2">{{calls.casecomments}}</td>
+												</tr>
+											</tbody>
+										</table>
+										{% else %}
+										
+										<table class="table table-hover">
+											<tbody>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Openning Script:</u></th>
+												</tr>
+												<tr>
+													<th>The agent  greeted the customer</th>
+													<td class="txt-dark">{{calls.scores|getitem:0}}/2</td>
+												</tr>
+												<tr>
+													<th>The agent identified self  and the company</th>
+													<td class="txt-dark">{{calls.scores|getitem:1}}/2</td>
+												</tr>
+												<tr>
+													<th>The agent Determined speaking to correct person</th>
+													<td class="txt-dark">{{calls.scores|getitem:2}}/2</td>
+												</tr>
+												<tr>
+													<th>The customer was informed that the call is recorded</th>
+													<td class="txt-dark">{{calls.scores|getitem:3}}/2</td>
+												</tr>
+												<tr>
+													<th>The agent requested and received the caller’s permission to have a conversation with them</th>
+													<td class="txt-dark">{{calls.scores|getitem:4}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent mentioned the reason for the call </th>
+													<td class="txt-dark">{{calls.scores|getitem:5}}/5</td>
+												</tr> 
+												<tr class="txt-dark">
+													<th colspan="2"><u>Politeness and Courteous:</u></th>
+												</tr>
+												<tr>
+													<th>The agent maintained proper tone, pitch, volume and pace throughout the call.</th>
+													<td class="txt-dark">{{calls.scores|getitem:6}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent used courteous words and phrases.</th>
+													<td class="txt-dark">{{calls.scores|getitem:7}}/2</td>
+												</tr>
+												<tr>
+													<th>The agent apologized for the issue, and inconvenience associated with the problem(if nessesary)</th>
+													<td class="txt-dark">{{calls.scores|getitem:8}}/3</td>
+												</tr>
+												<tr>
+													<th>The agent refrained from using jargon(CRO, ES, RFA and CRVS..), slang, and mannerisms </th>
+													<td class="txt-dark">{{calls.scores|getitem:9}}/3</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Active Listening:</u></th>
+												</tr>
+												<tr>
+													<th>The agent listened attentively</th>
+													<td class="txt-dark">{{calls.scores|getitem:10}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent did not interrupt or talk over the customer.</th>
+													<td class="txt-dark">{{calls.scores|getitem:11}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent used probing question to understand more the customer issue</th>
+													<td class="txt-dark">{{calls.scores|getitem:12}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent remained confident throughout the call.</th>
+													<td class="txt-dark">{{calls.scores|getitem:13}}/5</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Call Resolution and Knowledge:</u></th>
+												</tr>
+												<tr>
+													<th>The agent asked right questions in accordance to the reason of the call </th>
+													<td class="txt-dark">{{calls.scores|getitem:14}}/10</td>
+												</tr>
+												<tr>
+													<th>The agent adequately resolved the customer’s issue or provided correct information </th>
+													<td class="txt-dark">{{calls.scores|getitem:15}}/10</td>
+												</tr>
+												<tr>
+													<th>The agent adequately adapted their approach to interacting with the customer.</th>
+													<td class="txt-dark">{{calls.scores|getitem:16}}/10</td>
+												</tr>
+												<tr class="txt-dark">
+													<th colspan="2"><u>Process and Compliance:</u></th>
+												</tr>
+												<tr>
+													<th>The agent documented important information in the notes of the call.</th>
+													<td class="txt-dark">{{calls.scores|getitem:17}}/10</td>
+												</tr>
+												<tr>
+													<th>The agent asked  if they have any additional questions or issues before ending the call.</th>
+													<td class="txt-dark">{{calls.scores|getitem:18}}/5</td>
+												</tr>
+												<tr>
+													<th>The agent adhered to the call closing script</th>
+													<td class="txt-dark">{{calls.scores|getitem:19}}/2</td>
+												</tr>
+												<tr>
+													<th>The agent thanked the customer for the given time</th>
+													<td class="txt-dark">{{calls.scores|getitem:20}}/2</td>
+												</tr>
+											</tbody>
+										</table>
+										{% endif %}
+									</div>
+								</div>
+
+							</div>
+						</div>
+						
+						<div class="invoice-bill-table printqa">
+							<div class="pull-right">
+								<!-- <button type="submit" class="btn btn-primary mr-10">
+									Edit 
+								</button> -->
+								<button type="button" class="btn btn-success btn-outline btn-icon left-icon" onclick="printqa()"> 
+									<i class="fa fa-print"></i><span> Print</span> 
+								</button>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- /Row -->

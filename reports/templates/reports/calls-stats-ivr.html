@@ -1,0 +1,198 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="daterange" value="01/01/2016 00:00 - 01/01/2016 23:59 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body">
+                                <div class="table-wrap">
+                                    <div class="table-responsive">
+                                        <table id="datable_3" class="table table-bordered display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Date</th>
+                                                        <th>OOO Calls</th>
+                                                        <th>IVR Calls</th>
+                                                        <th>IVR Terminated</th>
+                                                        <th>Queued Calls</th>
+                                                        <th>Percentage Terminated (%)</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for tarehe in dates %}
+                                                <tr>
+                                                    <td>{{forloop.counter }}.</td>
+                                                    <td>{{tarehe}}</td>
+                                                    {% with call=calls|getitem:tarehe %}
+                                                    <td>{{call.ooo | default:0}}</td>
+                                                    <td>{{call.ivr | default:0}}</td>
+                                                    <td>{{call.ivrt | default:0}}</td>
+                                                    <td>{{call.queue | default:0}}</td>
+                                                    <td>{{call.ivrt|percent:call.ivr | default:0}}</td>
+                                                    {% endwith %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <div class="col-md-6">
+                        <div class="panel-wrapper collapse in" style="border:solid thin #cacaca; min-height: 300px;">
+                            <div class="panel-body" style="height: 250px;">
+                                <div id="flot_pie_chart" class="demo-placeholder"></div>                                       
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-view-case-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-2 modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">New Case</h5>
+                </div>
+                <div class="modal-body" id="view-case" style="background-color: #f5f5f5;">               
+                </div>
+            </div>
+        <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+        
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+
+<!-- Flot Charts JavaScript -->
+<script src="{%static 'vendors/jquery.flot/excanvas.min.js' %}"></script>
+<script src="{%static 'vendors/jquery.flot/jquery.flot.js' %}"></script>
+<script src="{%static 'vendors/jquery.flot/jquery.flot.pie.js' %}"></script>
+<script src="{%static 'vendors/jquery.flot/jquery.flot.resize.js' %}"></script>
+<script src="{%static 'vendors/jquery.flot/flot.tooltip/js/jquery.flot.tooltip.min.js' %}"></script>
+<script>
+    
+    // var calls = {{callspie|safe}}
+$('.bs-view-case-lg').on('show.bs.modal', function (e) {
+    var r = e.relatedTarget
+    if($(r).data('action') == 'edit')   {
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+        $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+    }else{
+        if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+    }
+    $('#view-case').html('Loading..')
+    $('#view-case').load('/cases/' + $(r).data('caseid') + '/' + $(r).data('action') + '/')
+})
+
+
+///date picker
+if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+		//   $('.input-limit-datepicker').daterangepicker({
+		// 	  format: 'MM/DD/YYYY',
+		// 	  minDate: '01/01/2022',
+		// 	  maxDate: '12/31/2100',
+		// 	  buttonClasses: ['btn', 'btn-sm'],
+		// 	  applyClass: 'btn-info',
+		// 	  cancelClass: 'btn-default',
+		// 	//   dateLimit: {
+		// 	// 	  days: 6
+		// 	//   }
+		//   });
+	}
+</script>
+<!-- <script src="{%static 'dist/js/wall-data.js' %}"></script> -->
+
+{% endblock %}

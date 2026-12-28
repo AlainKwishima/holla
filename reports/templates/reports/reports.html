@@ -1,0 +1,531 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<style>
+    td a{
+        display: inline-block;
+        width: 100%;
+        height: 100%;
+        font-size: 14px;
+    }
+    td{
+        padding: 5px 10px !important;
+    }
+</style>
+{% endblock css %}
+{% block content %} 
+<!-- Row -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="panel panel-success card-view mt-20">
+            <!-- <div class="panel-heading">
+                <div class="pull-left">
+                    <h6 class="panel-title txt-light">Reports</h6>
+                </div>
+                <div class="clearfix"></div>
+            </div> -->
+            <div class="row mt-30">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">List Reports <!--button class="btn btn-sm btn-success btn-flat float-right" data-toggle="modal" data-target=".bs-report-modal-lg">Load Report</button--></h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'list_cases' %}">Cases</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'escalated_cases' %}">Escalated Cases</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'list_calls' %}">Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'list_ivr' %}">IVR Report</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'users_activity' %}">User Activity</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Statitical Reports </h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_cases' %}">Case Pivot</a></td>
+                                        </tr> -->
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">MIS Report</a></td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Hourly Report</a></td>
+                                        </tr> -->
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Language Report</a></td>
+                                        </tr> -->
+                                        <tr>
+                                            <td><a href="{% url 'agent_session' %}">Agent Session Summary</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_ivr' %}">IVR Statistics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'interval_process' %}">Interval Process Report</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Agent Performance</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'custom_reports' %}">Custom Report</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Statitical Reports </h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_cases' %}">Case Pivot</a></td>
+                                        </tr> -->
+                                        <tr>
+                                            <td><a href="{% url 'general_report' %}">General Report</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'agent_statistics' %}">Agent Statistics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'daily_statistics' %}">Daily Statistics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'hourly_statistics' %}">Hourly Statistics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_ivr' %}">Weekday Statistics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'cdr_details' %}">CDR Details</a></td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'interval_process' %}">Interval Process Report</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Agent Performance</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'custom_reports' %}">Custom Report</a></td>
+                                        </tr> -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--div class="row mt-30">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Agent Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Agent Performance</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'agent_session' %}">Agent Session Report</a></td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Hourly Performance</a></td>
+                                        </tr> --
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Calls Answered Per Agent</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Talk Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Hold Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Break Times</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Call Volume Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Inbound Volume</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Outbound Volume</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Peak Volume</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Call Outcome</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Answered Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Queue and Waiting Time</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Average Wait Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Max Wait Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Queue Times by Hour</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-30">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">User Activity Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Session Duration</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Customer Experience</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">First Call Resolution</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Quality Assurance Scores</a></td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                        </tr> --
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">IVR</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">IVR Call Volume</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">IVR Terminated Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">IVR Abandonement Rate</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Real Time Monitoring Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Live Call Volume</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Real-Time SLA</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Agent Status Overview</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Queue Depth and Wait Time</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Custom Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Hourly Call Metrics</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Answered Thresholds</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Abandoned Thresholds</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">MIS Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Offered Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">OoO Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Answered & Abandoned Threshold</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Minimum, Maximum & Average Wait Times</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Interval Process Reports</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Talk Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_users' %}">Wrapup Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Idle Time</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Utilization</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Answer & Abandoned in Threshold</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <div class="panel panel-primary card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-light">Agent Scorecards and Leaderboards</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body row pa-0">
+                                <table class="table table-hover mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Agent Scorecards</a></td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td><a href="{% url 'stat_users' %}">Abandoned Calls</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><a href="{% url 'stat_calls' %}">Missed Calls</a></td>
+                                        </tr> --
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div-->
+        </div>
+    </div>
+</div>
+
+<div class="modal bs-report-modal-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" style="display: none;">
+    <div class="col-md-11 col-sm-11 col-md-offset-1 modal-dialog-lg pr-0">
+        <div class="modal-content mr-0" style="border-radius: 0px;">
+            <div class="modal-header modal-default">
+                <h6 class="modal-title col-md-2  col-sm-12" id="myLargeModalLabel">Case <span id="timer" class="pull-right text-warning" style="border:solid thin orange; padding: 2px 5px; border-radius:3px;">Time: 00:00</span></h6>
+                
+            </div>
+            <div class="modal-body" style="height: 70.44vh; min-height: 480px; padding-top:0px;">
+            </div>
+        </div>
+    </div>
+</div>
+     
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+ 
+{% endblock %}

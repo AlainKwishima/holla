@@ -1,0 +1,560 @@
+{% load static %}
+{% load netags %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}</script>
+	<title>Holla : {% translate "Call Center Management System" %}</title>
+	<meta name="author" content="kemboicheru | Nenyon Consult | info@nenyon.com"/>
+	
+	<!-- Favicon -->
+	<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
+	<link rel="icon" href="{% static 'dist/img/favicon.ico' %}" type="image/x-icon">
+	
+	<!-- Custom CSS -->
+	<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
+	<link href="{% static 'dist/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
+	<style>
+		.ONCALL{
+			color : green !important;
+		}
+		.ONOUTCALL{
+			color : black !important;
+		}
+		.AVAILABLE{
+			color : greenyellow !important;
+		}
+		.DIALLING{
+			color : blue !important;
+		}
+		.OFFLINE{
+			color:red !important;
+		}
+	</style>
+</head>
+
+<body>
+    <div class="wrapper theme-1-active pimary-color-red">
+        <!-- Main Content -->
+		<div class="page-wrapper" style="margin-left: 0px; padding-top:0px; padding-bottom:33px;">
+            <div class="container-fluid pt-10">
+				<!-- Row -->
+				<div class="row">
+					<div class="col-lg-1 col-md-6 col-sm-6 col-xs-12">
+				<!-- Row -->
+				<div class="row">
+					<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-grey">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim totalcalls">{{calls.stats.total|add:outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Total Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-undo txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-green">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim answeredcalls">{{calls.stats.answered | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Answered</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-phone txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-yellow">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim abandonedcalls">
+														{{ calls.stats.abandoned|default:0 }}
+													</span></span>
+													<span class="weight-500 uppercase-font txt-light block">Abandoned</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-time txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-blue">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim outboundcalls">{{outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block">OUTBOUND</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-download txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-red">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim ooocalls">{{calls.stats.ooo | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block">Out of Office</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-flag txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- /Row -->
+				</div>
+				<!-- Row -->
+				<!-- <div class="row"> -->
+					<div class="col-lg-1">
+						<!-- Row -->
+						<div class="row">
+							<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-grey">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">Total Tickets</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-green">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim resolvedcases">{{cases.resolved|default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block">Resolved</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-refresh txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-yellow">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim opencases">{{cases.open | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block">Open</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="icon-envelope-open txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-blue">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim closedcases">{{cases.closed | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block">Closed Cases</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-download  txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-12 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0 dashcalls" data-calls="total">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-dark">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim loggedagents">{{logged | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">Logged In Agents</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-3 col-md-6 col-sm-12 col-xs-12">
+						
+						<!-- Row -->
+						<div class="row">
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-blue">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">AVAILABLE</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-blue">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">ONCALL</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-blue">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">OTHER</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-primary mt-15 card-view">
+							<div class="panel-heading pt-5">
+								<div class="pull-left">
+									<h6 class="panel-title txt-light">Agents </h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in" style="min-height:60vh;">
+								<div class="panel-body row pa-0">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <div class="table-wrap">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Name</th>
+                                                            <th>EXT</th>
+                                                            <th>Last Call</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="users">
+                                                        {% for usr in users %}
+                                                        <tr>
+                                                            <td><span class="txt-dark weight-500">{{forloop.counter}}.</span></td>
+                                                            <td>{{usr.username}}</td>
+															<td>{{usr.endpoint.id}}</td>
+                                                            <!-- <td><span class="txt-dark weight-500">{{usr.endpoint.queue | default:""}}</span></td> -->
+                                                            <td>{{usr.lastcalltime |date:"H:i:s" | default:""}}</td>
+                                                            <td>
+                                                                <span class="text-warning {{usr.endpoint.ep_status}}">{% if not usr.endpoint %}OFFLINE{% else %}{{usr.endpoint.ep_status}}{% endif %}</span>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>	
+                                    </div>
+								</div>	
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-3 col-md-6 col-sm-12 col-xs-12">
+						
+						<!-- Row -->
+						<div class="row">
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-yellow">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">Longest Wait</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-yellow">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">SLA</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+								<div class="panel panel-default card-view pa-0">
+									<div class="panel-wrapper collapse in">
+										<div class="panel-body pa-0">
+											<div class="sm-data-box bg-yellow">
+												<div class="container-fluid">
+													<div class="row">
+														<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+															<span class="txt-light block counter"><span class="counter-anim totalcases">{{status_total | default:0}}</span></span>
+															<span class="weight-500 uppercase-font txt-light block font-13">Abandon Rate</span>
+														</div>
+														<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+															<i class="zmdi zmdi-book txt-light data-right-rep-icon"></i>
+														</div> -->
+													</div>	
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-warning mt-15 card-view">
+							<div class="panel-heading pt-5">
+								<div class="pull-left">
+									<h6 class="panel-title txt-light">Calls In Queue (<span class="queuecalls">{{queue}}</span>) </h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in" style="min-height:60vh;">
+								<div class="panel-body row pa-0">
+                                    
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                        <div class="table-wrap">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Phone </th>
+                                                            <!-- <th>Queue</th>
+                                                            <th>Dir'tion</th> -->
+                                                            <th>Time</th>
+                                                            <th>Status</th>
+                                                            <th>DISP'</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="calls">
+                                                        {% for call in calls.list %}
+                                                        <tr>
+                                                            <td><span class="txt-dark weight-500">{{forloop.counter}}.</span></td>
+                                                            <td>{{call.src}}</td>
+                                                            <!-- <td>{{call.queue | default:""}}</td>
+                                                            <td>{{call.direction}}</td> -->
+                                                            <td>{{call.calldate|date:'H:i:s'}}</td>
+                                                            <td>
+                                                                <span class="text-warning">{{call.lastapp}}</span>
+                                                            </td>
+                                                            <td>
+                                                                <span class="text-warning">{{call.disposition}}</span>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>	
+                                    </div>	
+								</div>	
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-4 col-md-6 col-sm-12 col-xs-12">
+						<div class="panel panel-default card-view">
+							<div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Status Distributions</h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body">
+									<div class="flot-container" style="height:250px">
+										<div id="flot_pie_chart" class="demo-placeholder"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default card-view">
+							<!-- <div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Cases</h6>
+								</div>
+								<div class="clearfix"></div>
+							</div> -->
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body">
+									<div class="flot-container" style="height:250px">
+										<div id="flot_pie_chartcases" class="demo-placeholder"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>	
+				<!-- Row -->
+			</div>
+		</div>
+        <!-- /Main Content -->
+
+    </div>
+    <!-- /#wrapper -->
+	
+	<!-- JavaScript -->
+	
+    <!-- jQuery -->
+    <script src="{%static 'vendors/jquery/dist/jquery.min.js' %}"></script>
+	<!-- Flot Charts JavaScript -->
+	<script src="{%static 'vendors/jquery.flot/excanvas.min.js' %}"></script>
+	<script src="{%static 'vendors/jquery.flot/jquery.flot.js' %}"></script>
+	<script src="{%static 'vendors/jquery.flot/jquery.flot.pie.js' %}"></script>
+	<script src="{%static 'vendors/jquery.flot/jquery.flot.resize.js' %}"></script>
+	<!-- <script src="{%static 'vendors/jquery.flot/flot.tooltip/js/jquery.flot.tooltip.min.js' %}"></script> -->
+	<script>
+		var calls = {{calls.stats|safe}}
+		var cases = {{cases|safe}}
+		var old = true
+	</script>
+    <script src="{%static 'dist/js/wall-data.js' %}"></script>
+	<script src="{% static 'dist/js/holla-theme.js' %}"></script>
+</body>
+</html>

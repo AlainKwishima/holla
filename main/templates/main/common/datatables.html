@@ -1,0 +1,61 @@
+{% load static %}
+<!-- Data table JavaScript -->
+<script src="{% static 'vendors/datatables/media/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+<script src="{% static 'vendors/datatables.net-buttons/js/buttons.flash.min.js' %}"></script>
+<script src="{% static 'vendors/jszip/dist/jszip.min.js' %}"></script>
+
+<script src="{% static 'vendors/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+<script src="{% static 'vendors/datatables.net-buttons/js/buttons.print.min.js' %}	"></script>
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+
+<script>
+	$(document).ready(function() {
+		$('#datable_1').DataTable( {
+			dom: 'Bfrtip',
+			buttons: [
+				'csv', 'excel',  'print'
+			]
+		} );
+		$('#datable_2').DataTable( {
+			dom: 'Bfrtip',
+			buttons: [
+				'csv'
+			]
+		} );
+		$('#datable_3,.datable_3').DataTable( {
+			paging: false,
+			dom: 'Bfrtip',
+			buttons: [
+				'excel'
+			]
+		} );
+	} );
+	
+	if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+					applyClass: 'btn-info',
+					cancelClass: 'btn-default'
+			});
+			$('.input-daterange-timepicker').daterangepicker({
+				timePicker: true,
+				timePickerIncrement: 1,
+				timePicker24Hour: true,
+				timePickerSeconds: false,
+				buttonClasses: ['btn', 'btn-sm'],
+				applyClass: 'btn-info',
+				cancelClass: 'btn-default',
+				startDate: moment().startOf('day'),
+				endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+				locale : {
+				format : 'DD/MM/YYYY HH:mm'
+			}
+			});
+	}
+</script>

@@ -1,0 +1,200 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<!-- <link href="{% static 'vendors/bootstrap-switch/dist/css/bootstrap3/bootstrap-switch.min.css' %}" rel="stylesheet" type="text/css"/> -->
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<style>
+    .fa-download:after{
+        color: grey;
+    }
+</style>
+{% endblock %}
+{% block content %}
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <!-- <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">Calls</h6>
+                    </div>
+                </div> -->
+                
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading mb-20">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">{{title}}</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <!-- <span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio></span> -->
+                    <div class="clearfix"></div>
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsivex">
+                                <table id="datatable_2" class="table table-hover display  pb-30" >
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{%endblock content %}
+
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
+
+<!-- <script src="{% static 'vendors/bootstrap-switch/dist/js/bootstrap-switch.min.js' %}"></script> -->
+
+<script>
+    var qaudio = $('#qaaudio')
+    $(document).ready(function(e){
+        var None = ""
+        var i = 0
+        var dataSet = {{calls|safe}}
+        var dispositions = {{'DISPOSITIONS'|choices |safe}}
+        
+        $('#datatable_2').DataTable({
+            data: dataSet,
+            columns: [
+                {   title:"#",
+                    data: 'usr',
+                    render:function(data,type){
+                        return ++i +'.'
+                    }
+                },
+                { title: 'Agent',data:'dst'},
+                { title: 'From' ,data:'src'},
+                { title: 'To' ,data:'dst'},
+                { title: 'Date',data:'start' },
+                { title: 'Duration',data:'duration' },
+                { title: 'Direction',data:'direction' },
+                // { title: 'Disposition',data:'case_disposition',
+                // render:function(data){
+                //         return dispositions[data] ? dispositions[data] : data
+                //     } },
+                { title: 'Status',data:'disposition' },
+                { title: 'Action',data:null,
+                render:function(data){
+                        var phone = data.src
+                        if(data.direction == 'OUTBOUND'){
+                            phone = data.dst
+                        }
+                            
+                        return '<button class="btn btn-info btn-icon-anim btn-circle listen-' + data.agent + '" onclick="callSupport(' + data.dst + ',\'listen\')" title="Listen"><i class="fa fa-headphones"></i></button>\
+                        <button class="btn btn-info btn-icon-anim btn-circle whisper-' + data.agent + '"  onclick="callSupport(' + data.dst + ',\'whisper\')" title="Whisper"><i class="fa fa-phone"></i> </button>\
+                        <button class="btn btn-info btn-icon-anim btn-circle barge-' + data.agent + '"  onclick="callSupport(' + data.dst + ',\'barge\')" title="Barge"><i class="fa fa-microphone"></i> </button>\
+                        <button class="btn btn-danger hidden btn-icon-anim btn-circle endaction endaction-' + data.agent + '" data-agent="' + data.agent + '" title="End"><i class="icon-times"></i> </button>'
+                    } 
+                }
+            ],
+        });
+    })
+
+    // LIVE FEED FROM AMI
+    /*
+	//let socket = new WebSocket("ws://localhost:8000/ws/live/");
+    const wsScheme = window.location.protocol === "https:" ? "wss://" : "ws://";
+    // const socket = new WebSocket('ws://' + window.location.host + '/ws/calls/');
+    let socket = new WebSocket(wsScheme + window.location.host + '/ws/ami/');
+
+    socket.onopen = function(e) {
+        console.log("[open] Connection established");
+        console.log("Sending to server");
+        // socket.send('{"sender":1,"receiver":2,"message":"My name is John"}');
+    };
+
+    socket.onmessage = function(event) {
+        console.log(`[message] Data received from server: ${event.data}`);
+        var data = JSON.parse(event.data)
+        
+        data.forEach(function(rowval){
+            console.log(`[message] Data received from server: DUR ${rowval.duration}`);
+            if(rowval.action){
+                if(parseInt(rowval.action) == 0){
+                    $('#' + rowval.channel).remove()
+                }else if(parseInt(rowval.action) == 1){
+                    var row =   `<tr id="${rowval.channel}">
+                                    <td>${rowval.from}</td>
+                                    <td>${rowval.to}</td>
+                                    <td>${rowval.from}</td>
+                                    <td>${rowval.to}</td>
+                                    <td>${rowval.duration}</td>
+                                    <td>${rowval.duration}</td>
+                                    <td>${rowval.state}</td>
+                                    <td>
+                                        <button class="btn btn-info btn-icon-anim btn-circle listen-${data.to}" onclick="callSupport(${data.from},'listen')" title="Listen"><i class="fa fa-head
+                                </tr>`
+                    $('#datatable_2').append(row)
+                }else{
+                    $('#' + rowval.channel).remove()
+                    var row =   `<tr id="${rowval.channel}">
+                                    <td>${rowval.from}</td>
+                                    <td>${rowval.to}</td>
+                                    <td>${rowval.from}</td>
+                                    <td>${rowval.to}</td>
+                                    <td>${rowval.duration}</td>
+                                    <td>${rowval.duration}</td>
+                                    <td>${rowval.state}</td>
+                                    <td>
+                                        <button class="btn btn-info btn-icon-anim btn-circle listen-${data.to}" onclick="callSupport(${data.from},'listen')" title="Listen"><i class="fa fa-head
+                                </tr>`
+                    $('#datatable_2').append(row)
+                }
+            }
+        })
+    };
+
+    socket.onclose = function(event) {
+    if (event.wasClean) {
+        console.log(`[close] Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+    } else {
+        // e.g. server process killed or network down
+        // event.code is usually 1006 in this case
+        console.log('[close] Connection died');
+    }
+    };
+
+    socket.onerror = function(error) {
+        console.log(`[error] ${error.message}`);
+    }; */
+</script>
+{% endblock %}

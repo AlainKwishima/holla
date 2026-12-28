@@ -1,0 +1,403 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}} <i class="fa fa-angle-right"></i> {{form.form_name}}</h6>
+                    </div>
+                    <span class="pull-right"><a href="/calls/qa/results/" class="btn btn-primary btn-sm ml-20">Form Results</a></span>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".qa-form" class="btn btn-primary btn-sm ml-20">Form Preview</button></span>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Form Field</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Field Name</th>
+                                            <th>Field Type</th>
+                                            <th>Field Required</th>
+                                            <th>Field Relevance</th>
+                                            <th>Relevance Value</th>
+                                            <th>Field Contains</th>
+                                            <th>Field Regex</th>
+                                            <th>Field Min</th>
+                                            <th>Field Max</th>
+                                            <th>Field Section</th>
+                                            <th>Field Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Field Name</th>
+                                            <th>Field Type</th>
+                                            <th>Field Required</th>
+                                            <th>Field Relevance</th>
+                                            <th>Relevance Value</th>
+                                            <th>Field Contains</th>
+                                            <th>Field Regex</th>
+                                            <th>Field Min</th>
+                                            <th>Field Max</th>
+                                            <th>Field Section</th>
+                                            <th>Field Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for field in fields %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{field.field_name }}</td>
+                                            <td>{{field.field_type.type_name}}</td>
+                                            <td>{% if field.field_required %}Yes{% else %} No {% endif %}</td>
+                                            <td>{{field.field_relevance|default:""}}</td>
+                                            <td>{{field.field_relevance_value|default:""}}</td>
+                                            <td>{{field.field_contains|default:""}}</td>
+                                            <td>{{field.field_regex|default:""}}</td>
+                                            <td>{{field.field_min|default:""}}</td>
+                                            <td>{{field.field_max|default:""}}</td>
+                                            <td>{{field.field_section.field_name}}</td>
+                                            <td>{{field.field_status}}</td>
+                                            <td>{{field.field_by}}</td>
+                                            <td>{{field.field_date}}</td>
+                                            <td class="text-center">
+                                                <!-- <a href="{% url 'form' form.id %}" class="btn btn-success btn-icon-anim btn-circle"  data-action="view" data-caseid="{{form.id}}" title="View More"><i class="icon-eye"></i></a> -->
+												{% if field.field_status == True %}
+                                                <button href="{% url 'form' form.id %}" class="btn btn-danger btn-icon-anim btn-circle field_active" data-action="deactivate"  data-fieldid="{{field.id}}" title="Dectivate"><i class="icon-action-undo"></i></button>
+                                                {% else %}
+												<button href="{% url 'form' form.id %}" class="btn btn-success btn-icon-anim btn-circle field_active"  data-action="activate"  data-fieldid="{{field.id}}" title="Activate"><i class="icon-action-redo"></i></button>
+                                                {% endif %}
+												<button class="btn btn-warning btn-icon-anim btn-circle" data-action="edit"  data-toggle="modal" data-target=".field_edit" data-fieldid="{{field.id}}"  title="Edit"><i class="icon-pencil"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QA FORM -->
+ 
+    <!-- sample modal content -->
+    <div class="modal qa-form pr-0" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
+			<div class="modal-content mr-0" style="border-radius: 0px;border:none;min-height: 100vh;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Preview Form</h5>
+                </div>
+                <div class="modal-body" style="min-height: 89.3vh; height:fit-content;">
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12 col-sm-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in"> 
+									<div class="panel-body" id="qaform">
+										<!-- INBOUND FORM -->
+										<form action="#" method="POST" id="frmQa" class="inbound qa">
+											{% csrf_token %}
+											<div id="frmLoadQA">
+
+											</div>
+
+											<div class="form-actions mt-10">
+												<button type="submit" class="btn btn-success  mr-10"> Save</button>
+												<button type="button" class="btn btn-default">Cancel</button>
+											</div>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+ <!-- QA FORM END -->
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
+			<div class="modal-content mr-0" style="border-radius: 0px;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Field</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" id="frmFields" action="">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Field Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Field Name</label>
+																		<input type="text" name="field_name" id="field_name" class="form-control" placeholder="Field Name" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Field Type</label>
+																		<select class="form-control select2" required onchange="$(this).val() == 4 || $(this).val() == 5 || $(this).val() == 6 ? $('#sel_cat').removeClass('hidden'):$('#sel_cat').hasClass('hidden') ? '':$('#sel_cat').addClass('hidden');$(this).val() == 1 ? $('#field_section').addClass('hidden').find('select').prop('required',false):$('#field_section').removeClass('hidden').find('select').prop('required','required')" name="field_type" data-placeholder="Choose Type" tabindex="1">
+                                                                            <option value="">Select Type</option>
+                                                                            {% for type in types %}
+                                                                            <option value="{{type.id}}">{{type.type_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-4 mb-20">
+																	<div class="form-group pt-30">
+																		<!-- <label class="control-label mb-10">Field Required</label>
+																		<input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
+																		<div class="checkbox checkbox-success">
+																			<input id="checkbox3" onchange="$(this).is(':checked') ? $('#parent_fielde').removeClass('hidden'):$('#parent_fielde').addClass('hidden')" name="field_issub" type="checkbox">
+																			<label for="checkbox3">
+																				Field is sub category
+																			</label>
+																		</div>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3 hidden" id="parent_fielde">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Select Parent Field</label>
+																		<select class="form-control select2" name="parent_field" data-placeholder="Choose Field" tabindex="1">
+                                                                            <option value="">Select Field</option>
+                                                                            {% for sel in selectfields %}
+                                                                            <option value="{{sel.id}}">{{sel.field_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3 hidden" id="sel_cat">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Select Option Categories</label>
+																		<select class="form-control select2" name="field_options" data-placeholder="Choose Categories" tabindex="1">
+                                                                            <option value="">Select Category</option>
+                                                                            {% for category in categories %}
+                                                                            <option value="{{category.id}}">{{category.category_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Field Relevance</label>
+																		<select class="form-control select2" name="field_relevance" data-placeholder="Choose Status" tabindex="1">
+                                                                            <option value="">Select Field</option>
+                                                                            {% for field in fields %}
+                                                                            <option value="{{field.id}}">{{field.field_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Field Relevance Value</label>
+																		<input type="text" class="form-control" name="field_relevance_value" data-placeholder="Choose Status" tabindex="1"/>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Contains</label>
+																		<input type="text" class="form-control" name="field_contains" data-placeholder="Enter Value to Contain" tabindex="1" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Regex</label>
+																		<input type="text" class="form-control" name="field_regex" data-placeholder="Enter Regular Expression Status" tabindex="1" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Min</label>
+																		<input type="number" class="form-control" name="field_min" data-placeholder="Enter Min" tabindex="1" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Max</label>
+																		<input type="number" class="form-control" name="field_max" data-placeholder="Enter Max" tabindex="1" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Length</label>
+																		<input type="number" class="form-control" name="field_length" data-placeholder="Enter Length" tabindex="1" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-3 mb-20">
+																	<div class="form-group pt-30">
+																		<!-- <label class="control-label mb-10">Field Required</label>
+																		<input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
+
+																		<div class="checkbox checkbox-success">
+																			<input id="checkbox3" name="field_required" type="checkbox">
+																			<label for="checkbox3">
+																				Field is Required
+																			</label>
+																		</div>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-4 hidden" id="field_section">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Section</label>
+																		<select class="form-control select2" name="field_section" data-placeholder="Choose Status" tabindex="1">
+                                                                            <option value="">Select Section</option>
+                                                                            {% for field in sections %}
+                                                                            <option value="{{field.id}}">{{field.field_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span->
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Sub-Section</label>
+																		<select class="form-control select2" name="field_sub_section" data-placeholder="Choose Sub Section" tabindex="1">
+                                                                            <option value="">Select Status</option>
+                                                                            <option value="ACTIVE">ACTIVE</option>
+                                                                            <option value="DRAFT">DRAFT</option>
+                                                                            <option value="INACTIVE">INACTIVE</option>
+                                                                            <option value="DELETED">DELETED</option>
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-12">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Field Notes</label>
+																		<textarea name="field_description" id="field_description" class="form-control"></textarea>
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+	 
+    <!-- sample modal content -->
+    <div class="modal field_edit" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
+			<div class="modal-content mr-0" style="border-radius: 0px;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title">Edit Form Field</h5>
+                </div>
+                <div class="modal-body">
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" id="frmField" action="">
+														{% csrf_token %}
+														<div class="form-body">
+														</div>
+														<div class="form-actions mt-10" id="btnFieldEdit">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<script>
+
+</script>
+<script src="{% static 'dist/js/case-form.js' %}"></script>
+{% endblock scripts %}

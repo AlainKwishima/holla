@@ -1,0 +1,222 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">Agent Whitelist</h6>
+                    </div>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Whitelist</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Type</th>
+                                            <th>Trans'</th>
+                                            <th>Franchise</th>
+                                            <th>District</th>
+                                            <th>Sector</th>
+                                            <th>Cell</th>
+                                            <th>Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th style="width:7%;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Type</th>
+                                            <th>Trans'</th>
+                                            <th>Franchise</th>
+                                            <th>District</th>
+                                            <th>Sector</th>
+                                            <th>Cell</th>
+                                            <th>Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for wlist in whitelist %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{wlist.agent_name }}</td>
+                                            <td>{{wlist.agent_phone}}</td>
+                                            <td>{{wlist.agent_type}}</td>
+                                            <td>{{wlist.agent_transaction}}</td>
+                                            <td>{{wlist.agent_franchise}}</td>
+                                            <td>{{wlist.agent_district}}</td>
+                                            <td>{{wlist.agent_sector}}</td>
+                                            <td>{{wlist.agent_cell}}</td>
+                                            <td>{{wlist.agent_status}}</td>
+                                            <td>{{wlist.list_createdby.username}}</td>
+                                            <td>{{wlist.list_createdon}}</td>
+                                            <td class="text-center">
+                                                {% if wlist.agent_status.lower == 'active' %}
+                                                <button type="button" class="btn btn-danger btn-xs btn-round" data-title="Disable"><i class="fa fa-times"></i></button>
+                                                {% else %}
+                                                <button type="button" class="btn btn-success btn-xs btn-round" data-title="Enable"><i class="fa fa-check"></i></button>
+                                                {% endif %}
+                                                <button type="button" class="btn btn-primary btn-xs btn-round" data-title="Edit item"><i class="fa fa-edit"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal pr-0" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-6 col-sm-6 col-md-offset-6 modal-dialog-lg pr-0">
+            <div class="modal-content pr-0" style="border-radius: 0px; height: 100vh; min-height: 480px;border: none;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">New Whitelist</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" action="" id="frmCategories">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Agent Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Name</label>
+																		<input type="text" name="agent_name" id="agent_name" class="form-control" placeholder="Agent Name" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Phone Number</label>
+																		<input type="text" name="agent_phone" id="agent_phone" class="form-control" placeholder="Agent Phone" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Type</label>
+																		<input type="text" name="agent_type" id="agent_type" class="form-control" placeholder="Agent Type" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Franchise</label>
+																		<input type="text" name="agent_franchise" id="agent_franchise" class="form-control" placeholder="Agent Franchise" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">District</label>
+																		<input type="text" name="agent_district" id="agent_district" class="form-control" placeholder="Agent District" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Sector</label>
+																		<input type="text" name="agent_sector" id="agent_sector" class="form-control" placeholder="Agent Sector" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Cell</label>
+																		<input type="text" name="agent_cell" id="agent_cell" class="form-control" placeholder="Agent Cell" />
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<script>    
+    $('#frmCategories').on('submit',function(e){
+        e.preventDefault()
+        var frmData = new FormData(this)
+        // var txt = $('.textarea_editor').val()
+        // frmData.append('topictext',txt)
+
+        $.ajax({"url":"",method:"POST",data:frmData,processData: false,contentType: false,})
+        .done(function(response){
+            swal({
+                    icon:'success',
+					title:"Success",
+					html: response.message,
+				}).then(function(res){window.location.reload()})
+        }).fail(function(response){
+           swal({
+                    icon:'error',
+					title: "Error",
+					html: response.message
+				});
+        })
+    })
+</script>
+{% endblock scripts %}

@@ -1,0 +1,171 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">List</h6>
+                    </div>
+                    <span class="pull-right ml-5"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">Import</button></span>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Location</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Province</th>
+                                            <th>District</th>
+                                            <th>Sector</th>
+                                            <th>Cell</th>
+                                            <!-- <th>Created By</th> -->
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Province</th>
+                                            <th>District</th>
+                                            <th>Sector</th>
+                                            <th>Cell</th>
+                                            <!-- <th>Created By</th> -->
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for location in locations %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{location.provinces }}</td>
+                                            <td>{{location.districts}}</td>
+                                            <td>{{location.sectors}}</td>
+                                            <td>{{location.cells}}</td>
+                                            <!-- <td>{{location.villages}}</td> -->
+                                            <td>{{location.date_created}}</td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-link btn-round" data-title="Edit item"><i class="md md-edit"></i></button>
+                                                <button type="button" class="btn btn-link yellow btn-round" data-title="View item"><i class="md md-search"></i></button>
+                                                <button type="button" class="btn btn-link orange btn-round" data-title="Delete item"><i class="md md-delete"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" action="">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Personal Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Location Name</label>
+																		<input type="text" name="category_name" id="category_name" class="form-control" placeholder="Category Name">
+																		<span class="help-block"> This is inline help </span> 
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Location Type</label>
+																		<select class="form-control select2" name="category" data-placeholder="Choose Category" tabindex="1">
+                                                                            <option value="">Select Category</option>
+                                                                            <option value="County">County</option>
+                                                                            <option value="Sub County">Sub County</option>
+                                                                            <option value="Ward">Ward</option>
+                                                                            <option value="Village">Village</option>
+																		</select>
+                                                                        <span class="help-block"> This field has error. </span> 
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Parent Location</label>
+																		<select class="form-control select2" name="category" data-placeholder="Choose Category" tabindex="1">
+                                                                            <option value="">Select Category</option>
+                                                                            <option value="NA">N/A</option>
+																			{% for category in categories %}
+                                                                            <option value="{{country.id}}">{{category.category_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+                                                                        <span class="help-block"> This field has error. </span> 
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+{% include 'main/common/datatables.html' %}
+<script>
+
+</script>
+{% endblock scripts %}

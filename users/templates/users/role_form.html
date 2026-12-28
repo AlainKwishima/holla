@@ -1,0 +1,26 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 col-md-offset-2">
+        <div class="panel panel-default card-view">
+            <div class="panel-heading"><h3 class="panel-title">{% if is_edit %}Edit Role{% else %}Create Role{% endif %}</h3></div>
+            <div class="panel-body">
+                {% if message %}<div class="alert alert-danger" role="alert">{{ message }}</div>{% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="role_name">Role Name</label>
+                        <input class="form-control" id="role_name" name="role_name" maxlength="100" required value="{{ role.role_name|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="role_desc">Description</label>
+                        <textarea class="form-control" id="role_desc" name="role_desc" maxlength="200">{{ role.role_description|default:'' }}</textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save Role</button>
+                    <a class="btn btn-default" href="{% url 'roles' %}">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

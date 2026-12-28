@@ -1,0 +1,72 @@
+{% block css %}
+<style>
+.form-group{
+    margin-bottom:0px;
+}
+.input-group{
+    margin-top:-2px;
+}
+</style>
+{% endblock %}
+
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-8 col-sm-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-wrapper collapse in"> 
+                                <div class="panel-body" id="qaform">
+                                    <!-- INBOUND FORM -->
+                                    <form action="#" id="qa-advanced-form" class="inbound qa">
+                                        {% csrf_token %}
+                                        <input type="hidden" id="cdrid" name="cdrid" />
+                                        <!-- DYNAMIC FORM FIELDS -->
+                                        {% for section in sections %}
+                                        <h3><span class="head-font capitalize-font mt-5 float-left">{{section.field_name}} <br /> (<span id="fld{{section.id}}">0</span>/{{section.field_max}} Marks)<br /></span></h3>
+            
+                                        <fieldset name="fld{{section.id}}">
+                                            <!-- /Row -->
+                                            {% for field in section.fields %}
+                                            {% if field.field_type__type_name == 'Textbox' %}
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">{{field.field_name}}</label>
+                                                        <textarea class="form-control" rows="7" required name="{{field.id}}"></textarea>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                            </div>
+                                            <!-- /Row -->
+                                            {% else %}
+                                            <div class="row pt-5">
+                                               <div class="col-md-10">
+                                                    <div class="form-group">
+                                                        <label class="control-label">{{field.field_name}}(Max. {{field.field_max}})</label>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-2">
+                                                    <div class="input-group">
+                                                        <input type="{{field.field_type_name }}" style="width:72px;" name="{{field.id}}" min="0" class="form-control" required max="{{field.field_max}}" placeholder="Score">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                            </div>
+                                            <!-- /Row -->
+                                             {% endif %}
+                                            <hr />
+                                            {% endfor %}
+                                        </fieldset>
+                                         {% endfor %}
+                                    </form>
+                                    <!-- OUTBOUND FORM END -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-12">
+                        <h4>CASE DETAILS</h4>
+                        <div id="caseqa"></div>
+                    </div>
+                </div>
+

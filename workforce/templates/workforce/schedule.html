@@ -1,0 +1,111 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<style>
+    .bootstrap-tagsinput input{
+        display: none;
+    }
+    .bootstrap-tagsinput{
+        border:none !important;
+    }
+</style>
+<!-- Calendar CSS -->
+<link href="{% static 'vendors/fullcalendar/dist/fullcalendar.css' %}" rel="stylesheet" type="text/css"/>
+<!-- bootstrap-tagsinput CSS -->
+<link href="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.css' %}" rel="stylesheet" type="text/css"/>
+
+{% endblock css %}
+{% block content %}  
+<!-- Row -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="panel panel-default card-view">
+            <div class="panel-heading">
+                <div class="pull-left">
+                    <h6 class="panel-title txt-dark">Schedules</h6>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="panel-wrapper collapse in">
+                <div class="panel-body">
+                    <div class="table-wrap">
+                        <div class="table-responsive">
+                            <table id="datable_3" class="table table-hover table-bordered display mb-30" >
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Days</th>
+                                        {% for siku in days %}
+                                        <th>{{siku}}</th>
+                                        {% endfor %}
+                                        <th>Total Off Days</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th>#</th>
+                                        <th><strong></strong>Name</strong></th>
+                                        {% for tarehe in dates %}
+                                        <th><strong>{{tarehe}}</strong></th>
+                                        {% endfor %}
+                                        <th>&nbsp;</th>
+                                    </tr>
+                                    {% for usr in users %}
+                                    <tr>
+                                        <td>{{forloop.counter}}.</td>
+                                        <td>{{usr.firstname}}&nbsp;{{usr.lastname}}</td>
+                                        {% for dat in days %}
+                                        <th>
+                                            {% with sh=shifts|getitem:dat %}
+                                            {% if sh|length > 0 %}
+                                            {% if dat in usr.offdays %}
+                                            <span class="text-danger">OFF</span>
+                                            {% else %}
+                                            {% for s in sh %}
+                                            <div class="bootstrap-tagsinput"><span class="tag label">{{s}}<span data-role="remove"></span></span></div>
+                                            {% endfor %}
+                                            {% endif %}
+                                            {% endif %}
+                                            {% endwith %}
+                                            <!-- <input type="text" disabled class="form-control" value="{{shifts|getitem:dat}}" data-role="tagsinput" /-->
+                                        </th>
+                                        {% endfor %}
+                                        <th>
+                                            {{usr.offdays|length|default:0}}
+                                        </th>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>	
+                </div>	
+            </div>	
+        </div>	
+    </div>
+</div>
+<!-- /Row -->
+</div>
+
+
+{%endblock content %}
+{% block scripts %}
+{% include 'main/common/datatables.html' %}
+<!-- Bootstrap Tagsinput JavaScript -->
+<script src="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.min.js' %}"></script>
+<script>
+    // setTimeout(function(){
+    //     const el = document.querySelectorAll('[data-role="remove"]')
+    //     console.log(el)
+    //     $(el).click(function(){
+    //         if($(this).parent('span').hasClass('label-info')){
+    //             alert("OFF")
+    //         }else{
+    //             alert("NOT OFF")
+    //         }
+    //     })
+    // },500)
+    
+</script>
+{% endblock %}

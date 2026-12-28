@@ -1,0 +1,219 @@
+{% extends 'ticket/base.html' %}
+{% load ticket_filters %}
+
+{% block title %}{{ ticket.subject }} - Email Ticketing System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Ticket Header -->
+        <div class="card mb-4 priority-{{ ticket.priority }}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">{{ ticket.subject }}</h4>
+                <div>
+                    <span class="badge bg-{{ ticket.priority|priority_badge }} me-1">{{ ticket.get_priority_display }}</span>
+                    <span class="badge bg-{{ ticket.status|status_badge }}">{{ ticket.get_status_display }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <strong>Created by:</strong> {{ ticket.customer.get_full_name|default:ticket.customer.firstname }}
+                        <br>
+                        <small class="text-muted">{{ ticket.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <strong>Source:</strong> {{ ticket.get_source_display }}
+                        {% if ticket.due_date %}
+                        <br>
+                        <strong>Due:</strong> <span class="{% if ticket.is_overdue %}text-danger{% endif %}">{{ ticket.due_date|date:"M d, Y H:i" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="ticket-description mb-4">
+                    {{ ticket.description|linebreaks }}
+                </div>
+
+                {% if user.is_staff or user|is_support_staff %}
+                <!-- Assignment Form -->
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Assign to</label>
+                            {{ assignment_form.assigned_to }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Priority</label>
+                            {{ assignment_form.priority }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            {{ assignment_form.status }}
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" name="assign_ticket" class="btn btn-primary w-100">Update</button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2">
+                    {% if user.is_staff or user|is_support_staff %}
+                    <form method="post" action="{% url 'update_ticket_status' ticket.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="resolved">
+                        <button type="submit" class="btn btn-success">Mark as Resolved</button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if not user == ticket.customer or user.is_staff %}
+                    <a href="{% url 'ticket_update' ticket.pk %}" class="btn btn-outline-primary">Edit</a>
+                    {% endif %}
+                    
+                    {% if user.is_staff %}
+                    <a href="{% url 'ticket_delete' ticket.pk %}" class="btn btn-outline-danger">Delete</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Comments</h5>
+            </div>
+            <div class="card-body">
+                {% for comment in ticket.comments.all %}
+                <div class="comment mb-3 {% if comment.is_internal %}internal-note p-3 rounded{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+                        <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    <div class="comment-content">
+                        {{ comment.content|linebreaks }}
+                    </div>
+                    {% if comment.attachments.exists %}
+                    <div class="mt-2">
+                        <strong>Attachments:</strong>
+                        {% for attachment in comment.attachments.all %}
+                        <a href="{{ attachment.file.url }}" class="d-block text-decoration-none">
+                            <i class="bi bi-paperclip"></i> {{ attachment.filename }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if comment.is_internal %}
+                    <span class="badge bg-secondary mt-2">Internal Note</span>
+                    {% endif %}
+                </div>
+                <hr>
+                {% empty %}
+                <p class="text-muted">No comments yet.</p>
+                {% endfor %}
+
+                <!-- Add Comment Form -->
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_content" class="form-label">Add Comment</label>
+                        {{ comment_form.content }}
+                    </div>
+                    {% if user.is_staff or user|is_support_staff %}
+                    <div class="form-check mb-3">
+                        {{ comment_form.is_internal }}
+                        <label class="form-check-label" for="{{ comment_form.is_internal.id_for_label }}">
+                            Internal note (not visible to customer)
+                        </label>
+                    </div>
+                    {% endif %}
+                    <button type="submit" name="add_comment" class="btn btn-primary">Add Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Ticket Info Sidebar -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Ticket Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Ticket ID:</strong> #{{ ticket.id }}
+                </div>
+                <div class="mb-2">
+                    <strong>Customer:</strong> {{ ticket.customer.get_full_name|default:ticket.customer.firstname }}
+                </div>
+                <div class="mb-2">
+                    <strong>Email:</strong> {{ ticket.customer.email }}
+                </div>
+                <div class="mb-2">
+                    <strong>Assigned to:</strong> 
+                    {% if ticket.assigned_to %}
+                    {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+                    {% else %}
+                    <span class="text-muted">Unassigned</span>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <strong>Created:</strong> {{ ticket.created_at|date:"M d, Y H:i" }}
+                </div>
+                <div class="mb-2">
+                    <strong>Last updated:</strong> {{ ticket.updated_at|date:"M d, Y H:i" }}
+                </div>
+                {% if ticket.resolved_at %}
+                <div class="mb-2">
+                    <strong>Resolved:</strong> {{ ticket.resolved_at|date:"M d, Y H:i" }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Attachments -->
+        {% if ticket.attachments.exists %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Attachments</h5>
+            </div>
+            <div class="card-body">
+                {% for attachment in attachments %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <a href="{{ attachment.file.url }}" class="text-decoration-none">
+                        <i class="bi bi-paperclip"></i> {{ attachment.filename }}
+                    </a>
+                    <small class="text-muted">{{ attachment.uploaded_at|timesince }} ago</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Related Emails -->
+        {% if ticket.email_messages.exists %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Email History</h5>
+            </div>
+            <div class="card-body">
+                {% for email in ticket.email_messages.all|slice:":5" %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ email.from_email }}</strong>
+                        <small class="text-muted">{{ email.received_at|date:"M d" }}</small>
+                    </div>
+                    <div class="text-muted small">{{ email.subject }}</div>
+                </div>
+                {% endfor %}
+                {% if ticket.email_messages.count > 5 %}
+                <a href="#" class="btn btn-sm btn-outline-primary w-100">View all emails</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

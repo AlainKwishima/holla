@@ -1,0 +1,14 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block content %} 
+    <!-- Row -->
+    <div class="row">
+        <div class="col-lg-12 col-md-12 pt-20 pb-20" style="background-color: black; color: antiquewhite;">
+            {% for line in data.lines %}
+            {{line}}<br />
+            {% endfor %}
+        </div>
+    </div>
+    <!-- /Row -->
+{%endblock content %}

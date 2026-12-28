@@ -1,0 +1,129 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<!-- Data table CSS -->
+<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
+
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+
+{% endblock %}
+{% block content %}
+<!-- Row -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="panel panel-default card-view">
+            <div class="panel-heading">
+                <div class="pull-left">
+                    <h6 class="panel-title txt-dark">{{title}}</h6>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="panel-wrapper collapse in">
+                <div class="panel-body">
+                    <div class="form-wrap card-view pt-20">
+                        <form id="callsfilter">
+                            <div class="row pb-10">
+                                <div class="col-lg-4">
+                                    <div class="form-group mb-0">
+                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" id="daterange" name="daterange" value="{{start_date}} - {{end_date}}"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group mb-0">
+                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="table-wrap card-view pt-10">
+                        <div class="table-responsive"><span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio><br><span class="label label-danger hidden" style="font-size:10px;" id="audiomsg">Loading audio..</span></span>
+                            <table id="datable_1" class="table table-hover display  pb-30" >
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Agent</th>
+                                        <th>Ext.</th>
+                                        <th>Case ID</th>
+                                        <th>Caller Phone</th>
+                                        <th>Duration</th>
+                                        <th>Direction</th>
+                                        <th>Disposition</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Agent</th>
+                                        <th>Ext.</th>
+                                        <th>Case ID</th>
+                                        <th>Caller Phone</th>
+                                        <th>Duration</th>
+                                        <th>Direction</th>
+                                        <th>Disposition</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </tfoot>
+                                <tbody id="calls">
+                                    {% for call in calls %}
+                                    <tr>
+                                        <td>{{forloop.counter }}.</td>
+                                        <td>{{call.agent | getuser}}</td>
+                                        <td>{{call.dst}}</td>
+                                        <td>{{call.case.case_number |default:""}}</td>
+                                        <td>{{call.src}}</td>
+                                        <td>{{call.duration}}</td>
+                                        <td>{{call.direction}}  </td>
+                                        <td>{% if call.disposition == 'BUSY' or call.disposition == 'NO ANSWER' or call.disposition == 'MISSED' %}ABANDONED{% else %} {{call.disposition}} {% endif %}</td>
+                                        <td>{{call.lastapp}}</td>
+                                        <td>{{call.calldate | date:'d-m-Y H:i' }}</td>
+                                        <td><button class="btn btn-xs btn-warning vmailListen" data-clid="{{call.id}}"><i class="fa fa-volume-up"></i> Listen</button> | <button class="btn btn-xs btn-info clickDial" data-phone="{{call.src}}"><i class="fa fa-phone"></i> Call</button> <!--button class="btn btn-xs btn-info"><i class="fa fa-check"></i> Create Case</button--></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{%endblock content %}
+
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %} 
+<script>
+    $('.vmailListen').click(function(){
+        var qaudio = document.getElementById("qaaudio")
+        var clid = $(this).data('clid')
+        var path = qaudio.getAttribute("data-fl")
+        $.ajax({"url":'/calls/file/' + clid +'/voicemail/'}).done(function(response){
+            if(response == 0 || response == '0'){
+                $("#audiomsg").text("No audio recording found.").removeClass('hidden')
+                qaudio.src = ""
+                return false
+            }
+
+            if($("#audiomsg").hasClass("hidden"))$("#audiomsg").removeClass("hidden")
+            $("#audiomsg").addClass("hidden")
+            qaudio.src = path + response
+            qaudio.play()
+            $("#daudio").remove()
+            $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + details[0] + '" ><i class="fa fa-download" title="Download"></i></a>')  
+        })
+    })
+</script>
+
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                {% if message %}
+                <div class="alert alert-danger">
+                    {{message}}
+                </div>
+                {% endif %}
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">Contact Listing</h6>
+                    </div>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New {{ptype}}</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Name</th>
+                                            <th>Number</th>
+                                            <th>Phone</th>
+                                            <!-- <th>ID Nnumber</th> -->
+                                            <th>Email</th>
+                                            <th>County</th>
+                                            <th>Address</th>
+                                            <th>Marital Status</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Name</th>
+                                            <th>Number</th>
+                                            <th>Phone</th>
+                                            <!-- <th>ID Nnumber</th> -->
+                                            <th>Email</th>
+                                            <th>County</th>
+                                            <th>Address</th>
+                                            <th>Marital Status</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for member in persons %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{member.firstname }} {{member.lastname}}</td>
+                                            <td>{{member.member_number}}</td>
+                                            <td>{{member.phone}}</td>
+                                            <!-- <td>{{member.idnumber}}</td> -->
+                                            <td>{{member.email}}</td>
+                                            <td>{{member.county.county_name}}</td>
+                                            <td>{{member.address}}, {{member.town}}</td>
+                                            <td>{{member.maritalstatus}}</td>
+                                            <td>{{member.status}}</td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-link btn-round" data-title="Edit item"><i class="md md-edit"></i></button>
+                                                <button type="button" class="btn btn-link yellow btn-round" data-title="View item"><i class="md md-search"></i></button>
+                                                <button type="button" class="btn btn-link orange btn-round" data-title="Delete item"><i class="md md-delete"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg col-md-8 col-md-offset-2">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New {{ptype}}</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Personal Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">First Name</label>
+																		<input type="text" name="firstName" id="firstName" class="form-control" placeholder="John doe">
+																		<span class="help-block"> This is inline help </span> 
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Last Name</label>
+																		<input type="text" name="lastName" id="lastName" class="form-control" placeholder="12n">
+																		<span class="help-block"> This field has error. </span> 
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															<!-- /Row -->
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">ID/Passport Number</label>
+																		<input type="text" name="idnumber" class="form-control" placeholder="ID/Passport No">
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Sex</label>
+																		<div class="radio-list">
+																			<div class="radio-inline pl-0">
+																				<span class="radio radio-info">
+																					<input type="radio" name="sex" id="sex_male" value="Male">
+																			<label for="sex_male">Male</label>
+																			</span>
+																			</div>
+																			<div class="radio-inline">
+																				<span class="radio radio-info">
+																					<input type="radio" name="sex" id="sex_female" value="Female">
+																			<label for="sex_female">Female </label>
+																			</span>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															<!-- /Row -->
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Phone Number</label>
+																		<input type="number" class="form-control" name="phone" placeholder="Phone Number">
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Email Address</label>
+																		<input type="email" class="form-control" name="email" placeholder="Email Address">
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															<!-- /Row -->
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Country <em><small>(Citizenship)</small></em></label>
+																		<select class="form-control" name="country" data-placeholder="Choose Country" tabindex="1">
+                                                                            <option value="">Select Country</option>
+																			{% for country in countries %}
+                                                                            <option value="{{country.id}}">{{country.country_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															<!-- /Row -->
+															
+															<div class="seprator-block"></div>
+															
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account-box mr-10"></i>address</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Postal Address</label>
+																		<input type="text" class="form-control"name="address">
+																	</div>
+																</div>
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Town</label>
+																		<input type="text" name="town" class="form-control">
+																	</div>
+																</div>
+															</div>
+															<!-- /Row -->
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+{% include 'main/common/datatables.html' %}
+{% endblock scripts %}

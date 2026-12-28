@@ -1,0 +1,589 @@
+{% load static %}
+{% load i18n %}
+{% load active_link_tags %}
+{% load netags %}
+{% get_current_language as LANGUAGE_CODE %}
+		<!-- Top Menu Items -->
+		<nav class="navbar navbar-inverse navbar-fixed-top">
+			<div class="mobile-only-brand pull-left">
+				<div class="nav-header pull-left">
+					<div class="logo-wrap">
+						<a href="">
+							<img class="brand-img" src="{% static 'dist/img/NLA_Logo.png' %}" style="max-height: 100px; height: 45px; margin-left:-10px;  margin-top:-10px;" alt="Holla"/>
+							<!-- <span class="brand-text">Holla</span> -->
+						</a>
+					</div>
+				</div>	
+				<a id="toggle_nav_btn" class="toggle-left-nav-btn inline-block ml-20 pull-left" href="javascript:void(0);"><i class="zmdi zmdi-menu"></i></a>
+				<a id="toggle_mobile_search" data-toggle="collapse" data-target="#pigaSimu" class="mobile-only-view" href="javascript:void(0);"><i class="zmdi zmdi-phone"></i></a>
+				<a id="toggle_mobile_nav" class="mobile-only-view" href="javascript:void(0);"><i class="zmdi zmdi-more"></i></a>
+				<form id="pigaSimu" method="POST" role="search" class="top-nav-search collapse pull-left">
+					<div class="input-group">
+						<input type="text" name="phoneNumber" id="phoneNumber" class="form-control" placeholder="Call Dial">
+						<span class="input-group-btn">
+							<button type="button" class="btn  btn-default"  data-target="#pigaSimu" data-toggle="collapse" aria-label="Close" aria-expanded="true"><i class="zmdi zmdi-phone"></i></button>
+						</span>
+                        <audio id="neAudio" class="d-none hidden"  controls loop autoplay></audio>
+					</div>
+				</form>
+			</div>
+			<div id="mobile_only_nav" class="mobile-only-nav pull-right">
+				<ul class="nav navbar-right top-nav pull-right">
+					<li class="visible-md visible-lg">
+						<a href="">
+							<span id="Nairobi_z029" style="font-size:24px"><span id="clock"></span></span>
+							
+						</a>
+					</li>
+					<!-- <li>
+						<a  href="" class="text-danger" id="phoneStatus">12<i class="zmdi zmdi-phone-missed top-redo-icon"></i></a>
+						<a  href="" class="text-danger" id="phoneSignal">12<i class="zmdi zmdi-phone-missed top-redo-icon"></i></a>
+					</li> -->
+					{% if not request.user.role.role_name == 'Agent' %}
+					<li>
+							<a target="_blank" href="{% url 'wall' %}" class="text-warning"><i class="fa fa-globe"></i> Wallboard</a>
+					</li>
+					{% endif %}
+					<li class="theme-control">
+						<button type="button" class="theme-switch" data-theme-toggle aria-label="Switch theme" title="Switch theme"><i class="fa fa-moon-o" aria-hidden="true"></i></button>
+					</li>
+					<li>
+						<span class='text-danger hidden' id="phoneStatus">OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+					</li>
+					{% if request.user.role.role_name == 'Agent' or request.user.role.role_name == 'Supervisor' %}
+					<li class="visible-md visible-lg mr-10">
+						<span style="padding: 0 9px;">
+							<!-- <div class="button-list mt-25">
+								<div class="btn-group">
+									<div class="dropdown">
+										<button aria-expanded="false" data-toggle="dropdown" class="btn btn-info dropdown-toggle " type="button">Dropdown <span class="caret"></span></button>
+										<ul role="menu" class="dropdown-menu">
+											<li><a href="#">Action</a></li>
+											<li><a href="#">Another action</a></li>
+											<li><a href="#">Something else here</a></li>
+											<li class="divider"></li>
+											<li><a href="#">Separated link</a></li>
+										</ul>
+									</div>
+								</div>
+							</div> -->
+
+							<select id="queue_switch_select" class="form-control">
+								{% with opts='QUEUE_STATUS'|choices %}
+								{% for opt in opts %}
+								<option value="{{opt}}" >{{opts|getitem:opt}}</option>
+								{% endfor %}
+								{% endwith %}
+							</select>
+						</span>
+						<!-- <a  href="javascript:void(0)" id="viewqueue">
+							<span class="layout-switcher queue_switch">
+								<input type="checkbox" id="queue_switch" class="js-switch" data-color="#056333" data-secondary-color="#dc0030" data-size="small" />
+							</span>
+							{% if not request.user.endpoint %}
+							<span class='text-danger queuAvailability'>OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+							{% elif request.user.endpoint.ep_status == 'AVAILABLE' %}
+							<span class="text-success queuAvailability">AVAILABLE  <i class="zmdi zmdi-check top-redo-icon"></i></span>
+							{% else %}
+							<span class="text-warning queuAvailability">{{request.user.endpoint.ep_status}}  <i class="zmdi zmdi-time top-redo-icon"></i></span>
+							{% endif %}
+						</a> -->
+						<span class='text-danger hidden' id="q0">OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+						<span class="text-success hidden" id="q1">AVAILABLE  <i class="zmdi zmdi-check top-redo-icon"></i></span>
+						<span class="text-warning hidden" id="q2">ON BREAK  <i class="zmdi zmdi-time top-redo-icon"></i></span>
+						<span class="text-warning hidden" id="q3">PERSONAL BREAK  <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+						<span class="text-warning hidden" id="q4">COACHING AND TRAINING  <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+					</li>
+					<li id="walkin" class="{% if not request.user.endpoint.ep_status == 'WALKIN' %}hidden{% endif %}">
+						<a id="case_walkin" href="" class="text-success"  data-toggle="modal" data-target=".bs-case-modal-lg" ><i class="fa fa-paw"></i></a>
+					</li>
+					
+					{% endif %}
+					<li>
+						<a href="javascript:void(0)">{{request.user.username}} ({{request.user.endpoint.id}}) </a>
+					</li>
+					<li class="dropdown alert-drp ms-hover">
+						<a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="zmdi zmdi-notifications top-nav-icon"></i><span class="top-nav-icon-badge">0</span></a>
+						<ul class="dropdown-menu alert-dropdown" data-dropdown-in="bounceIn" data-dropdown-out="bounceOut">
+							<li>
+								<div class="notification-box-head-wrap">
+									<span class="notification-box-head pull-left inline-block">Comment notifications</span>
+									<a class="txt-danger pull-right clear-notifications inline-block" href="javascript:void(0)"> clear all </a>
+									<div class="clearfix"></div>
+									<hr class="light-grey-hr ma-0">
+								</div>
+							</li>
+							<li>
+								<div id="case_comments" class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 229px;"><div class="streamline message-nicescroll-bar" style="overflow: hidden; width: auto; height: 229px;">
+									<div class="sl-item">
+										<a href="javascript:void(0)">
+											<div class="icon bg-green">
+												<i class="zmdi zmdi-flag"></i>
+											</div>
+											<div class="sl-content">
+												<span class="inline-block capitalize-font  pull-left truncate head-notifications">
+												New subscription created</span>
+												<span class="inline-block font-11  pull-right notifications-time">2pm</span>
+												<div class="clearfix"></div>
+												<p class="truncate">Your customer subscribed for the basic plan. The customer will pay $25 per month.</p>
+											</div>
+										</a>	
+									</div>
+									<hr class="light-grey-hr ma-0">
+									<div class="sl-item">
+										<a href="javascript:void(0)">
+											<div class="icon bg-yellow">
+												<i class="zmdi zmdi-trending-down"></i>
+											</div>
+											<div class="sl-content">
+												<span class="inline-block capitalize-font  pull-left truncate head-notifications txt-warning">Server #2 not responding</span>
+												<span class="inline-block font-11 pull-right notifications-time">1pm</span>
+												<div class="clearfix"></div>
+												<p class="truncate">Some technical error occurred needs to be resolved.</p>
+											</div>
+										</a>	
+									</div>
+									<!--<hr class="light-grey-hr ma-0">
+									<div class="sl-item">
+										<a href="javascript:void(0)">
+											<div class="icon bg-blue">
+												<i class="zmdi zmdi-email"></i>
+											</div>
+											<div class="sl-content">
+												<span class="inline-block capitalize-font  pull-left truncate head-notifications">2 new messages</span>
+												<span class="inline-block font-11  pull-right notifications-time">4pm</span>
+												<div class="clearfix"></div>
+												<p class="truncate"> The last payment for your G Suite Basic subscription failed.</p>
+											</div>
+										</a>	
+									</div>
+									hr class="light-grey-hr ma-0">
+									<div class="sl-item">
+										<a href="javascript:void(0)">
+											<div class="sl-avatar">
+												<img class="img-responsive" src="dist/img/avatar.jpg" alt="avatar">
+											</div>
+											<div class="sl-content">
+												<span class="inline-block capitalize-font  pull-left truncate head-notifications">Sandy Doe</span>
+												<span class="inline-block font-11  pull-right notifications-time">1pm</span>
+												<div class="clearfix"></div>
+												<p class="truncate">Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit</p>
+											</div>
+										</a>	
+									</div>
+									<hr class="light-grey-hr ma-0">
+									<div class="sl-item">
+										<a href="javascript:void(0)">
+											<div class="icon bg-red">
+												<i class="zmdi zmdi-storage"></i>
+											</div>
+											<div class="sl-content">
+												<span class="inline-block capitalize-font  pull-left truncate head-notifications txt-danger">99% server space occupied.</span>
+												<span class="inline-block font-11  pull-right notifications-time">1pm</span>
+												<div class="clearfix"></div>
+												<p class="truncate">consectetur, adipisci velit.</p>
+											</div>
+										</a>	
+									</div-->
+								</div><div class="slimScrollBar" style="background: rgb(135, 135, 135); width: 4px; position: absolute; top: 0px; opacity: 0.4; display: block; border-radius: 0px; z-index: 99; right: 1px;"></div><div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(51, 51, 51); opacity: 0.2; z-index: 90; right: 1px;"></div></div>
+							</li>
+							<li>
+								<div class="notification-box-bottom-wrap">
+									<hr class="light-grey-hr ma-0">
+									<a class="block text-center read-all" href="javascript:void(0)"> read all </a>
+									<div class="clearfix"></div>
+								</div>
+							</li>
+						</ul>
+					</li>
+					<li class="dropdown auth-drp">
+						<a href="#" class="dropdown-toggle pr-0" data-toggle="dropdown"><img src="{% static 'dist/img/user1.png' %}" alt="user_auth" class="user-auth-img img-circle"/><span class="user-online-status"></span></a>
+						<ul class="dropdown-menu user-auth-dropdown" data-dropdown-in="flipInX" data-dropdown-out="flipOutX">
+							<li>
+								<a href="{% url 'viewuser' request.user.id %}"><i class="zmdi zmdi-account"></i><span>Profile</span></a>
+							</li>
+							<li>
+								<a href="javascript:void(0)"  id="password_panel"><i class="zmdi zmdi-settings"></i><span>Change Password</span></a>
+							</li>
+							<li>
+								<!-- <form id="frmlogout" method="POST" action="{% url 'logout' %}">{% csrf_token %}</form> -->
+								<!-- <a href="javascript:void(0)" onclick="$('#frmlogout').submit()" id="logout"><i class="zmdi zmdi-power"></i><span>Log Out</span></a> -->
+								<a href="javascript:void(0)" id="logout"><i class="zmdi zmdi-power"></i><span>Log Out</span></a>
+								<!-- onclick="alert('Plese Leave Queue!'); return false;" -->
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</div>	
+		</nav>
+		<!-- /Top Menu Items -->
+		
+		<!-- Left Sidebar Menu -->
+		<div class="fixed-sidebar-left">
+			<ul class="nav navbar-nav side-nav nicescroll-bar">
+				<li class="navigation-header">
+					<span>Main</span> 
+					<i class="zmdi zmdi-more"></i>
+				</li>
+				<li>
+					<a href="{% url 'home' %}" class="{% active_link 'home' %}">
+						<div class="pull-left">
+							<i class="icon-home mr-20"></i>
+							<span class="right-nav-text">{% translate "Dashboard" %}</span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li>
+				<li><hr class="light-grey-hr mb-10"/></li>
+				<!-- <li>
+					<a href="{% url 'contacts' %}" class="{% active_link 'contacts' %}">
+						<div class="pull-left">
+							<i class="zmdi zmdi-account mr-20"></i>
+							<span class="right-nav-text">{% translate  "Contacts" %} </span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li> -->
+				<li>
+					<a href="{% url 'calls' %}" class="{% active_link 'calls' %}">
+						<div class="pull-left">
+							<i class="icon-earphones mr-20"></i>
+							<span class="right-nav-text">{% translate  "Calls" %} </span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li>
+				<!-- <li>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'calls' %}" data-target="#call_src"><div class="pull-left"><i class="icon-earphones mr-20"></i><span class="right-nav-text">{% translate "Calls" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="call_src" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'filteredcalls' 'voicemail' %}" class="{% active_link 'voicemail' %}">{% translate "Voicemails" %}</a>
+						</li>
+						<!-- <li>
+							<a href="{% url 'filteredcalls' 'missed' %}"  class="{% active_link 'callbacks' %}">{% translate "Call Backs" %}</a>
+						</li> ->
+						<li>
+							<a href="{% url 'filteredcalls' 'outbound' %}"  class="{% active_link 'outbound' %}">{% translate "Outbound" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'calls' %}"  class="{% active_link 'calls' %}">{% translate "All Calls" %}</a>
+						</li>
+					</ul>
+				</li> -->
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'cases' %}" data-target="#case_src"><div class="pull-left"><i class="icon-docs mr-20"></i><span class="right-nav-text">{% translate "Cases" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="case_src" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'caseaction' 'escalated' %}" class="{% active_link 'cases' %}">{% translate "Escalated Cases" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'dispositions' %}"  class="{% active_link 'cases' %}">{% translate "Disposed Cases" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'caseaction' 'web' %}"  class="{% active_link 'cases' %}">{% translate "Web Cases" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'cases' %}" class="{% active_link 'cases' %}">{% translate "Case List" %}</a>
+						</li>
+					</ul>
+				</li>
+				<li>
+					<a href="{% url 'ticket_list' %}" class="{% active_link 'ticket_list' %}">
+						<div class="pull-left">
+							<i class="icon-book-open mr-20"></i>
+							<span class="right-nav-text">{% translate  "Tickets" %} </span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li>
+				<li>
+					<a href="{% url 'sources' %}" class="{% active_link 'sources' %}">
+						<div class="pull-left">
+							<i class="icon-speech mr-20"></i>
+							<span class="right-nav-text">{% translate  "Sources" %} </span>
+						</div>
+						<div class="clearfix"></div>
+					</a>
+				</li>
+				<!--li>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'sms || email || facebook || twitter || whatsapp' %}" data-target="#dr_src"><div class="pull-left"><i class="icon-speech mr-20"></i><span class="right-nav-text">{% translate "Channels" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="dr_src" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'sms' %}" class="{% active_link 'sms' %}">{% translate "SMS" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'email' %}"  class="{% active_link 'email' %}">{% translate "Email" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'whatsapp' %}" class="{% active_link 'whatsapp' %}">{% translate "Whatsapp" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'facebook' %}" class="{% active_link 'facebook' %}">{% translate "Facebook" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'twitter' %}" class="{% active_link 'twitter' %}">{% translate "Twitter" %}</a>
+						</li>
+					</ul>
+				</li-->
+				{% if request.user.role.role_name == 'Agent' %}
+				<li>
+					<a href="{% url 'reviews' %}" class="{% active_link 'review' %}">
+						<div class="pull-left">
+							<i class="zmdi zmdi-landscape mr-20"></i>
+							<span class="right-nav-text">{% translate "QA Review" %}</span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li>
+				{% endif %}
+				{% if not  request.user.role.role_name == 'Agent' %}
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_qa" class="{% active_link 'Qa' %}"><div class="pull-left"><i class="icon-trophy mr-20"></i><span class="right-nav-text">Call Qa</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="dr_qa" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'qa' 'analyze' %}" class="{% active_link '/qa/analyze/' %}">{% translate "Analyze" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'qa' 'analyzed' %}" class="{% active_link 'analyzed' %}">{% translate "Analyzed" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'qa' 'results' %}" class="{% active_link 'results' %}">{% translate "Results" %}</a>
+						</li>
+						<!-- <li>
+							<a href="{% url 'qa' 'agentresults' %}" class="{% active_link 'agentresults' %}">{% translate "Agent Results" %}</a>
+						</li> -->
+						<li>
+							<a href="{% url 'qa' 'live' %}" class="{% active_link 'live' %}">{% translate "Live" %}</a>
+						</li>
+					</ul>
+				</li>
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dr_wkf" class="{% active_link 'workforce' %}"><div class="pull-left"><i class="icon-emotsmile mr-20"></i><span class="right-nav-text">Workforce</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="dr_wkf" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'calendar' %}">{% translate "Calendar" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'schedule' %}">{% translate "Schedule" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'shifts' %}">{% translate "Shifts" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'offshifts' %}">{% translate "Off Shifts" %}</a>
+						</li>
+					</ul>
+				</li>	
+				{% endif %}
+				{% if not request.user.role.role_name == 'Administrator' %}
+				<li>
+					<a href="{% url 'knowledge' %}" class="{% active_link 'knowledge' %}">
+						<div class="pull-left">
+							<i class="zmdi zmdi-file mr-20"></i>
+							<span class="right-nav-text">{% translate "Knowledge Base" %}</span>
+						</div>
+						<div class="clearfix"></div></a>
+				</li>
+				{% endif %}
+				<li><hr class="light-grey-hr mb-10"/></li>
+				
+				<li class="navigation-header">
+					<a href="{% url 'reports' %}" class="{% active_link 'reports' %}">
+						<div class="pull-left">
+							<i class="icon icon-chart mr-20"></i>
+							<span class="right-nav-text">{% translate "Reports" %}</span>
+						</div>
+						<div class="clearfix"></div>
+					</a>	
+				</li><hr class="light-grey-hr mb-10"/></li>
+				
+				<!--li class="navigation-header">
+					<span>{% translate "Reports" %}</span> 
+					<i class="zmdi zmdi-more"></i>
+				</li>
+				
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#lists_dr" class="{% active_link 'reports' %}"><div class="pull-left"><i class="icon-list mr-20"></i><span class="right-nav-text">{% translate "Lists" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="lists_dr" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'list_cases' %}">{% translate "Cases" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'users_activity' %}">{% translate "User Activity" %}</a>
+						</li>
+						<li>
+							<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_call_list">Calls<div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+							<ul id="dropdown_call_list" class="collapse collapse-level-2">
+								<li>
+									<a href="{% url 'list_calls' %}">{% translate "Calls (CDR)" %}</a>
+								</li>
+								<li>
+									<a href="{% url 'list_ivr' %}">IVR Product Area</a>
+								</li>
+							</ul>
+						</li>
+					</ul>
+				</li>
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_drs_lv1" class="{% active_link 'reports' %}"><div class="pull-left"><i class="icon-chart mr-20"></i><span class="right-nav-text">{% translate "Statistics" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="dropdown_drs_lv1" class="collapse collapse-level-1">
+						<li>
+							<a href="{% url 'stat_cases' %}">{% translate "Cases" %}</a>
+						</li>
+						<li>
+							<a href="javascript:void(0);" data-toggle="collapse" data-target="#dropdown_drs_lv2">Calls<div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+							<ul id="dropdown_drs_lv2" class="collapse collapse-level-2">
+								<li>
+									<a href="{% url 'stat_calls' %}">MIS Report</a>
+								</li>
+								<li>
+									<a href="{% url 'interval_process' %}">Interval Process Report</a>
+								</li>
+								<li>
+									<a href="{% url 'custom_reports' %}">Custom Reports</a>
+								</li>
+								<li>
+									<a href="{% url 'stat_ivr' %}">IVR</a>
+								</li>
+							</ul>
+						</li>
+						{% if request.user.role.role_name == 'Supervisor' or request.user.role.role_name == 'Administrator' %}
+						<li>
+							<a href="{% url 'stat_users' %}">Agent Performance</a>
+						</li>
+						<li>
+							<a href="{% url 'agent_session' %}">Agent Session Summary</a>
+						</li>
+						<!-- <li>
+							<a href="">Survey Results</a>
+						</li> --
+						{% endif %}
+					</ul>
+				</li-->
+				<!-- <li>
+					<a href="javascript:void(0);" data-toggle="collapse" data-target="#maps_dr"><div class="pull-left"><i class="zmdi zmdi-map mr-20"></i><span class="right-nav-text">maps</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="maps_dr" class="collapse collapse-level-1">
+						<li>
+							<a href="javascript:void(0)">Vector Map</a>
+						</li>
+						<li>
+							<a href="javascript:void(0)">Google Map</a>
+						</li>
+					</ul>
+				</li> -->
+				
+				{% if request.user.role.role_name == 'Administrator' %}
+				<li><hr class="light-grey-hr mb-10"/></li>
+				<li class="navigation-header">
+					<span>System</span> 
+					<i class="zmdi zmdi-more"></i>
+				</li>
+				
+				<li>
+					<a href="javascript:void(0);" data-toggle="collapse" class="{% active_link 'configure' %}" data-target="#dr_settings"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "Settings" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down"></i></div><div class="clearfix"></div></a>
+					<ul id="dr_settings" class="collapse collapse-level-1">
+						
+						<li>
+							<a href="{% url 'categories' %}" class="{% active_link 'sms' %}">{% translate "Categories" %}</a>
+						</li>
+						<!-- <li>
+							<a href="{% url 'roles' %}"  class="{% active_link 'email' %}">{% translate "User Roles" %}</a>
+						</li> -->
+						<li>
+							<a href="{% url 'configure' %}" class="{% active_link 'whatsapp' %}">{% translate "Other Settings" %}</a>
+						</li>
+						<li>
+							<a href="{% url 'knowledge' %}" class="{% active_link 'facebook' %}">{% translate "Knowledge Base" %}</a>
+						</li>
+						<!-- <li>
+							<a href="{% url 'twitter' %}" class="{% active_link 'twitter' %}">{% translate "Twitter" %}</a>
+						</li> -->
+					</ul>
+				</li>
+				<li>
+					<a href="{% url 'forms' %}"><div class="pull-left"><i class="icon-layers mr-20"></i><span class="right-nav-text">{% translate "System Forms" %}</span></div><div class="clearfix"></div></a>
+				</li>
+				<!-- <li>
+					<a href="{% url 'configure' %}"><div class="pull-left"><i class="icon-settings mr-20"></i><span class="right-nav-text">{% translate "System Settings" %}</span></div><div class="clearfix"></div></a>
+				</li> -->
+				<!-- <li>
+					<a href="{% url 'knowledge' %}"><div class="pull-left"><i class="icon-book-open mr-20"></i><span class="right-nav-text">{% translate "Knowledge Base" %}</span></div><div class="clearfix"></div></a>
+				</li> -->
+				<li>
+					<a href="{% url 'users' %}"><div class="pull-left"><i class="icon-people mr-20"></i><span class="right-nav-text">{% translate "Users" %}</span></div><div class="clearfix"></div></a>
+				</li>
+				<!-- <li>
+					<a href="{% url 'roles' %}"><div class="pull-left"><i class="icon-hourglass mr-20"></i><span class="right-nav-text">{% translate "Roles" %}</span></div><div class="clearfix"></div></a>
+				</li> -->
+				<!-- <li>
+					<a href="{% url 'locations' %}"><div class="pull-left"><i class="icon-compass mr-20"></i><span class="right-nav-text">{% translate "Locations" %}</span></div><div class="clearfix"></div></a>
+				</li> -->
+				<!-- <li>
+					<a href="{% url 'categories' %}"><div class="pull-left"><i class="icon-layers mr-20"></i><span class="right-nav-text">{% translate "Categories" %}</span></div><div class="clearfix"></div></a>
+				</li> -->
+				<li>
+					<a href="{% url 'documentation' %}"><div class="pull-left"><i class="icon-book-open mr-20"></i><span class="right-nav-text">{% translate "Documentation" %}</span></div><div class="clearfix"></div></a>
+				</li>
+				{% endif %}
+			</ul>
+		</div>
+		<!-- /Left Sidebar Menu -->
+		
+		<!-- Right Setting Menu -->
+		<div class="setting-panel mt-80">
+			<div class="panel panel-default card-view ml-0">
+				<form method="POST" id="passwd">
+					{% csrf_token %}
+					<div class="form-wrap">
+						<div class="form-group">
+							<div class="input-group">
+								<div class="input-group-addon"><i class="icon-lock"></i></div>
+								<input id="password-2" type="password" class="form-control required" name="passwd" placeholder="New password">
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="input-group">
+								<div class="input-group-addon"><i class="icon-lock"></i></div>
+								<input type="password" class="form-control required"  id="confirm-2" name="confirm"  placeholder="Confirm password">
+							</div>
+						</div> 
+						 
+						<div class="form-group mb-10">
+								<button type="reset" class="btn btn-default btn-xs">Cancel</button>
+								<button type="submit" class="btn btn-success btn-xs pull-right">Submit</button>
+						</div>          
+					</div>
+				</form>
+			</div>
+		</div>
+		<!-- ->
+		<div class="phone-panel setting-panel">
+			<div id="simu" class="panel panel-default card-view">
+				<audio id="neAudio" class="hidden" controls ></audio>
+				<div>
+					<textarea class="form-control" id="pd" rows="2"></textarea>
+				</div>
+				<ul class="right-sidebar nicescroll-bar pa-0 pad">
+					<li>1</li>
+					<li>2</li>
+					<li>3</li>
+					<li>4</li>
+					<li>5</li>
+					<li>6</li>
+					<li>7</li>
+					<li>8</li>
+					<li>9</li>
+					<li>+</li>
+					<li>0</li>
+					<li>#</li>
+				</ul>
+				<ul class="right-sidebar nicescroll-bar pa-0 pad action">
+					<li class="pull-right txt-danger" id="kata"><i class="fa fa-phone-square"></i> Decline</li>
+					<li class="bg-green txt-light" id="piga"><i class="fa fa-phone"></i> Call</li>
+				</ul>
+				<ul class="right-sidebar nicescroll-bar pa-0 pad action-sm">
+					<li class="bg-yellow btn-outline txt-yellow btn-flat" id="dnc"><i class="fa fa-phone"></i> DNC</li>
+				</ul>
+			</div>
+		</div>
+		<button id="phone_panel_btn" class="btn btn-success btn-circle setting-panel-btn shadow-2dp"><i class="zmdi zmdi-settings"></i></button>
+		<!-- /Right Setting Menu -->
+		
+		<!-- Right Sidebar Backdrop -->
+		<div class="right-sidebar-backdrop"></div>
+		<!-- /Right Sidebar Backdrop -->

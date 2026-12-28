@@ -1,0 +1,260 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'vendors/pivottable/dist/pivot.min.css' %}" rel="stylesheet" type="text/css"/>
+<style>
+    .pvtTable{
+        width:100%;
+    }
+</style>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading mb-10">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="casefilter">
+                                            <div class="row">
+                                                <div class="col-lg-4">
+                                                    <div class="form-group mb-0">
+                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name='status' aria-placeholder="Status">
+                                                            <option value="">-- Status --</option>
+                                                            {% for status in statuses %}
+                                                            <option value="{{status.id}}">{{status.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="case_source" aria-placeholder="Case Source">
+                                                            <option value="">-- Case Source --</option>
+                                                            {% for source in sources %}
+                                                            <option value="{{source.id}}">{{source.source_name}}</option>
+                                                            {% endfor %}
+                                                            
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="category" id="case_category">
+                                                            <option value="">-- Category --</option>
+                                                            {% for category in categories %}
+                                                            <option value="{{category.id}}">{{category.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="group">
+                                                            <option value="">-- Group --</option>
+                                                        </select>
+                                                    </div>
+                                                </div> -->
+                                            <!-- </div>
+                                            <div class="row"> -->
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" id="case_subcategory" name="case_subcategory">
+                                                            <option value="">-- Sub Category --</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group mb-0">
+                                                        <select class="form-control select2" name="case_priority">
+                                                            <option value="">-- Priority --</option>
+                                                            {% for priority in priorities %}
+                                                            <option value="{{priority.id}}">{{priority.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <select class="form-control select2" id="report_tag" name="tag">
+                                                            <option value="">-- Tag --</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <select class="form-control select2" id="report_issue" name="issue">
+                                                            <option value="">-- Issue Description --</option>
+                                                        </select>
+                                                    </div>
+                                                </div> -->
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">XY Axes</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="casefilterx">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name='xaxis' aria-placeholder="Status">
+                                                            <option value="">-- X-Axis--</option>
+                                                            <option value="date">Date Created</option>
+                                                            <option value="category">Case Category</option>
+                                                            <option value="status">Case Status</option>
+                                                            <option value="priority">Case Priority</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="yaxis" aria-placeholder="Case Source">
+                                                            <option value="">-- Y-Axis--</option>
+                                                            <option value="date">Date Created</option>
+                                                            <option value="category">Case Category</option>
+                                                            <option value="status">Case Status</option>
+                                                            <option value="priority">Case Priority</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive" id="casesPivot">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/pivot.min.js' %}"></script>
+<script>
+
+var services = []
+///date picker
+if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+	}
+
+
+$("#casefilter").submit(function(e){
+    e.preventDefault()
+    var frmData = new FormData(this)
+    frmData.append('xaxis',$('select[name="xaxis"]').val())
+    frmData.append('yaxis',$('select[name="yaxis"]').val())
+    frmData = new URLSearchParams(frmData).toString();
+    loadtable(frmData)
+})
+
+function loadtable(getdata=""){
+    $.ajax({"url":"{% url 'stat_cases_json' 'json' %}",method:"GET","data":getdata,processData: true,contentType: false}).done(function(response){
+        $.xy = response.xy
+        $.dt = response.pivot_table
+            // $.xy.renderer  =  $.dt.renderers["Heatmap"];
+        $('#casesPivot').pivot($.dt,$.xy)
+    }).fail(function(response){
+        Swal.fire({
+            type: 'error',
+            title: 'Error',
+            html: response.responseJSON.message
+        })
+    })
+}
+
+loadtable()
+
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'ticket/base.html' %}
+{% load ticket_filters %}
+
+{% block title %}Tickets - Email Ticketing System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Filters</h5>
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All Statuses</option>
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select class="form-select" id="priority" name="priority">
+                            <option value="">All Priorities</option>
+                            {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="search" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ request.GET.search }}" placeholder="Search tickets...">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    <a href="{% url 'ticket_list' %}" class="btn btn-outline-secondary w-100 mt-2">Clear All</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Tickets:</span>
+                    <strong>{{ page_obj.paginator.count }}</strong>
+                </div>
+                {% if user.is_staff or user|is_support_staff %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Open Tickets:</span>
+                    <strong>{{ open_tickets_count }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Assigned to Me:</span>
+                    <strong>{{ assigned_tickets_count }}</strong>
+                </div>
+                {% else %}
+                <div class="d-flex justify-content-between">
+                    <span>Your Tickets:</span>
+                    <strong>{{ user_tickets_count }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Tickets</h1>
+            <a href="{% url 'ticket_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> New Ticket
+            </a>
+        </div>
+
+        {% if tickets %}
+        <div class="list-group">
+            {% for ticket in tickets %}
+            <a href="{% url 'ticket_detail' ticket.pk %}" class="list-group-item list-group-item-action ticket-card priority-{{ ticket.priority }}">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">{{ ticket.subject }}</h5>
+                        <p class="mb-1 text-muted">{{ ticket.description|truncatewords:20 }}</p>
+                        <small class="text-muted">
+                            Created by {{ ticket.customer.username }} • {{ ticket.created_at|timesince }} ago
+                        </small>
+                    </div>
+                    <div class="text-end ms-3">
+                        <span class="badge bg-{{ ticket.priority|priority_badge }} mb-1">{{ ticket.get_priority_display }}</span>
+                        <br>
+                        <span class="badge bg-{{ ticket.status|status_badge }}">{{ ticket.get_status_display }}</span>
+                        {% if ticket.assigned_to %}
+                        <br>
+                        <small class="text-muted">Assigned to {{ ticket.assigned_to.username }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="text-muted mt-3">No tickets found</h3>
+            <p class="text-muted">There are no tickets matching your criteria.</p>
+            <a href="{% url 'ticket_create' %}" class="btn btn-primary mt-2">Create your first ticket</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit filters when selection changes
+    document.getElementById('status').addEventListener('change', function() {
+        this.form.submit();
+    });
+    document.getElementById('priority').addEventListener('change', function() {
+        this.form.submit();
+    });
+</script>
+{% endblock %}

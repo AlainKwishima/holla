@@ -1,0 +1,213 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Data table CSS -->
+<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
+
+{% endblock css %}
+{% block content %}
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="callsfilter">
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <input type="text" class="form-control input-daterange-timepicker dt" style="padding: 10px;" name="daterange" value="01/01/2016 - 01/01/2016"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="direction" aria-placeholder="Product Area">
+                                                            <option value="">-- Direction --</option>
+                                                            <option value="INBOUND">INBOUND</option>
+                                                            <option value="OUTBOUND">OUTBOUND</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="dispose">
+                                                            <option value="">-- Disposition --</option>
+                                                            {% for disp in 'dispositions'|choices %}
+                                                            <option value="{{disp}}">{{'dispositions'|choices|getitem:disp}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="status">
+                                                            <option value="">-- Status --</option>
+                                                            <option value="ANSWERED">ANSWERED</option>
+                                                            <!-- <option value="MISSED">MISSED</option> ->
+                                                            <option value="ABANDONED">ABANDONED</option>
+                                                            <option value="OOO">OUT OF OFFICE</option>
+                                                        </select>
+                                                    </div>
+                                                </div> -->
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in mt-20">
+                    <div class="panel-body card-view">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1xx" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date</th>
+                                            <th>Agent</th>
+                                            <th>Ext.</th>
+                                            <th>Case ID</th>
+                                            <th>Caller Phone</th>
+                                            <th>Duration</th>
+                                            <th>Direction</th>
+                                            <th>Disposition</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="11" id="loading">
+                                                
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody id="calls">
+                                        <!-- {% for call in calls %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{call.dst}}</td>
+                                            <td>{{call.case.cse_number}}</td>
+                                            <td>{{call.src}}</td>
+                                            <td>{{call.duration}}</td>
+                                            <td>{{call.direction}}  </td>
+                                            <td>{{call.case_disposition}}</td>
+                                            <td>{{call.disposition}}</td>
+                                            <td>{{call.calldate | date:'d-m-Y H:i' }}</td>
+                                        </tr>
+                                        {% endfor %} -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{%endblock content %}
+
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %} 
+<script>
+    
+var i = 1
+page = false
+next = false
+
+$("#callsfilter").submit(function(e){
+    e.preventDefault()
+    page = 1
+    $("#calls").html('')
+    loaddata($(this).serialize())
+})
+
+function loaddata(params=false){
+    if(!page){
+        page = 1
+        $("#calls").html('')
+    }
+    var pars = params ? '&' + params : ""
+    $.get("/api/calls/?page=" + page + pars)
+    .done(function(response){
+        page++
+        if(response.next !== null) next = true; else next = false
+        if(response.results.length == 0 && page == 2){
+            $("#calls").html('<tr><th colspan="11" class="text-center">No calls found matching the filter parameters</th></tr>')
+        }   
+        response.results.forEach(function(item){
+            setTimeout(function(){
+                var case_ = ""
+                
+                if(item.case !== null) case_ = item.case
+                var disp = ['NO ANSWER','MISSED','BUSY'].includes(item.disposition) ? 'ABANDONED' : item.disposition
+                item.agent = item.agent == null ? "" : item.agent
+                $("#calls").append('<tr>\
+                                        <td>' + i + '.</td>\
+                                        <td>' + new Date(item.calldate).toLocaleString()  + '</td>\
+                                        <td>' + item.agent + '</td>\
+                                        <td>' + item.dst + '</td>\
+                                        <td>' + case_ + '</td>\
+                                        <td>' + item.src + '</td>\
+                                        <td>' + item.duration + '</td>\
+                                        <td>' + item.direction + '</td>\
+                                        <td>' + item.case_disposition + '</td>\
+                                        <td>' + disp + '</td>\
+                                        <td><button class="btn btn-xs btn-info clickDial" data-phone="' + item.src + '"><i class="fa fa-phone text-success"></i> Call</button></td>\
+                                    </tr>')
+                i++
+            ,10000})
+        })
+    }).fail(function(response){
+
+    })
+}
+loaddata()
+$(window).scroll(function(){
+    if ($(window).scrollTop() == $(document).height()-$(window).height()){
+        if(next){
+            $("#loading").html("Loading more..")
+            
+            loaddata($("#callsfilter").serialize())
+        }else{
+            $("#loading").html("End")
+        }
+    }
+});
+
+
+</script>
+{% endblock %}

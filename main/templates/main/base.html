@@ -1,0 +1,319 @@
+{% load static %}
+{% load i18n %}
+{% load active_link_tags %}
+{% load netags %}
+{% get_current_language as LANGUAGE_CODE %}
+<!-- Current language: {{ LANGUAGE_CODE }} -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Holla : {% translate "Call Center Management System" %}</title>
+	<meta name="author" content="kemboicheru | Nenyon Consult | info@nenyon.com"/>
+	
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+	<meta http-equiv="Pragma" content="no-cache" />
+	<meta http-equiv="Expires" content="0" />
+	<script>
+		try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
+	</script>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
+	<link rel="icon" href="{% static 'dist/img/favicon.ico' %}" type="image/x-icon">
+	<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
+
+	{% block css %}
+	{% endblock %}
+	
+	<style>
+		#queue_switch_select.available{
+			border-color: rgb(24, 238, 24) !important;
+		}
+		#queue_switch_select.unavailable,#queue_switch_select.break,#queue_switch_select.training{
+			border-color: darkorange !important;
+		}
+		
+		#queue_switch_select.walkin{
+			border-color: rgb(101, 27, 240) !important;
+		}
+
+		#queue_switch_select.offline{
+			border-color: red !important;
+		}
+
+		/* Add this CSS to override disabled styles */
+		.swal2-input:disabled {
+		background-color: white !important;
+		opacity: 1 !important;
+		color: #000 !important;
+		border: 1px solid #d9d9d9 !important;
+		}
+
+		.swal2-input {
+		border: 1px solid #d9d9d9 !important;
+		}
+
+		/* Ensure modal is on top */
+		.swal2-container {
+		z-index: 99999 !important;
+		}
+	</style>
+	<!-- select2 CSS -->
+	<link href="{% static 'vendors/select2/dist/css/select2.min.css' %}" rel="stylesheet" type="text/css"/>
+	<!-- Custom CSS -->
+	<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
+	<link href="{% static 'vendors/sweetalert2/dist/sweetalert2.min.css' %}" rel="stylesheet" type="text/css">
+	<link href="{% static 'dist/css/phone.css' %}" rel="stylesheet" type="text/css">
+	<link href="{% static 'dist/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
+	<style>
+		.styled-fieldset {
+			border: 1px solid rgba(30, 115, 185,0.4);
+			border-radius: 0.75rem;
+			padding: 1.5rem;
+			margin: 1.5rem 0;
+			/* background: #fafafa; */
+			background: rgba(30, 115, 185,0.1);
+			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+			position: relative;
+		}
+
+		.styled-fieldset legend {
+			border: 1px solid #ccc;
+			max-width: 60%;
+			font-size: 1.25rem;
+			font-weight: 600;
+			padding: 0 0.75rem;
+			color: #333;
+			background: #fafafa;
+			border-radius: 0.5rem;
+			margin-left: 1rem;
+			position: absolute;
+			top: -0.8rem;
+		}
+
+		.styled-fieldset fieldset{
+			border: .5px solid #fff;
+			padding: 1.5rem;
+			/* margin: 1rem 0; */
+			background: #fafafa;
+			/* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); */
+			position: relative;
+		}
+
+		.styled-fieldset fieldset legend {
+			border: .5px solid #fff;
+			width: 40%;
+			font-size: 1rem;
+			font-weight: 600;
+			padding: 0 0.75rem;
+			color: #333;
+			/* background: #fafafa; */
+			/* border-radius: 0.5rem; */
+			margin-left: 1rem;
+			position: absolute;
+			top: -0.8rem;
+		}
+	</style>
+	
+</head>
+
+<body>
+	<!-- Preloader ->service helpline restart
+	<div class="preloader-it">
+		<div class="la-anim-1"></div>
+	</div>
+	<!-- /Preloader -->
+    <div class="wrapper theme-1-active pimary-color-red">
+		
+		{% include 'main/common/nav.html' %}
+
+        <!-- Main Content -->
+		<div class="page-wrapper">
+			<div class="container-fluid pt-15">
+				{% if not title == 'Dashboard' %}
+				<!-- Title ->
+				<div class="row heading-bg pl-30">
+					<div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+					  <h5 class="txt-dark">{{title}}</h5>
+					</div>
+					<!-- Breadcrumb ->
+					<div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+					  <ol class="breadcrumb">
+						<li><a href="{% url 'home' %}">Dashboard</a></li>
+						<!-- <li><a href="#"><span>table</span></a></li> ->
+						<li class="active"><span>{{title}}</span></li>
+					  </ol>
+					</div>
+					<!-- /Breadcrumb ->
+				</div>
+				<!-- /Title -->
+				{% endif %}
+			{% block content %}
+			{%endblock content %}
+			<!-- Footer -->
+			<footer class="footer container-fluid pl-30 pr-30">
+				<div class="row">
+					<div class="col-sm-12">
+						<p>2022 - {% now "Y" %} &copy; Holla | Call Center Management System.</p>
+					</div>
+				</div>
+			</footer>
+			<!-- /Footer -->
+			
+		</div>
+        <!-- /Main Content -->
+		<!-- FORM MODAL -->			
+			{% include 'main/case-form.html' %}
+			{% include 'main/survey-form.html' %}
+		<!-- END FORM MODAL -->
+    </div>
+    <!-- /#wrapper -->
+	
+	<!-- JavaScript -->
+	
+    <!-- jQuery -->
+    <script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
+	
+	<script type="application/javascript">
+		
+		window.onerror = function(msg, url, linenumber) {
+			var frmData = new FormData()
+			frmData.append('message',msg)
+			frmData.append('url',url)
+			frmData.append('line',linenumber)
+			customlog(frmData)
+		}
+		
+		var customlog = function(frmData){
+			var d = document.getElementsByName("csrfmiddlewaretoken")[0].value
+			frmData.append('csrfmiddlewaretoken',d)
+			$.ajax({"url":"/log/",method:"POST",data:frmData,processData: false,contentType: false,}).done(function(response){
+				console.log("Error log")
+			}).fail(function(response){
+				console.log("Could not log Error")
+			})
+		}
+	</script>
+    <!-- Bootstrap Core JavaScript -->
+    <script src="{% static 'vendors/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+	
+	<!-- Slimscroll JavaScript -->
+	<script src="{% static 'dist/js/jquery.slimscroll.js' %}"></script>
+	
+	<!-- simpleWeather JavaScript -->
+	<script src="{% static 'vendors/moment/min/moment.min.js' %}"></script>
+	<!-- <script src="{% static 'vendors/simpleWeather/jquery.simpleWeather.min.js' %}"></script> -->
+	<!-- <script src="{% static 'dist/js/simpleweather-data.js' %}"></script> -->
+	
+	<!-- Progressbar Animation JavaScript -->
+	<script src="{% static 'vendors/waypoints/lib/jquery.waypoints.min.js' %}"></script>
+	<!-- <script src="{% static 'vendors/jquery.counterup/jquery.counterup.min.js' %}"></script> -->
+	
+	<!-- Fancy Dropdown JS -->
+	<script src="{% static 'dist/js/dropdown-bootstrap-extended.js' %}"></script>
+	
+	<!-- Sparkline JavaScript -->
+	<!-- <script src="{% static 'vendors/jquery.sparkline/dist/jquery.sparkline.min.js' %}"></script> -->
+	<script src="{% static 'vendors/jquery-sparkline/jquery.sparkline.min.js' %}"></script>
+	<script src="{% static 'dist/js/switchery.min.js' %}"></script>
+	
+	
+    <!-- <script src="{% static 'vendors/bower_components/jquery-toast-plugin/dist/jquery.toast.min.js' %}"></script> -->
+	
+	<!-- Select2 JavaScript -->
+	<script src="{% static 'vendors/select2/dist/js/select2.full.min.js' %}"></script>
+	
+	<!-- Bootstrap Select JavaScript -->
+	<script src="{% static 'vendors/bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+
+	<!-- <script src="{% static 'vendors/sip-0.16.0.min.js' %}"></script> -->
+	<script src="{% static 'vendors/sweetalert2/dist/sweetalert2.min.js' %}"></script>
+	<!-- Init JavaScript -->
+	<script src="{% static 'dist/js/init.js' %}"></script>
+	<script src="{% static 'dist/js/holla-theme.js' %}"></script>
+	<!-- webrtc telephony -->
+	<script>
+		
+				// swal({
+				// 	title: 'Input in Bootstrap modal',
+				// 	input: 'text',
+				// 	onOpen: () => {
+				// 		console.log("OPENED")
+				// 		Swal.getInput().focus();
+				// 	}
+				// });
+        var queueOptions = {{'QUEUE_STATUS'|choices|safe}}
+		// var userdet = {"exten":"{{request.user.endpoint.id}}","pax":"2020"}
+		
+		var role = '{{request.user.role.role_name}}'
+		var ep_status = '{{request.user.endpoint.ep_status}}'
+	</script>
+	
+	{% block scripts %}
+	{% endblock scripts %}
+	<script src="{% static 'dist/js/jquery.validate.min.js' %}"></script>
+	<script src="{% static 'dist/js/sip-0.20.0.min.js' %}"></script>
+	<script src="{% static 'dist/js/sipp.js' %}"></script>
+	<script src="{% static 'dist/js/phone.js' %}"></script>
+	<!-- Form Wizard Data JavaScript -->
+	<script src="{% static 'dist/js/form-wizard-data.js' %}"></script>
+	<script> 
+	$('#case_status').on('change',function(){
+		var val = $(this).val()
+		var v = ""
+		if (val == "")
+		    v = ""
+		else if (parseInt(val) == 2)
+			v = 47000657069
+		else
+			v = 47000660006
+		
+		$('#case_escalate_userx').val(v).change();
+		$('#case_escalate_user').val(v);
+	})
+
+	</script>
+	<script type="module">
+		$('#logout').click(function(){
+			var savedTheme = localStorage.getItem('holla-theme')
+			localStorage.clear()
+			if (savedTheme) localStorage.setItem('holla-theme', savedTheme)
+			
+			{% if not request.user.role.role_name == 'Administrator' %}
+			updateQueueStatus(5)
+			{% endif %}
+			
+			var dat = {"csrfmiddlewaretoken":$('input[name="csrfmiddlewaretoken"]').val() }
+			$.post('{% url "logout" %}',dat).done(function(){
+				window.location.reload()
+			})
+		})
+
+		$("select").on('change',function(e){ //span[id="select2-cf_category-container"]').blur(function(e){
+			var val = $(this).val()
+			var selspan = 'select2-' + $(this).attr('id') + '-container'
+			if($('#' + selspan).length > 0){
+				if($('#' + selspan).hasClass('error') && val != "") $('#' + selspan).removeClass('error')
+			} 
+		})
+		
+		var q = localStorage.getItem('prevqueue',0)
+		// if(!localStorage.getItem('prevqueue',false)){
+			Object.keys(queueOptions).forEach(function(item){
+				if(queueOptions[item] == ep_status) q = item
+			})
+			localStorage.setItem('prevqueue',q)
+			
+		$('#queue_switch_select').val(q).addClass(ep_status.toLowerCase())
+		if(q == 7){
+			$('#walkin').removeClass('hidden')
+		} else {
+			$('#walkin').addClass('hidden')
+		}
+	</script>
+
+</body>
+
+</html>

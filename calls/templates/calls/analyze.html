@@ -1,0 +1,285 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<!-- <link href="{% static 'vendors/bootstrap-switch/dist/css/bootstrap3/bootstrap-switch.min.css' %}" rel="stylesheet" type="text/css"/> -->
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'dist/css/wizard.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'vendors/jquery-steps/demo/css/jquery.steps.css' %}" rel="stylesheet" type="text/css"/> 
+<style>
+    .fa-download:after{
+        color: grey;
+    }
+</style>
+{% endblock %}
+{% block content %}
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Analyze Call List</h6>
+                                    <!-- <button class="btn btn-warning btn-icon-anim btn-circle" title="Analyze" data-toggle="modal" data-target=".bs-qa-modal-lg"><i class="icon-phone"></i></button> -->
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsivex">
+                                <table id="datatable_2" class="table table-hover display  pb-30" >
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% include 'calls/qa-form.html' %}
+{%endblock content %}
+
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
+
+<!-- <script src="{% static 'vendors/bootstrap-switch/dist/js/bootstrap-switch.min.js' %}"></script> -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<!-- <script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script> -->
+<script src="{% static 'vendors/jquery-steps/build/jquery.steps.min.js' %}"></script>
+<!-- <script src="{% static 'dist/js/form-wizard-data.js' %}"></script> -->
+ 
+<script src="{% static 'dist/js/case-form.js' %}"></script>
+
+<script>
+    $(document).ready(function(e){
+        var None = ""
+        var i = 0
+        var dataSet = {{calls|safe}}
+        var dispositions = {{'DISPOSITIONS'|choices |safe}}
+        
+        $('#datatable_2').DataTable({
+            data: dataSet,
+            columns: [
+                {   title:"#",
+                    data: 'usr',
+                    render:function(data,type){
+                        return ++i +'.'
+                    }
+                },
+                { title: 'CASEID',data:'case__case_number' },
+                { title: 'AGENT',data:'user'},
+                { title: 'CASE CATEGORY',data:'case__case_category' },
+                { title: 'FROM' ,data:'src'},
+                { title: 'TO' ,data:'dst'},
+                { title: 'DATE',data:'start' },
+                { title: 'DURATION',data:'duration' },
+                { title: 'DIRECTION',data:'direction' },
+                { title: 'DISPOSITION',data:'case_disposition',
+                render:function(data){
+                        return dispositions[data] ? dispositions[data] : data
+                    } },
+                { title: 'STATUS',data:'disposition' },
+                { title: 'ANALYZED',data:'analyzed' },
+                { title: 'ACTION',data:null,
+                render:function(data){
+                        var phone = data.src
+                        if(data.direction == 'OUTBOUND'){
+                            phone = data.dst
+                        }
+                        return '<button class="btn btn-warning btn-icon-anim btn-circle" data-details="' + phone + ',' + data.agent + ',' + data.user + '" data-direction="' + data.direction +'" data-callid="' + data.id + '" data-caseid="' + data.case__id + '" title="Analyze" data-toggle="modal" data-target=".bs-qa-modal-lg"><i class="icon-phone"></i></button>'
+                    } 
+                }
+            ],
+        });
+    })
+
+// $('fieldset').find('input').each(function(e){
+    // var fieldset = $(this).parents('fieldset')
+    // [name="' + $(this).attr('name') +'"]
+    $(document).on('change', 'input', function () {
+        var tot = 0;
+        var fieldset = $(this).parents('fieldset')
+        fieldset.find('input').each(function(e){
+            var val = $('input[name="' + $(this).attr('name') + '"]').val()*1
+            tot = tot + val
+        })
+        var n = $(fieldset).attr('name')
+        
+        $("#" + n).text(tot)
+        //$('fieldset[name="' + n + '"]').append('<div class="clearfix  alert alert-info" id="'+ n +'"><h4>Total: ' + tot + '</h4></div>')
+    });
+// })
+
+// 
+// 
+$('.bs-qa-modal-lg').on('hidden.bs.modal',function(e){
+    var qaudio = document.getElementById("qaaudio")
+    qaudio.pause()
+})
+
+$('.bs-qa-modal-lg').on('show.bs.modal',function(e){
+    var direction = $(e.relatedTarget).data('direction').toLowerCase()
+    var op = 'outbound'
+    if(direction == 'outbound') op = 'inbound'
+    if(!$('.' + op).hasClass('hidden')) $('.' + op).addClass('hidden')
+    $('.' + direction.toLowerCase()).removeClass('hidden')
+
+    // var formid = op == 'outbound' ? 2 : 1
+    // // getForm(formid)
+    // $('#qaFormLoad').load("/forms/" + formid + "/html/")
+})
+
+$('.bs-qa-modal-lg').on('shown.bs.modal',function(e){
+    var clid = $(e.relatedTarget).data('callid')
+    var details = $(e.relatedTarget).data('details').split(",")
+
+    var caseid = $(e.relatedTarget).data('caseid')
+    
+    if(caseid > 0)
+        $('#caseqa').load('/cases/' + caseid + '/qaview/')
+    else{
+        $('#caseqa').html('<h5 class="text text-danger">No case related to the call</h5>')
+    }
+    
+    $('#details').html("Caller Phone: <span class='text-primary text-bold'>" + details[0] + "</span> Agent: <span class='text-primary'>" + details[2] + "</span>   ")
+
+    $(this).find('form').append('<input type="hidden" name="callid" value="' + clid + '" />')
+    
+    var qaudio = document.getElementById("qaaudio")
+
+    fetch(`/calls/audio/${clid}/`)
+    .then(response => response.blob())
+    .then(blob => {
+        const audioUrl = URL.createObjectURL(blob);
+        qaudio.src = audioUrl;
+        qaudio.play();
+        $("#daudio").remove()
+        $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + details[0] + '.wav" ><i class="fa fa-download" title="Download"></i></a>')  
+    })
+    .catch(error =>{
+        Swal.fire({
+            title: "Error",
+            text: "Failed to load audio file.",
+            icon: "error",
+            button: "OK",
+        });
+    });
+
+    
+    /*var path = qaudio.getAttribute("data-fl")
+    $.ajax({"url":'/calls/file/' + clid +'/'}).done(function(response){
+        if(response == 0 || response == '0'){
+            $("#audiomsg").text("No audio recording found.")
+            
+            qaudio.src = ""
+            return false
+        }
+
+        if($("#audiomsg").hasClass("hidden"))$("#audiomsg").removeClass("hidden")
+        $("#audiomsg").addClass("hidden")
+        qaudio.src = path + response
+        qaudio.play()
+        $("#daudio").remove()
+        $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + details[0] + '.wav" ><i class="fa fa-download" title="Download"></i></a>')  
+    }).fail(function(response,resp){
+        
+        $.toast({
+            heading: response.statusText,
+            text: "Error in getting recording, try again",
+            position: 'top-center',
+            loaderBg:'#f2b701',
+            icon: 'error',
+            hideAfter: 3500, 
+            stack: 6
+        });
+    })*/
+})
+
+function daudio(cdrid=false){
+    if(!confirm("Are you sure you want to download this audio?") || !cdrid){ return}
+    var ur = `{% url 'calls' %}`
+    fetch(ur + 'audio/' + cdrid + "/download/", {
+        credentials: 'same-origin',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.blob())
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '{{ audio.filename }}';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+    });
+}
+var services = []
+///date picker
+if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+	}
+
+
+</script>
+{% endblock %}

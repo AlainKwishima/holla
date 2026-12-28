@@ -1,0 +1,516 @@
+{% load netags %}
+<style>
+    /* Add this CSS to override disabled styles */
+.swal2-input:disabled {
+  background-color: white !important;
+  opacity: 1 !important;
+  color: #000 !important;
+  border: 1px solid #d9d9d9 !important;
+}
+
+.swal2-input {
+  border: 1px solid #d9d9d9 !important;
+}
+
+/* Ensure modal is on top */
+.swal2-container {
+  z-index: 99999 !important;
+}
+</style>
+<div class="modal bs-case-modal-lg pr-0" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" style="display: none;">
+    <div class="col-md-11 col-sm-11 col-md-offset-1 modal-dialog-lg pr-0">
+        <div class="modal-content mr-0" style="min-height: 100vh;height: fit-content; background-color: #fff;border:none;border-radius: 0px;">
+            <div class="modal-header modal-default">
+                <div class="row">
+                    <h6 class="col-md-2  col-sm-12" id="myLargeModalLabel"><span id="timer" class="pull-right text-warning" style="border:solid thin orange; padding: 2px 5px; border-radius:3px;">Time: 00:00</span></h6>
+                    <div class="col-md-4  col-sm-12 hidden" id="ivrOptions"></div>
+                    <div class="col-md-2 col-sm-12 pull-right">
+                        <select class="form-control select2" id="disposition" name="disposition" data-placeholder="Choose a Type" tabindex="1">
+                            <option>-- Dispose --</option>
+                            {% with dispositions="DISPOSITIONS"|choices %}
+                            {% for disp in dispositions %}
+                            {% if not disp == '6' %}
+                            <option value="{{disp}}">{{dispositions|getitem:disp}}</option>
+                            {% endif %}
+                            {% endfor %}
+                            {% endwith %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 col-sm-12 pull-right hidden" id="callActions" style="border:solid thin #09a275; padding:2px 5px;">
+                        
+                        <button type="button" id="callConference" title="Conference" class="btn btn-xs btn-primary"><i class="fa fa-refresh"></i></button>
+                        <button type="button" id="callHold" title="Hold" class="btn btn-xs btn-warning"><i class="fa fa-pause"></i></button>
+                        <button type="button" id="callUnhold" title="Unhold" class="btn btn-xs btn-success hidden"><i class="fa fa-play"></i></button>
+                        <button type="button" id="callBlacklist" title="Blacklist" class="btn btn-xs bg-dark"><i class="fa fa-ban"></i></button>
+                        <button type="button" id="callCancel" title="Cancel Call" class="btn btn-xs bg-red"><i class="fa fa-phone"></i></button>
+                        <button type="button" id="callTransfer" title="Transfer" class="btn btn-xs btn-info"><i class="fa fa-forward"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body pl-0">
+                <!-- Row -->
+                <form id="case-form" data-toggle="validator" action="#">
+                    {% csrf_token %}
+                    <input type="hidden" id="case_source" name="case_source" value="1" />
+                    <div class="row" style="min-height: 75vh;">
+                        <div class="col-lg-12 col-sm-12">
+                            <div class="tab-struct vertical-tab custom-tab-1 bg-light">
+                                <ul role="tablist" class="nav nav-tabs ver-nav-tab" id="myTabs_8" style="min-height: 170px;">
+                                    <li class="active" role="presentation"><a aria-expanded="false" data-toggle="tab" role="tab" id="home_tab_8" href="#home_8">Customer Details</a></li>
+                                    <li role="presentation" class=""><a data-toggle="tab" id="profile_tab_8" role="tab" href="#profile_8" aria-expanded="false">Case Details</a></li>
+                                    <li role="presentation"><a aria-expanded="false" data-toggle="tab" role="tab" id="action_tab" href="#case_actions">Case Action</a></li>
+                                    <!-- <li role="presentation"><a aria-expanded="false" data-toggle="tab" role="tab" id="compliance_tab" href="#case_compliance">Case Compliance</a></li> -->
+                                </ul>
+                                <div class="tab-content" id="myTabContent_8" style="min-height: 170px;">
+                                    <div id="home_8" class="tab-pane fade active in" role="tabpanel">
+                                        <div class="row" style="padding-right: 15px !important;">              
+                                            <div class="col-sm-6 col-md-7 col-xs-12 form-box" style="">
+                                                <fieldset class="styled-fieldset">
+                                                    <legend>Customer Information</legend>
+                                                    <!-- <h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Person's Info</h6>
+                                                    <hr class="light-grey-hr"/> -->
+                                                    <div class="row reporter_fields">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">First Name</label>
+                                                                <input type="text" name="reporter_fname" required class="form-control" placeholder="First Name">
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Other Names</label>
+                                                                <input type="text" name="reporter_othername"  class="form-control" placeholder="Other Names">
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Phone Number</label>
+                                                                <input type="text" id="reporter_phone" required name="reporter_phone" class="form-control" placeholder="Phone Number">
+                                                            </div>
+                                                        </div>
+                                                        <!--/span--
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">UPI (Unique Parcel Identifier) </label>
+                                                                <input type="text" name="reporter_upi" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div-->
+                                                        <div class="clearfix"></div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-5" for="reporter_province">Province</label>
+                                                                <select id="reporter_province" required name="reporter_province" class="form-control location_field required">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-5" for="reporter_district">District</label>
+                                                                <select id="reporter_district" required name="reporter_district" class="form-control location_field required">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-5" for="reporter_sector">Sector</label>
+                                                                <select id="reporter_sector" name="reporter_sector" class="form-control location_field">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-5" for="reporter_cell">Cell</label>
+                                                                <select id="reporter_cell" name="reporter_cell" class="form-control location_field">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-6">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-5" for="reporter_village">Village</label>
+                                                                <select id="reporter_village" name="reporter_village" class="form-control">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                    </div>
+                                                    <!-- /Row -->
+                                                </fieldset>
+                                                <!-- /Row -->
+                                            </div>
+                                            <div class="col-sm-5 col-xs-12">
+                                                <fieldset class="styled-fieldset" style="min-height: 40vh;">
+                                                    <legend style="width: 70%;text-align: center;">Historical Data</legend>
+                                                    <div id="historical_calls" style="max-height:300px;">
+                                                        <span>Calls:0 </span> <span> Last Call:--:--:-- </span> <span> Cases:0</span>
+                                                    </div>
+                                                    <hr />
+                                                    <div class="input-group">
+                                                        <input type="text" name="benGegNo" id="benGegNo" class="form-control" placeholder="Search">
+                                                        <span class="input-group-btn">
+                                                            <button type="button" id="searchCases" class="btn  btn-default" style="padding: 2px 10px;" ><i class="zmdi zmdi-search"></i></button>
+                                                        </span>
+                                                    </div>
+                                                    <!-- <button type="button" onclick="getBeneficiaries('0727647431')">GET BENEFICIARY</button> -->
+                                                     
+                                                    <div id="historical_cases" style="max-height:300px;">
+                                                        <span>No Data</span>
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="profile_8" class="tab-pane fade" role="tabpanel">
+                                        <div class="row" style="padding-right: 15px !important;">
+                                            <div class="col-sm-12 col-md-12 col-xs-12 form-box">
+                                                <fieldset class="styled-fieldset">
+                                                    <legend>Case Details</legend>
+                                                    <div class="row">
+                                                        <!-- <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Policy Number</label>
+                                                                <input type="text" name="policy_number" required class="form-control" value="{{case.policy_number}}" placeholder="Policy Number">
+                                                            </div>
+                                                        </div> -->
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Issue Category  </label>
+                                                                <select class="form-control" id="case_category" name="case_category" required data-placeholder="Select a Category"  onchange="$(this).val() == 36 ? $('.ifcategoryother').removeClass('hidden'):$('.ifcategoryother').addClass('hidden')">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Issue Sub category</label>
+                                                                <select class="form-control" id="case_subcategory" name="case_subcategory" data-placeholder="Select a Sub Category" tabindex="1">
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span->
+                                                        <div class="col-md-4 ifcategoryother hidden">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Specify Other</label>
+                                                                <input type="text" id="case_subcategory_other" name="case_subcategory_other" class="form-control" placeholder="Specify Category">
+                                                            </div>
+                                                        </div-->
+                                                        <div class="col-md-6 hidden suboptions 53 54 55 56 57 58 59 60 61 62 72 73 74 86">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">UPI (Unique Parcel Identifier) </label>
+                                                                <input type="text" name="upi" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 73">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Last Transaction ID in LAIS </label>
+                                                                <input type="text" name="last_lais_trans_id" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 72">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Real Village Name </label>
+                                                                <input type="text" name="real_village" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 56">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Real Owner ID </label>
+                                                                <input type="text" name="real_owner_id" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 53">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Transaction Type Name </label>
+                                                                <input type="text" name="transaction_type_name" class="form-control" placeholder="Enter Transaction Type Name">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 58 53">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Transaction ID </label>
+                                                                <input type="text" name="transaction_id" class="form-control" placeholder="Enter Transaction ID">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 54 55">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Representative ID </label>
+                                                                <input type="text" name="representative_id" class="form-control" placeholder="Enter Representative ID">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 54 55 56 58">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Error Message (Additional Information)</label>
+                                                                <input type="text" name="error_message" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 59">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">UPI in GIS</label>
+                                                                <input type="text" name="upi_in_gis" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 57 60">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Area in LAIS </label>
+                                                                <input type="text" name="area_in_lais" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 57 60 61 62">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Additional Information Clarification </label>
+                                                                <input type="text" name="additional_information_clarification" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 74">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Application Number </label>
+                                                                <input type="text" name="application_number" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 74">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Status in LAIS</label>
+                                                                <input type="text" name="lais_status" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 74">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Status in Irembo</label>
+                                                                <input type="text" name="irembo_status" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 hidden suboptions 86">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10">Bank Attachment Letter</label>
+                                                                <input type="text" name="bank_attachment_letter" class="form-control" placeholder="Enter UPI">
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-->
+                                                        <div class="col-md-12 pt-10">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_narrative">Description of Request :</label>
+                                                                <textarea class="form-control" rows="7" id="case_narrative" id="case_narrative" name="case_narrative"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span-> 
+                                                        <div class="col-md-12 pt-10">
+                                                            <div class="row" style="border:solid thin #ddd;">
+                                                                <h5 class="ml-15"><u>Internal Categorization</u></h5>
+                                                                <div class="col-md-4">
+                                                                    <div class="form-group">
+                                                                        <label class="control-label mb-10" for="customer_type">Customer Type</label>
+                                                                        <select class="form-control" id="customer_type" name="customer_type" required data-placeholder="Select a Customer Type" tabindex="1">
+                                                                            <option value="">-- Select --</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="form-group">
+                                                                        <label class="control-label mb-10" for="product_type">Product Type</label>
+                                                                        <select class="form-control" id="product_type" name="product_type" required data-placeholder="Select a Product Type" tabindex="1">
+                                                                            <option value="">-- Select --</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="form-group">
+                                                                        <label class="control-label mb-10" for="case_service">Service Classification</label>
+                                                                        <select class="form-control" id="case_service" name="case_service" required data-placeholder="Select a Service" tabindex="1">
+                                                                            <option value="">-- Select --</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <!--/span--> 
+                                                    </div>
+                                                </fieldset> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="case_actions" class="tab-pane fade" role="tabpanel">
+                                        <div class="row" style="padding-right: 15px;">
+                                            <div class="col-sm-12 col-md-12 col-xs-12 form-box">
+                                                <fieldset class="styled-fieldset">
+                                                    <legend>Case Management</legend>
+                                                    <div class="row">
+                                                        <!-- <div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_action">Action Taken</label>
+                                                                <select id="case_action" name="case_action" required class="form-control" data-placeholder="Select Action" >
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div> -->
+                                                        <div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_status">Action</label>
+                                                                <select id="case_status" name="case_status" required class="form-control" data-placeholder="Select Action"> <!-- onchange="$(this).val() == 37 ? $('.escalate_to').removeClass('hidden'):$('.escalate_to').addClass('hidden')" > -->
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group checkbox checkbox-primary mt-30">
+                                                                <input type="checkbox" id="case_escalate" name="case_escalate" class="form-control" data-placeholder="Select Action" onchange="$(this).is(':checked') ? $('.escalate_to').removeClass('hidden'):$('.escalate_to').addClass('hidden')"  /> 
+                                                                <label class="control-label mb-10" for="case_escalate">Check to escalate Case</label>
+                                                            </div>
+                                                        </div>
+                                                        {% if user.role.id == 2 %}
+                                                        <div class="col-sm-12 col-lg-4 escalate_to hidden">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="escalate_user">Escalate to:</label>
+                                                                <select id="escalate_user" name="escalate_user" class="form-control" data-placeholder="Select Priority" >
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        {% elif user.role.id == 3 %}
+                                                        <div class="col-sm-12 col-lg-4 escalate_to hidden">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="escalate_user_level">Escalate to:</label>
+                                                                <select id="escalate_user_level" name="escalate_user_level" class="form-control" data-placeholder="Select Priority" >
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        {% endif %}
+                                                        <div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_priority">Request Severity </label>
+                                                                <select id="case_priority" name="case_priority" required class="form-control" data-placeholder="Select Priority" >
+                                                                    <option value="">-- Select --</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_status">Follow-Up Required?</label>
+                                                                <div class="radio-list">
+                                                                    <div class="radio-inline pl-0">
+                                                                        <span class="radio radio-info">
+                                                                            <input type="radio" onchange="$('.iffollowup').removeClass('hidden')" name="chFolloup" id="yconsent" value="Yes">
+                                                                            <label for="yconsent">Yes</label>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="radio-inline">
+                                                                        <span class="radio radio-info">
+                                                                            <input type="radio" onchange="$('.iffollowup').addClass('hidden')" name="chFolloup" id="nyconsent" value="No">
+                                                                            <label for="nyconsent">No </label>
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>    
+                                                        <!--/span--
+                                                        <div class="col-md-12 iffollowup hidden">
+                                                            <div class="row" style="border:solid thin #ddd;">
+                                                                <h5 class="ml-15"><u>For Follow Up</u></h5>
+                                                                <div class="form-group col-md-4">
+                                                                    <label class="control-label mb-10">Follow Up Date</label>
+                                                                    <input type="date" id="follow_up_date" name="follow_up_date" class="form-control" placeholder="Follow Up Date">
+                                                                </div>
+                                                                                                          
+                                                                <div class="col-sm-12 col-lg-12">
+                                                                    <div class="form-group">
+                                                                        <label class="control-label mb-10" for="txtRes">Follow Up Notes</label>
+                                                                        <textarea class="form-control" rows="7" name="follow_up_notes"></textarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div-->                                               
+                                                        <div class="col-sm-12 col-lg-12">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="txtRes">Comments / Remarks </label>
+                                                                <textarea class="form-control" id="txtRes" rows="7" name="agent_notes"></textarea>
+                                                            </div>
+                                                        </div>     
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--div id="case_compliance" class="tab-pane fade" role="tabpanel">
+                                        <div class="row" style="padding-right: 15px;">
+                                            <div class="col-sm-12 col-md-12 col-xs-12 form-box">
+                                                <fieldset class="styled-fieldset">
+                                                    <legend>Compliance Notes</legend>
+                                                    <div class="row">
+                                                        <div class="col-sm-12 col-lg-4">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="case_status">Verbal consent for data sharing obtained?</label>
+                                                                <div class="radio-list">
+                                                                    <div class="radio-inline pl-0">
+                                                                        <span class="radio radio-info">
+                                                                            <input type="radio"  name="chConsent" id="yconsent" value="Yes">
+                                                                            <label for="yconsent">Yes</label>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="radio-inline">
+                                                                        <span class="radio radio-info">
+                                                                            <input type="radio" name="chConsent" id="nyconsent" value="No">
+                                                                            <label for="nyconsent">No </label>
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>    
+                                                        <!--/span--
+                                                        <div class="col-md-12 ifclaims hidden">
+                                                            <div class="row" style="border:solid thin #ddd;">
+                                                                <h5 class="ml-15"><u>For Consent</u></h5>
+                                                                <div class="form-group col-md-4">
+                                                                    <label class="control-label mb-10">Date of Death</label>
+                                                                    <input type="date" id="claim_death_date" name="claim_death_date"  class="form-control" placeholder="Death Date">
+                                                                </div>
+                                                                
+                                                                <div class="form-group col-md-4">
+                                                                    <label class="control-label mb-10">Upload Document</label>
+                                                                    <input type="file" id="claim_document" name="claim_document"  class="form-control" placeholder="Upload Document">
+                                                                </div>
+                                                            </div>
+                                                        </div>                                          
+                                                        <div class="col-sm-12 col-lg-12">
+                                                            <div class="form-group">
+                                                                <label class="control-label mb-10" for="txtRes">Agent Notes</label>
+                                                                <textarea class="form-control"  rows="7" name="agent_notes"></textarea>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+                                        </div>    
+                                    </div-->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">                             
+                        <div class="col-sm-12 col-lg-12">
+                            <div class="actions pull-right">
+                                <button type="reset" class="btn btn-default">Cancel</button>
+                                <button type="submit" class="btn btn-success">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Row -->
+                </form>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->

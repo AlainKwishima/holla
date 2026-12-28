@@ -1,0 +1,195 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">Category List</h6>
+                    </div>
+                    <span class="pull-right"><button type="button" id="synch">Synchronize Freshdesk Categories</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Sync Date</th>
+                                            <!-- <th>Sync Status</th> -->
+                                            <th>Current</th>
+                                            <th>Previous</th>
+                                            <th>Created By</th>
+                                            <!-- <th>Date</th> -->
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Sync Date</th>
+                                            <!-- <th>Sync Status</th> -->
+                                            <th>Current</th>
+                                            <th>Previous</th>
+                                            <th>Created By</th>
+                                            <!-- <th>Date</th> -->
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for category in categories %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{category.date_created}}{{category.id}}</td>
+                                            <td><input type="radio" name="currentCategories" value="{{category.id}}" {% if category.category_current == 1 %} checked {% endif %} /></td>
+                                            <td><input type="radio" name="previousCategories" value="{{category.id}}" disabled="true" {% if category.category_previous == 1 %} checked {% endif %} /></td>
+                                            <td>{{category.created_by.username}}</td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-link btn-round" data-title="Edit item"><i class="md md-edit"></i></button>
+                                                <button type="button" class="btn btn-link yellow btn-round" data-title="View item"><i class="md md-search"></i></button>
+                                                <button type="button" class="btn btn-link orange btn-round" data-title="Delete item"><i class="md md-delete"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" action="">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Personal Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-6">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Category Name</label>
+																		<input type="text" name="category_name" id="category_name" class="form-control" placeholder="Category Name">
+																		<span class="help-block"> This is inline help </span> 
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-6">
+																	<div class="form-group has-error">
+																		<label class="control-label mb-10">Parent Category</label>
+																		<select class="form-control select2" name="category" data-placeholder="Choose Category" tabindex="1">
+                                                                            <option value="">Select Category</option>
+                                                                            <option value="NA">N/A</option>
+																			{% for category in categories %}
+                                                                            <option value="{{category.id}}">{{category.category_name}}</option>
+                                                                            {% endfor %}
+																		</select>
+                                                                        <span class="help-block"> This field has error. </span> 
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<script>
+    $('#synch').click(function(){
+        $.ajax({"url":"{% url 'categoryaction' 'all' %}",method:"GET"}).done(function(response){
+            swal({
+                    icon:'success',
+					title:"Success",
+					html: response.message,
+				}).then(function(res){window.location.reload()})
+        }).fail(function(response){
+           swal({
+                    icon:'error',
+					title: "Error",
+					html: response.responseJSON.message
+				});
+        })
+    })
+
+    var currentChange = document.getElementsByTagName('currentCategories')
+
+    currentChange.addEventListener
+    $('input[name=currentCategories]').on('change',function(e){
+        if($(this).is(":checked")){
+            $.ajax({"url":"{% url 'categoryaction' 'current' %}" + $(this).val() + "/",method:"POST",data:{"csrfmiddlewaretoken":"{{ csrf_token }}"}}).done(function(response){
+                swal({
+					type: 'success',
+					title: 'Success',
+					html: response.message
+				})
+                
+                setTimeout(window.location.reload(),300)
+
+            }).fail(function(response,resp){
+                swal({
+                    type: 'error',
+                    title: response.statusText,
+                    html: response.responseJSON.message
+                })
+            })
+        }
+    });
+    
+
+</script>
+{% endblock scripts %}

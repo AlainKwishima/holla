@@ -1,0 +1,163 @@
+
+    <h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Field Details</h6>
+    <hr class="light-grey-hr"/>
+    <input name="fieldid" value="{{field.id}}" type="hidden" />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label mb-10">Field Name</label>
+                <input type="text" name="field_name" id="field_name" class="form-control" value="{{field.field_name}}"/>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label mb-10">Field Type</label>
+                <select class="form-control select2" required onchange="$(this).val() == 4 || $(this).val() == 5 || $(this).val() == 6 ? $('#sel_cat').removeClass('hidden'):$('#sel_cat').hasClass('hidden') ? '':$('#sel_cat').addClass('hidden');$(this).val() == 1 ? $('#field_sectione').addClass('hidden').find('select').prop('required',false):$('#field_sectione').removeClass('hidden').find('select').prop('required','required')" name="field_type" data-placeholder="Choose Type" tabindex="1">
+                    <option value="">Select Type</option>
+                    {% for type in types %}
+                    <option value="{{type.id}}" {% if type.id == field.field_type.id %} selected {% endif %}>{{type.type_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-4 mb-20">
+            <div class="form-group pt-30">
+                <!-- <label class="control-label mb-10">Field Required</label>
+                <input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
+                <div class="checkbox checkbox-success">
+                    <input id="checkbox3" onchange="$(this).is(':checked') ? $('#parent_field').removeClass('hidden'):$('#parent_field').addClass('hidden')"  {% if field.field_issub == 'True' %} checked {% endif %} name="field_issub" type="checkbox">
+                    <label for="checkbox3">
+                        Field is sub category
+                    </label>
+                </div>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3 hidden" id="parent_field">
+            <div class="form-group">
+                <label class="control-label mb-10">Select Parent Field</label>
+                <select class="form-control select2" name="parent_field" data-placeholder="Choose Field" tabindex="1">
+                    <option value="">Select Field</option>
+                    {% for sel in selectfields %}
+                    <option value="{{sel.id}}" {% if sel.id == field.field_parent.id %} selected {% endif %}>{{sel.field_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3 hidden" id="sel_cat">
+            <div class="form-group">
+                <label class="control-label mb-10">Select Option Categories</label>
+                <select class="form-control select2" name="field_options" data-placeholder="Choose Categories" tabindex="1">
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                    <option value="{{category.id}}" {% if category.id == field.field_category.id %} selected {% endif %}>{{category.category_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Field Relevance</label>
+                <select class="form-control select2" name="field_relevance" data-placeholder="Choose Status" tabindex="1">
+                    <option value="">Select Field</option>
+                    {% for fld in fields %}
+                    <option value="{{fld.id}}"  {% if fld.id == field.field_relevance.id %} selected {% endif %}>{{fld.field_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3 {% if field.field_relevance == None %} hidden {% endif %}">
+            <div class="form-group">
+                <label class="control-label mb-10">Field Relevance Value</label>
+                <input type="text" class="form-control" name="field_relevance_value" value="{{field.field_relevance_value}}" data-placeholder="Enter Value" tabindex="1"/>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Contains</label>
+                <input type="text" class="form-control" name="field_contains" value="{{field.field_contains}}" data-placeholder="Enter Value to Contain" tabindex="1" />
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Regex</label>
+                <input type="text" class="form-control" name="field_regex" value="{{field.field_regex}}" data-placeholder="Enter Regular Expression Status" tabindex="1" />
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Min</label>
+                <input type="number" class="form-control" name="field_min" value="{{field.field_min}}" data-placeholder="Enter Min" tabindex="1" />
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Max</label>
+                <input type="number" class="form-control" name="field_max" value="{{field.field_max}}" data-placeholder="Enter Max" tabindex="1" />
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label mb-10">Length</label>
+                <input type="number" class="form-control" name="field_length" value="{{field.field_length}}" data-placeholder="Enter Length" tabindex="1" />
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-3 mb-20">
+            <div class="form-group pt-30">
+                <!-- <label class="control-label mb-10">Field Required</label>
+                <input type="checkbox" class="form-control" name="field_required" data-placeholder="Choose Status" tabindex="1" /> -->
+
+                <div class="checkbox checkbox-success">
+                    <input id="checkbox3" name="field_required" type="checkbox"  {% if field.field_required == 'True' %} checked {% endif %}>
+                    <label for="checkbox3">
+                        Field is Required
+                    </label>
+                </div>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-4  {% if field.field_type.id == 1 %} hidden {% endif %}" id="field_sectione">
+            <div class="form-group">
+                <label class="control-label mb-10">Form Section</label>
+                <select class="form-control select2" name="field_section" data-placeholder="Choose Status" tabindex="1">
+                    <option value="">Select Section</option>
+                    {% for sec in sections %}
+                    <option value="{{sec.id}}" {% if sec.id == field.field_section.id %} selected {% endif %}>{{sec.field_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <!--/span->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label mb-10">Form Sub-Section</label>
+                <select class="form-control select2" name="field_sub_section" data-placeholder="Choose Sub Section" tabindex="1">
+                    <option value="">Select Status</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                    <option value="DELETED">DELETED</option>
+                </select>
+            </div>
+        </div>
+        <!--/span-->
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label mb-10">Field Notes</label>
+                <textarea name="field_description" id="field_description" class="form-control">{{field.field_description}}</textarea>
+            </div>
+        </div>
+        <!--/span-->
+    </div>
+    

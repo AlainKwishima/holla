@@ -1,0 +1,1056 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+{% endblock %}
+{% block content %}					
+				<!-- Row -->
+				<div class="row">
+					<div class="col-lg-12 col-xs-12">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div  class="panel-body pb-0">
+									<div  class="tab-struct custom-tab-1">
+										<ul role="tablist" class="nav nav-tabs nav-tabs-responsive" id="myTabs_8">
+											<li class="active"  role="presentation"  class="next"><a  aria-expanded="true" data-toggle="tab" id="endpoints_tab" role="tab" href="#endpoints" aria-expanded="false"><span>Endpoints</span></a></li>
+											<li role="presentation"  class="next"><a  aria-expanded="true" data-toggle="tab" id="trunks_tab" role="tab" href="#trunks" aria-expanded="false"><span>Trunks</span></a></li>
+											<li role="presentation"><a  data-toggle="tab" role="tab" id="queues_tab" href="#queues"><span>Queues</span></a></li>
+											<li role="presentation"><a  data-toggle="tab" role="tab" id="follo_tab_8" href="#follo_8"><span>IVR</span></a></li>
+											<!-- <li role="presentation"><a  data-toggle="tab" role="tab" id="soundboard_tab" href="#soundboard"><span>Soundboard</span></a></li> -->
+											<!-- <li role="presentation"><a  data-toggle="tab" role="tab" id="blacklist_tab" href="#blacklist"><span>Blacklist</span></a></li> -->
+										</ul>
+										<div class="tab-content" id="myTabContent_8">
+											<div  id="endpoints" class="tab-pane fade in active" role="tabpanel">
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="panel-wrapper collapse in">
+															<div class="panel-body pa-0 mr-20 ml-20">
+																<button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-xs btn-outline btn-success pull-right mb-10">New Endpoint</button>
+																<table class="table table-striped datable_3" style="border: solid thin #cacaca;">
+																	<thead>
+																		<th>#</th>
+																		<th>Endpoint ID</th>
+																		<th>Auth</th>
+																		<th>Context</th>
+																		<th>Allow</th>
+																		<th>Action</th>
+																	</thead>
+																	<tbody>
+																		{% for endpoint in endpoints %}
+																		<tr>
+																			<td>{{forloop.counter}}.</td>
+																			<td>{{endpoint.id}}</td>
+																			<td>{{endpoint.auth}}</td>
+																			<td>{{endpoint.context}}</td>
+																			<td>{{endpoint.allow}}</td>
+																			<td>
+																				<!-- <button class="btn btn-xs btn-info"><i class="fa fa-eye"></i></button> -->
+																				<button class="btn btn-xs btn-warning ml-5" type="button"  data-toggle="modal" data-target=".persons-modal"><i class="fa fa-edit"></i></button></td>
+																		</tr>
+																		{% endfor %}
+																	</tbody>
+																	<tfoot>
+																		<th>#</th>
+																		<th>Endpoint ID</th>
+																		<th>Auth</th>
+																		<th>Context</th>
+																		<th>Allow</th>
+																		<th>Action</th>
+																	</tfoot>
+																</table>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div  id="trunks" class="tab-pane fade in" role="tabpanel">
+												
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="panel-wrapper collapse in">
+															<div class="panel-body pa-0 mr-20 ml-20">
+																<!-- <button type="button" data-toggle="modal" data-target=".trunk-modal" class="btn btn-xs btn-outline btn-success pull-right mb-10">New Trunk</button> -->
+																
+																<table class="table table-striped datable_3" style="border: solid thin #cacaca;">
+																	<thead>
+																		<th>#</th>
+																		<th>Endpoint ID</th>
+																		<th>Auth</th>
+																		<th>Context</th>
+																		<th>Allow</th>
+																		<th>Action</th>
+																	</thead>
+																	<tbody>
+																		{% for trunk in trunks %}
+																		<tr>
+																			<td>{{forloop.counter}}.</td>
+																			<td>{{trunk.id}}</td>
+																			<td>{{trunk.auth}}</td>
+																			<td>{{trunk.context}}</td>
+																			<td>{{trunk.allow}}</td>
+																			<td>
+																				<!-- <button class="btn btn-xs btn-info"><i class="fa fa-eye"></i></button> -->
+																				<button class="btn btn-xs btn-warning ml-5" type="button"  data-toggle="modal" data-target=".persons-modal"><i class="fa fa-edit"></i></button></td>
+																		</tr>
+																		{% endfor %}
+																	</tbody>
+																</table>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div  id="queues" class="tab-pane fade in" role="tabpanel">
+												
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="">
+															<div class="panel-wrapper collapse in">
+																<div class="panel-body pa-0">
+																	<div class="col-md-5 col-sm-12 col-xs-12">
+																		<div class="panel-wrapper collapse in">
+																			<div class="panel-body pa-0">
+																				<span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-queue-modal" class="btn btn-xs btn-outline btn-success mb-10">New Queue</button></span>
+																				
+																				<table class="table table-striped datable_3" style="border: solid thin #cacaca;">
+																					<thead>
+																						<tr>
+																							<th>Short Code</th>
+																							<th>Number</th>
+																							<th class="text-center">Actions</th>
+																						</tr>
+																					</thead>
+																					<tbody>
+																						{% for queue in queues %}
+																						<tr>
+																							<td>{{queue.queue_code}}</td>
+																							<td>{{queue.queue_number}}</td>
+																							<td class="text-center">
+																							</td>
+																						</tr>
+																						{% endfor %}
+																					</tbody>
+																					<tfoot>
+																						<tr>
+																							<th>Short Code</th>
+																							<th>Number</th>
+																							<th class="text-center">Actions</th>
+																						</tr>
+																					</tfoot>
+																				</table>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div  id="follo_8" class="tab-pane fade in" role="tabpanel">
+												
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="">
+															<div class="panel-wrapper collapse in">
+																<div class="panel-body pa-0">
+																	<div class="col-md-4 col-sm-12 col-xs-12">
+																		<div class="panel-wrapper collapse in">
+																			<div class="panel-body pa-0">
+																				<span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-campaign-modal" class="btn btn-xs btn-outline btn-success mb-10">New Campaign</button></span>
+																				
+																				<table class="table table-striped datable_3" style="border: solid thin #cacaca;">
+																					<thead>
+																						<tr>
+																							<th>Name</th>
+																							<th>Set Current</th>
+																							<th class="text-center">Actions</th>
+																						</tr>
+																					</thead>
+																					<tbody>
+																						{% for campaign in campaigns %}
+																						<tr onclick="loadivr({{campaign.id}})">
+																							<td>{{campaign.campaign_name}}</td>
+																							<td>
+																								<div class="radio radio-info">
+																									<input type="radio" name="currentcampaign" id="radio_{{forloop.counter}}" value="{{campaign.id}}" {% if campaign.campaign_current %} checked="" {% endif %} />
+																									<label for="radio_{{forloop.counter}}">
+																										&nbsp;
+																									</label>
+																								</div>	
+																							</td>
+																							<td class="text-center">
+																								<button data-campaign='{"id":"{{campaign.id}}","audio":"{{campaign.campaign_ooo}}","name":"{{campaign.campaign_name}}"}' type="button" class="btn btn-sm btn-outline btn-warning cedit">Edit</button>
+																							</td>
+																						</tr>
+																						{% endfor %}
+																					</tbody>
+																					<tfoot>
+																						<tr>
+																							<th>Name</th>
+																							<th>Set Current</th>
+																							<th class="text-center">Actions</th>
+																						</tr>
+																					</tfoot>
+																				</table>
+																			</div>
+																		</div>
+																	</div>
+																	<div class="col-md-8 col-sm-12 col-xs-12" style="border-left:solid thin #cacaca;">
+																		<h6>Announcements</h6>
+																		<hr/>
+																		<div class="row">
+																			<div class="col-md-12">
+																				<audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio>
+																				<table class="table table-bordered">
+																					<thead>
+																						<tr>
+																							<th>#</th>
+																							<!-- <th>IVR Name</th> -->
+																							<th>Audio After <small style="font-size: 12px; text-transform: capitalize;">(Announcement Plays before this audio)</small></th>
+																							<th>Announcement Audio</th>
+																							<!-- <th>ivr_parent</th>
+																							<th>ivr_selector</th>
+																							<th>ivr_group</th> -->
+																							<th>Action</th>
+																						</tr>
+																					</thead>
+																					<tbody>
+																						{% for ivr in ivrlist %}
+																						<tr>
+																							<td>{{forloop.counter}}.</td>
+																							<!-- <td>{{ivr.ivr_name}}</td> -->
+																							<td>{{ivr.ivr_audio}}<i class="fa fa-volume-up pull-right mr-20 playaudio"></i></td>
+																							<td>
+																								{{ivr.ivr_announcement}}
+																								{% if not ivr.ivr_announcement == "" %}
+																								<i class="fa fa-times text-danger removeannounce pull-right mr-20" data-id="{{ivr.id}}"></i>
+																								<i class="fa fa-volume-up pull-right mr-20"></i>
+																								{% endif %}
+																							</td>
+																							<td>
+																								<button class="btn btn-xs btn-default playaudio" data-toggle="modal" data-id="{{ivr.id}}" data-target=".bs-announcement-modal" > <i class="fa fa-plus"></i> Add</button>
+																							</td>
+																							<!-- <td>{{ivr.ivr_parent}}</td>
+																							<td>{{ivr.ivr_selector}}</td>
+																							<td>{{ivr.ivr_group}}</td> -->
+																							<!-- <td>{{ivr.ivr_campaign}}</td> -->
+																						</tr>
+																						{% endfor %}
+																					</tbody>
+																				</table>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<!--div  id="soundboard" class="tab-pane fade in" role="tabpanel">
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="panel-wrapper collapse in">
+															<div class="panel-body pa-0 mr-20 ml-20">
+																<button type="button" data-toggle="modal" data-target=".soundboard-modal" class="btn btn-xs btn-outline btn-success pull-right mb-10">New Item</button>
+																<table class="table table-striped datable_3" style="border: solid thin #cacaca;">
+																	<thead>
+																		<th>#</th>
+																		<th>Name</th>
+																		<th>Description</th>
+																		<th>Audio</th>
+																		<th>Action</th>
+																	</thead>
+																	<tbody>
+																		{% for item in sounditems %}
+																		<tr>
+																			<td>{{forloop.counter}}.</td>
+																			<td>{{item.board_name}}</td>
+																			<td>{{item.board_desc}}</td>
+																			<td>{{item.board_file}}</td>
+																			<td>
+																				<button class="btn btn-xs btn-warning ml-5" type="button"  data-toggle="modal" data-target=".soundboard-modal"><i class="fa fa-edit"></i></button>
+																			</td>
+																		</tr>
+																		{% endfor %}
+																	</tbody>
+																	<tfoot>
+																		<th>#</th>
+																		<th>Name</th>
+																		<th>Description</th>
+																		<th>Audio</th>
+																		<th>Action</th>
+																	</tfoot>
+																</table>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div-->
+											<!--div  id="blacklist" class="tab-pane fade in" role="tabpanel">
+												<div class="row">
+													<div class="col-lg-12">
+														<div class="panel-wrapper collapse in">
+															<div class="panel-body pa-0 mr-20 ml-20">
+																<button type="button" data-toggle="modal" data-target=".blacklist-modal" class="btn btn-xs btn-outline btn-success pull-right mb-10">New Item</button>
+																<table class="table table-striped" style="border: solid thin #cacaca;">
+																	<thead>
+																		<th>#</th>
+																		<th>Phone Number</th>
+																		<th>Listed By</th>
+																		<th>List Date</th>
+																		<th>Status</th>
+																		<th>Status Date</th>
+																		<th>Status By</th>
+																		<th>Action</th>
+																	</thead>
+																	<tbody>
+																		{% for listitem in blacklist %}
+																		<tr>
+																			<td>{{forloop.counter}}.</td>
+																			<td>{{listitem.black_number}}</td>
+																			<td>{{listitem.black_by}}</td>
+																			<td>{{listitem.black_date}}</td>
+																			<td>{{listitem.black_status}}</td>
+																			<td>{{listitem.black_status_date}}</td>
+																			<td>{{listitem.black_status_by}}</td>
+																			<td>
+																				{% if listitem.black_status == 0 %}
+																				<button class="btn btn-xs btn-warning ml-5" title="Blacklist" type="button"  data-toggle="modal"><i class="fa fa-times"></i></button>
+																				{% else %}
+																				<button class="btn btn-xs btn-success ml-5" type="button" title="Whitelist"  data-toggle="modal"><i class="fa fa-edit"></i></button>
+																				{% endif %}
+																			</td>
+																		</tr>
+																		{% endfor %}
+																	</tbody>
+																	<tfoot>
+																		<th>#</th>
+																		<th>Phone Number</th>
+																		<th>Listed By</th>
+																		<th>List Date</th>
+																		<th>Status</th>
+																		<th>Status Date</th>
+																		<th>Status By</th>
+																		<th>Action</th>
+																	</tfoot>
+																</table>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div-->
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				
+    <!-- sample modal content -->
+    <div class="modal fade trunk-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg col-md-offset-3">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Trunk</h5>
+                </div>
+                <div class="modal-body">
+					<div class="panel panel-default card-view">
+						<div class="panel-wrapper collapse in">
+							<div class="panel-body">
+									<div class="row">
+										<div class="col-sm-12 col-xs-12">
+											<div class="form-wrap">
+												<form action="#" method="POST" id="frmTrunk">
+													{% csrf_token %}
+													<div class="form-body">
+														<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Endpoint</h6>
+														<hr class="light-grey-hr">
+														<div class="row">
+															<div class="col-md-4">
+																<div class="form-group">
+																	<label class="control-label mb-10">Endpoint ID</label>
+																	<input type="number" name="ep_id" id="ep_id" class="form-control" placeholder="Enter ID">
+																</div>
+															</div>
+															<!--/span-->
+															<div class="col-md-4">
+																<div class="form-group">
+																	<label class="control-label mb-10">Context</label>
+																	<select class="form-control" name="context">
+																		<option value="agents">Agents</option>
+																		<option value="supervisors">Supervisors</option>
+																		<option value="admin">administrators</option>
+																	</select>
+																</div>
+															</div>
+															<!--/span-->
+															<div class="col-md-4">
+																<div class="form-group">
+																	<label class="control-label mb-10">Transport</label>
+																	<select class="form-control" name="transport">
+																		<option value="UDP">UDP</option>
+																		<option value="UDP-NAT">UDP NAT</option>
+																		<option value="TCP-UDP">TCP/UDP</option>
+																		<!-- <option value="WSS">WSS</option> -->
+																	</select>
+																</div>
+															</div>
+															<!--/span-->
+														</div>
+														<!-- /Row -->
+														<div class="row">
+															<div class="col-md-12">
+																<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account-box mr-10"></i>Codecs</h6>
+																<table class="table">
+																	<tbody>
+																		<tr>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_20" name="allow[]" value="alaw" type="checkbox">
+																							<label for="checkbox_20">G.711 A-law</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_21" name="allow[]" value="ulaw" type="checkbox">
+																							<label for="checkbox_21">G.711 U-law</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_22" name="allow[]" value="g722" type="checkbox">
+																							<label for="checkbox_33">G.722</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_23" name="allow[]" value="g723" type="checkbox">
+																							<label for="checkbox_23">G.723</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_24" name="allow[]" value="gsm" type="checkbox">
+																							<label for="checkbox_24">GSM</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_25" name="allow[]" value="g729" type="checkbox">
+																							<label for="checkbox_25">G.729</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</div>
+														</div>
+														<!-- /Row -->
+														<div class="row">
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label class="control-label mb-10">Auth Type</label>
+																	<select class="form-control" name="auth_type">
+																		<option value="userpass">UserPass</option>
+																		<option value="md5">MD5</option>
+																	</select>
+																</div>
+															</div>
+															<!--/span-->
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label class="control-label mb-10">Password</label>
+																	<input type="text" class="form-control" name="auth_pass">
+																</div>
+															</div>
+															<!--/span-->
+														</div>
+														
+														<!-- /Row -->
+														<div class="row">
+															<div class="col-md-12">
+																<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account-box mr-10"></i>Other Settings</h6>
+																<table class="table">
+																	<tbody>
+																		<tr>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_30" checked name="direct_media" value="yes" type="checkbox">
+																							<label for="checkbox_30">Direct Media</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_31" checked name="ice_support" value="yes" type="checkbox">
+																							<label for="checkbox_31">ICE Support</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_32" name="force_rport" value="yes" type="checkbox">
+																							<label for="checkbox_32">Force rport</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_33" name="rtp_symmetric" value="yes" type="checkbox">
+																							<label for="checkbox_33">RTP Symmetric</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_34" value="true" name="allow_overlap" type="checkbox">
+																							<label for="checkbox_34">Allow Overlap</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_35" checked name="webrtc" value="yes" type="checkbox">
+																							<label for="checkbox_35">Webrtc Support</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</div>
+														</div>
+													</div>
+													<div class="form-actions mt-10">
+														<button type="submit" class="btn btn-success  mr-10"> Save</button>
+														<button type="button" class="btn btn-default">Cancel</button>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->	
+	
+	
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-11 col-md-offset-4 modal-dialog-lg pr-0">
+            <div class="modal-content" style="border:none;border-radius: 0px; min-height: 100vh;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Endpoint</h5>
+                </div>
+                <div class="modal-body">
+					<div class="panel panel-default card-view">
+						<div class="panel-wrapper collapse in">
+							<div class="panel-body">
+									<div class="row">
+										<div class="col-sm-12 col-xs-12">
+											<div class="form-wrap">
+												<form action="#" method="POST" id="frmEndpoint">
+													{% csrf_token %}
+													<div class="form-body">
+														<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Endpoint</h6>
+														<hr class="light-grey-hr">
+														<div class="row">
+															<div class="col-md-4">
+																<div class="form-group">
+																	<label class="control-label mb-10">Endpoint ID</label>
+																	<input type="text" name="ep_id" id="ep_id" class="form-control" placeholder="Enter ID e.g 1001 or 1001-1009">
+																</div>
+															</div>
+															<!--/span-->
+															<div class="col-md-4">
+																<div class="form-group has-error">
+																	<label class="control-label mb-10">Context</label>
+																	<select class="form-control" name="context">
+																		<option value="agents">Helpline Agents</option>
+																		<option value="supervisors">Helpline Supervisor</option>
+																		<option value="administrators">Helpline Admin</option>
+																	</select>
+																</div>
+															</div>
+															<!--/span-->
+															<div class="col-md-4">
+																<div class="form-group has-error">
+																	<label class="control-label mb-10">Transport</label>
+																	<select class="form-control" name="transport">
+																		<option value="UDP">UDP</option>
+																		<option value="UDP-NAT">UDP NAT</option>
+																		<option value="TCP-UDP">TCP/UDP</option>
+																		<!-- <option value="WSS">WSS</option> -->
+																	</select>
+																</div>
+															</div>
+															<!--/span-->
+														</div>
+														<!-- /Row -->
+														<div class="row">
+															<div class="col-md-12">
+																<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account-box mr-10"></i>Codecs</h6>
+																<table class="table">
+																	<tbody>
+																		<tr>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_20" checked name="allow[]" value="alaw" type="checkbox">
+																							<label for="checkbox_20">G.711 A-law</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_24" checked name="allow[]" value="gsm" type="checkbox">
+																							<label for="checkbox_24">GSM</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_21" checked name="allow[]" value="ulaw" type="checkbox">
+																							<label for="checkbox_21">G.711 U-law</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_22" checked name="allow[]" value="g722" type="checkbox">
+																							<label for="checkbox_33">G.722</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_23" name="allow[]" value="g723" type="checkbox">
+																							<label for="checkbox_23">G.723</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_25" name="allow[]" value="g729" type="checkbox">
+																							<label for="checkbox_25">G.729</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</div>
+														</div>
+														<!-- /Row ->
+														<div class="row">
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label class="control-label mb-10">Auth Type</label>
+																	<select class="form-control" name="auth_type">
+																		<option value="userpass">UserPass</option>
+																		<option value="md5">MD5</option>
+																	</select>
+																</div>
+															</div>
+															<!--/span->
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label class="control-label mb-10">Password</label>
+																	<input type="text" class="form-control" name="auth_pass">
+																</div>
+															</div>
+															<!--/span->
+														</div>
+														
+														<!-- /Row -->
+														<div class="row">
+															<div class="col-md-12">
+																<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account-box mr-10"></i>Other Settings</h6>
+																<table class="table">
+																	<tbody>
+																		<tr>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_30" checked name="direct_media" value="yes" type="checkbox">
+																							<label for="checkbox_30">Direct Media</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_31" checked name="ice_support" value="yes" type="checkbox">
+																							<label for="checkbox_31">ICE Support</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_32" name="force_rport" value="yes" type="checkbox">
+																							<label for="checkbox_32">Force rport</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_33" name="rtp_symmetric" value="yes" type="checkbox">
+																							<label for="checkbox_33">RTP Symmetric</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_34" value="true" name="allow_overlap" type="checkbox">
+																							<label for="checkbox_34">Allow Overlap</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																			<td>
+																				<div class="form-group">
+																					<div class="col-sm-offset-3 col-sm-9">
+																						<div class="checkbox checkbox-success">
+																							<input id="checkbox_35" name="webrtc" checked value="yes" type="checkbox">
+																							<label for="checkbox_35">Webrtc Support</label>
+																						</div>
+																					</div>
+																				</div>
+																			</td>
+																		</tr>
+																	</tbody>
+																</table>
+															</div>
+														</div>
+													</div>
+													<hr />
+													<div class="form-actions mt-10 text-right">
+														<button type="submit" class="btn btn-success  mr-10"> Save</button>
+														<button type="button" class="btn btn-default">Cancel</button>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+
+    <div class="modal fade bs-campaign-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-5 col-md-offset-4">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Create New Campaign</h5>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-wrap">
+                                
+                                <form method="POST" action="campaign/" id="campaignnew">
+                                    <div class="row">
+										{% csrf_token %}
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_campname">Name</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="text" class="form-control" id="id_campname" name="campname" placeholder="Enter Name" required>
+											</div>
+										</div>
+										<!-- <div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_intro">Introduction Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_intro" name="introaudio" placeholder="Select Audio">
+											</div>
+										</div> -->
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_ooo">Out of Office Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_ooo" name="oooaudio" placeholder="Select Audio">
+											</div>
+										</div>
+									</div>
+                                    <button type="submit" class="btn btn-success mr-10 col-md-12">Submit</button>
+									<div class="clearfix"></div><br />
+                                    <button type="reset" class="btn btn-default col-md-12 redit">Cancel</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <div class="modal fade bs-queue-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-5 col-md-offset-4">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Create New Queue</h5>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-wrap">
+                                
+                                <form method="POST" action="queues/" id="queuenew">
+                                    <div class="row">
+										{% csrf_token %}
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="queue_code">Code</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="number" class="form-control" id="queue_code" name="queue_code" placeholder="Enter Code" required>
+											</div>
+										</div>
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="queue_code">Queue Number</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="text" class="form-control" id="queue_number" name="queue_number" placeholder="Enter Number +250XXXXXXXXX" required>
+											</div>
+										</div>
+										<!-- <div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_ooo">Out of Office Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_ooo" name="oooaudio" placeholder="Select Audio">
+											</div>
+										</div> -->
+									</div>
+                                    <button type="submit" class="btn btn-success mr-10 col-md-12">Submit</button>
+									<div class="clearfix"></div><br />
+                                    <button type="reset" class="btn btn-default col-md-12 redit">Cancel</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+    <div class="modal fade soundboard-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-5 col-md-offset-4">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Create New Soundboard Item</h5>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-wrap">
+                                
+                                <form method="POST" action="soundboard/" id="newsound">
+                                    <div class="row">
+										{% csrf_token %}
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_soundname">Name</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="text" class="form-control" id="id_soundname" name="soundname" placeholder="Enter Name" required>
+											</div>
+										</div>
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_sounddesc">Description</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="text" class="form-control" id="id_sounddesc" name="sounddesc" placeholder="Enter Description">
+											</div>
+										</div>
+										<!-- <div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_intro">Introduction Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_intro" name="introaudio" placeholder="Select Audio">
+											</div>
+										</div> -->
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_soundfile">Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-user"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_soundfile" name="soundfile" placeholder="Select Audio">
+											</div>
+										</div>
+									</div>
+									<div class="form-group col-md-6 col-sm-6 col-xs-6">
+										<button type="submit" class="btn btn-success col-md-12 col-sm-12 col-xs-12 mb-5">Submit</button>
+									</div>
+									<!-- <div class="clearfix"></div><br /> -->
+									<div class="form-group col-md-6 col-sm-6 col-xs-6">
+										<button type="reset" class="btn btn-default redit col-md-12 col-sm-12 col-xs-12">Cancel</button>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- /Row -->
+
+	
+	
+    <div class="modal fade bs-announcement-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog col-md-5 col-md-offset-4">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Add Announcement Audio</h5>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-wrap">
+                                <form method="POST" action="announcement/" id="frmAnnouncement">
+                                    <div class="row">
+										{% csrf_token %}
+										<input id="ivrid" name="ivrid" value="" type="hidden" />
+										<div class="form-group col-md-12">
+											<label class="control-label mb-10" for="id_announce">Select Audio</label>
+											<div class="input-group">
+												<div class="input-group-addon"><i class="icon-clock"></i></div>
+												<input type="file" class="form-control" accept="audio/wav" id="id_announce" name="announce_audio" placeholder="Select Audio">
+											</div>
+										</div>
+									</div>
+                                    <button type="submit" class="btn btn-success mr-10 col-md-12">Submit</button>
+									<div class="clearfix"></div><br />
+                                    <button type="reset" class="btn btn-default col-md-12 redit">Cancel</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endblock %}
+	{% block scripts %}
+	
+	{% include 'main/common/datatables.html' %}
+	<script src="{% static 'vendors/nestable2/jquery.nestable.js' %}"></script>
+	<script src="{%  static 'vendors/owl.carousel/dist/owl.carousel.min.js' %}"></script>
+	<script src="{%  static 'dist/js/configure.js' %}"></script>
+	<script>
+		$('.btn-new').click(function(e){
+			var id = $(this).data('parent')
+			$('.bs-ivr-modal').modal('show')
+			$('#ivrparent').val(id)
+		})
+	
+	// $('.table').dataTable()
+	</script>
+	
+	{% endblock %}

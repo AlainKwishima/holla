@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+        .content { background: #fff; padding: 25px; border: 1px solid #dee2e6; border-top: none; }
+        .footer { background: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #6c757d; border-radius: 0 0 5px 5px; }
+        .ticket-info { background: #e9ecef; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .button { background: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2 style="margin: 0; color: #495057;">{{ company_name }} Support</h2>
+    </div>
+    
+    <div class="content">
+        <h3 style="color: #495057; margin-top: 0;">Ticket Update Received</h3>
+        
+        <p>Hello <strong>{{ ticket.customer.get_full_name|default:ticket.customer.firstname }}</strong>,</p>
+        
+        <p>We've received your additional information for ticket <strong>#{{ ticket.ticket_number }}</strong> and added it to your request.</p>
+        
+        <div class="ticket-info">
+            <h4 style="margin-top: 0; color: #495057;">Ticket Details:</h4>
+            <p><strong>Ticket ID:</strong> #{{ ticket.ticket_number }}</p>
+            <p><strong>Subject:</strong> {{ ticket.ticket_subject }}</p>
+            <p><strong>Status:</strong> {{ ticket.get_status_display }}</p>
+            <p><strong>Last Updated:</strong> {{ ticket.updated_at|date:"F j, Y, g:i a" }}</p>
+
+            <h4 style="margin-top: 15px; color: #495057;">Comments:</h4>
+            {% for comment in ticket.comments.all %}
+                {% if comment.author %}
+                <p><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong> ({{ comment.created_at|date:"F j, Y, g:i a" }}):</p>
+                {% else %}
+                <p><strong>{{ comment.customer.firstname  }} {{ comment.customer.lastname  }}</strong> ({{ comment.created_at|date:"F j, Y, g:i a" }}):</p>
+                {% endif %}
+                <p>{{ comment.content }}</p>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin: 25px 0;">
+            <a href="{{ ticket_url }}" class="button">View Updated Ticket</a>
+        </div>
+
+        <!-- <p><strong>What happens next?</strong><br>
+        - Our team will review your additional information<br>
+        - We'll continue working on your request<br>
+        - You'll receive further updates as we progress</p> -->
+
+        <p>You can reply to this email to add more information to your ticket at any time.</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated message. Please do not reply to this email directly.</p>
+        <p>If you need to update your ticket, use the link above or contact our support team.</p>
+        <p>&copy; {% now "Y" %} {{ company_name }}. All rights reserved.</p>
+    </div>
+</body>
+</html>

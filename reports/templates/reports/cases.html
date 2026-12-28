@@ -1,0 +1,442 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="casefilter">
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="category">
+                                                            <option value="">--Select Category --</option>
+                                                            {% for cat in categories %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="product_area" aria-placeholder="Product Area">
+                                                            <option value="">-- Product Type --</option>
+                                                            {% for cat in product_choices %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}                                                            
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="group">
+                                                            <option value="">-- Group --</option>
+                                                        </select>
+                                                    </div>
+                                                </div> --
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="requester">
+                                                            <option value="">-- Customer Type --</option>
+                                                            {% for cat in customer_choices %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <select class="form-control select2" id="report_service" name="service">
+                                                            <option value="">-- Service --</option>
+                                                            {% for cat in service_choices %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div-->
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name='status' aria-placeholder="Status">
+                                                            <option value="">-- Status --</option>
+                                                            {% for cat in case_status %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name='priority' aria-placeholder="Priority">
+                                                            <option value="">-- Priority --</option>
+                                                            {% for cat in priorities %}
+                                                            <option value="{{cat.id}}">{{cat.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datatable" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date Created</th>
+                                            <th>Case Number</th>
+                                            <th>User</th>
+                                            <th>Source</th>
+                                            <th>Source Number</th>
+                                            <th>Reporter Name</th>
+                                            <th>Reporter Phone</th>
+                                            <!-- <th>Reporter Email</th> -->
+                                            <th>Reporter Location</th>
+                                            <th>Case Category</th>
+                                            <th>Case Sub Category</th>
+                                            <!-- <th>Category Other</th> -->
+
+                                            <th>UPI</th>
+                                            <th>Last LAIS ID</th>
+                                            <th>Real Village</th>
+                                            <th>Real Owner ID</th>
+                                            <th>Transaction Type Name</th>
+                                            <th>Transaction ID</th>
+                                            <th>Representative ID</th>
+                                            <th>Error Message</th>
+                                            <th>UPI in GIS</th>
+                                            <th>Area in LAIS</th>
+                                            <th>Additional Information Clarification</th>
+                                            <th>Application Number</th>
+                                            <th>LAIS Status</th>
+                                            <th>Irembo Status</th>
+                                            <!-- <th>Bank Attachment Letter</th> -->
+
+                                            <th>Narrative</th>
+                                            <th>Resolution Comment</th>
+                                            <th>Case Priority</th>
+                                            <th>Case Status</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date Created</th>
+                                            <th>Case Number</th>
+                                            <th>User</th>
+                                            <th>Source</th>
+                                            <th>Source Number</th>
+                                            <th>Reporter Name</th>
+                                            <th>Reporter Phone</th>
+                                            <!-- <th>Reporter Email</th> -->
+                                            <th>Reporter Location</th>
+                                            <th>Case Category</th>
+                                            <th>Case Sub Category</th>
+                                            <!-- <th>Category Other</th> -->
+                                            <th>UPI</th>
+                                            <th>Last LAIS ID</th>
+                                            <th>Real Village</th>
+                                            <th>Real Owner ID</th>
+                                            <th>Transaction Type Name</th>
+                                            <th>Transaction ID</th>
+                                            <th>Representative ID</th>
+                                            <th>Error Message</th>
+                                            <th>UPI in GIS</th>
+                                            <th>Area in LAIS</th>
+                                            <th>Additional Information Clarification</th>
+                                            <th>Application Number</th>
+                                            <th>LAIS Status</th>
+                                            <th>Irembo Status</th>
+                                            <!-- <th>Bank Attachment Letter</th> -->
+                                            <th>Narrative</th>
+                                            <th>Resolution Comment</th>
+                                            <th>Case Priority</th>
+                                            <th>Case Status</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-view-case-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-2 modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">New Case</h5>
+                </div>
+                <div class="modal-body" id="view-case" style="background-color: #f5f5f5;">
+                    
+                </div>
+            </div>
+        <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+    <!-- Modal -->
+    <div id="infoModal" class="modal fade" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="min-height: auto;">
+                <!-- <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <!-- <h5 class="modal-title" id="myLargeModalLabel">New Case</h5> ->
+                </div> -->
+                <div class="modal-body text-center">
+                    <img src="{% static 'dist/img/loading.gif' %}" /> <br />Report Loading..
+                </div>
+            </div>
+        </div>
+    </div>
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script>
+
+var services = []
+///date picker
+if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+	}
+
+
+var tabledata = []
+$("#casefilter").submit(function(e){
+    e.preventDefault()
+    $('#datatable').DataTable().destroy()
+    
+    tabledata = []
+    loaddata(false,$(this).serialize())
+})
+var casestatus =  {{case_status|safe}}
+var i = 0;
+
+function loadtable(getdata){
+    $('#infoModal').modal('hide')
+    $('#datatable').DataTable({
+        "data":getdata,
+        "columns":[
+        { data: null,
+            render:function(data,type){
+                return ++i +'.'
+            }},
+            { data: 'case_createdon' },
+            { data: 'case_number' },
+            { data: 'case_createdby' ,render:function(data,type){
+                return data.firstname + ' ' + data.lastname
+                }
+            },
+            { data: 'case_source.source_name' },
+            { data: 'case_source_number' },
+            { data: 'case_reporter',render:function(data,type){
+                return data.firstname + ' ' + data.lastname
+                }
+            },
+            { data: 'case_reporter.phone' },
+            //{ data: 'case_reporter.email' },
+            { data: 'case_reporter' ,render:function(data,type){
+                if(!data)
+                    return ""
+                else
+                    return `${data.reporter_province} > ${data.reporter_district} > ${data.reporter_sector}`
+                }
+            },
+            { data: 'case_category.category_name' },
+            { data: 'case_subcategory.category_name' },
+            // { data: 'case_category_other' },
+
+            { data: 'upi' },
+            { data: 'last_lais_id' },
+            { data: 'real_village' },
+            { data: 'real_owner_id' },
+            { data: 'transaction_type_name' },
+            { data: 'transaction_id' },
+            { data: 'representative_id' },
+            { data: 'error_message' },
+            { data: 'upi_in_gis' },
+            { data: 'area_in_lais' },
+            { data: 'additional_information_clarification' },
+            { data: 'application_number' },
+            { data: 'lais_status' },
+            { data: 'irembo_status' },
+            //{ data: 'bank_attachment_letter' },
+
+            { data: 'case_narrative' },
+            { data: 'agent_notes' },
+            { data: 'case_priority.category_name' },
+            { data: 'case_status.category_name'},
+        ],
+        dom: 'Bfrtip',
+        buttons: [
+            'csv', 'excel','print'
+        ]
+    })
+}
+
+function loaddata(urlstr=false,getdata=false){
+    $('#infoModal').modal('show')
+    // var str = page ? '?page=' + page : false
+    var url_str =  '/api/cases/reports/'
+
+    if(urlstr) {
+        url_str = urlstr
+     }else{
+        url_str = getdata ? `${url_str}?${getdata}` : url_str
+    }
+
+    $.ajax({
+        url:url_str,
+        type: 'GET',
+        success: function(data) {
+            tabledata = tabledata.concat(data.results)
+            if(data.next){
+                loaddata(data.next)
+            }else{
+                loadtable(tabledata)
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error fetching data:', error);
+        }
+    });
+}
+loaddata()
+
+/*function loadtable(getdata=false){
+    $('#datatable').DataTable(
+        {
+            "ajax":{'url':'{% url "list_cases_report" %}?' + getdata,"dataSrc": ""},
+            "columns":[
+                { data: null,
+                render:function(data,type){
+                    return ++i +'.'
+                }},
+                { data: 'case_createdon' },
+                { data: 'case_number' },
+                { data: 'case_freshdesk' },
+                { data: 'case_createdby.username' },
+                { data: 'case_source.source_name' },
+                { data: 'case_source_number' },
+                { data: 'case_reporter',render:function(data,type){
+                    return data.firstname + ' ' + data.lastname
+                    }
+                },
+                { data: 'case_reporter.phone' },
+                { data: 'case_reporter.email' },
+                { data: 'case_reporter.gender' },
+                { data: 'case_reporter.location' ,render:function(data,type){
+                    if(!data)
+                        return ""
+                    else
+                        return `${data.provinces} > ${data.districts} > ${data.sectors}> ${data.cells} > ${data.villages}`
+                    }
+                },
+                { data: 'case_category' },
+                { data: 'case_narrative' },
+                { data: 'case_status_comment' },
+                // { data: 'case_priority' },
+                { data: 'case_status',
+                    render: function (data, type) {
+                        if(data)
+                            return casestatus[data]
+                        else
+                            return ""
+                    } 
+                },
+            ],
+            dom: 'Bfrtip',
+            buttons: [
+                'csv', 'excel','print'
+            ]
+        }
+    );
+}
+loadtable()
+*/
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ ticket.ticket_number }}</title>
+    <style>
+        body { font-family: sans-serif; color: #222; font-size: 11pt; }
+        h1 { font-size: 18pt; margin-bottom: 4px; }
+        .muted { color: #555; }
+        .section { margin-top: 22px; }
+        .label { font-weight: bold; }
+        pre { white-space: pre-wrap; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <h1>Ticket {{ ticket.ticket_number }}</h1>
+    <p class="muted">Created {{ ticket.ticket_create_date|date:"Y-m-d H:i" }}</p>
+    <div class="section"><span class="label">Subject:</span> {{ ticket.ticket_subject }}</div>
+    <div class="section"><span class="label">Category:</span> {{ ticket.ticket_category }}</div>
+    <div class="section"><span class="label">Status:</span> {{ ticket.get_ticket_status_display }}</div>
+    <div><span class="label">Priority:</span> {{ ticket.get_ticket_priority_display }}</div>
+    <div class="section"><span class="label">Description</span><pre>{{ ticket.ticket_description }}</pre></div>
+    {% if ticket.ticket_resolution %}
+    <div class="section"><span class="label">Resolution</span><pre>{{ ticket.ticket_resolution }}</pre></div>
+    {% endif %}
+    {% if ticket.assigned_to %}<div class="section"><span class="label">Assigned to:</span> {{ ticket.assigned_to.firstname }} {{ ticket.assigned_to.lastname }}</div>{% endif %}
+</body>
+</html>

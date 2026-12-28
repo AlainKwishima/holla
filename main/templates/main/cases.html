@@ -1,0 +1,557 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+
+{% block css %}
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Data table CSS -->
+<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
+
+{% endblock %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view mt-5">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="form-wrap mt-10">
+                            <form id="casefilter" method="POST">
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <div class="form-group mb-0">
+                                            <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" id="daterange" name="daterange"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <div class="form-group mb-0">
+                                            <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                            <input type="text" id="caseid" class="form-control" style="padding: 15px;" name="caseid" placeholder="Case Number"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form-group">
+                                            <select class="form-control select2" id="casestatus" name='status' aria-placeholder="Status">
+                                                <option value="">-- Status {{status_filter}} --</option>
+                                                {% for status in status_choices %}
+                                                <option value="{{status.id}}" {% if status_filter == status.id %} selected {% endif %}>{{status.category_name}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    {% if not request.user.role.role_name.lower == 'agent' %}
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <select class="form-control select2" id="createdby" name='createdby' aria-placeholder="User">
+                                                <option value="">-- Select User --</option>
+                                                {% for usr in users %}
+                                                <option value="{{usr.id}}">{{usr.firstname}} {{usr.lastname}} </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                <!-- </div>
+                                <div class="row"> -->
+                                    <div class="col-sm-2">
+                                        <div class="form-group mb-0">
+                                            <button type="submit" class="btn btn-sm btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="panel-body card-view">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1xx" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Case Number</th>
+                                            <!-- <th>Freshdesk</th> -->
+                                            <th>User</th>
+                                            <th>Source</th>
+                                            <th>Source Number</th>
+                                            <th>Case Category</th>
+                                            <!-- <th>Customer Type</th>
+                                            <th>Product Type</th>
+                                            <th>Service Classification</th> -->
+                                            <th>Reporter Name</th>
+                                            <!-- <th>Reporter Gender</th> -->
+                                            <th>Reporter Location</th>
+                                            <th>Description</th>
+                                            <th>Status</th>
+                                            <th>Case Priority</th>
+                                            <th>Date Created</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="17" id="loading">
+                                                 
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody id="cases">
+                                        <!-- {% for case in cases %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{case.case_number }}</td>
+                                            <td>{{case.case_createdby.username}}</td>
+                                            <td>{{case.case_source.source_name}}</td>
+                                            <td>{{case.case_category}}</td>
+                                            <td>{{case.case_reporter.firstname}}</td>
+                                            <!-- <td>{{case.case_reporter.gender}}</td> -->
+                                            <!-- <td>{{case.case_reporter.location.villages}}</td> ->
+                                            <td class="truncate" style="max-width: 200px;display:block;">{{case.case_narrative}}</td>
+                                            <!-- <td>{{case.case_status_comment}}</td> ->
+                                            <td>{{priority_choices | getitem:case.case_priority}}</td>
+                                            <td>{{status_choices | getitem:case.case_status}}</td>
+                                            <td>{{case.case_createdon | date:'d-m-Y H:i:s'}}{{case.case_createdon}}</td>
+                                            <td class="text-center">
+                                                <!-- <button class="btn btn-danger btn-icon-anim btn-circle" title="Delete"><i class="icon-trash"></i></button> -->
+                                                <!-- <button class="btn btn-warning btn-icon-anim btn-circle" data-action="edit"  data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="{{case.id}}"  title="Edit"><i class="icon-pencil"></i></button> ->
+                                                <button class="btn btn-success btn-icon-anim btn-circle"  data-action="view" data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="{{case.id}}" title="View More"><i class="icon-eye"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %} -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal bs-view-case-lg pr-0" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-9 col-md-offset-3 modal-dialog-lg pr-0">
+            <div class="modal-content mr-0" style="min-height: 100vh;  border:none; border-radius: 0px;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Case Details</h5>
+                </div>
+                <div class="modal-body" id="view-case" style="padding:10px 0px;">
+                    
+                </div>
+            </div>
+        <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+        
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script>
+$(window).ready(function(){
+
+    const url = new URL(window.location.href);
+    // Use URLSearchParams to retrieve the parameter
+    const params = new URLSearchParams(url.search);
+    // Return the value or null if not found
+
+    var notif = params.get('notification',false)
+    if(notif){
+        //get notif case
+	$.ajax({"url":`/cases/comments/${notif}/`,method:"GET"}).done(function(response){
+	    $('.bs-view-case-lg').modal('show')
+	    loadform(response.case[0].id,'view')	
+	}).fail(function(response){
+		Swal.fire({
+			icon: 'error',
+			title: 'Error',
+			html: response.responseJSON.message
+		})
+	})
+    }
+
+    var src ='{{src}}' == 'false' ? false : '{{src}}'
+    
+    var kk =  $("#servicee").val()
+    $('.bs-view-case-lg').on('show.bs.modal', function (e) {
+        var r = e.relatedTarget
+        if(!$(r).data('caseid')) return
+
+        if($(r).data('action') == 'edit')   {
+            $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+            $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+        }else{
+            if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+            $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+        }
+	loadform($(r).data('caseid'),$(r).data('action'))
+    })
+
+    function loadform(caseid,action='view'){
+        $('#view-case').html('Loading..')
+        $('#view-case').load('/cases/' + caseid + '/' + action + '/',function(res,status){
+            if(status === 'success' && action == 'edit'){
+                
+                $('.location_field').change(function(){
+                    var dat = {}
+
+                    var name = $(this).attr('name')
+                    var prefix = name.split("_")[0]
+
+                    var listed = ['province','district','sector','cell','village']
+                    var level = name.split("_")[1]
+                    var ind = parseInt(listed.indexOf(level)) + 1
+                    dat['level'] = level
+
+                    if(level == 'province'){
+                        dat['provinces'] = $('#' + name).val()
+                    }
+
+                    if(level == 'district'){
+                        dat['provinces'] = $('#' + prefix + '_province').val()
+                        dat['districts'] = $('#' + prefix + '_district').val()
+                    }
+
+                    if(level == 'sector'){
+                        dat['provinces'] = $('#' + prefix + '_province').val()
+                        dat['districts'] = $('#' + prefix + '_district').val()
+                        dat['sectors'] = $('#' + prefix + '_sector').val()
+                    }
+
+                    if(level == 'cell'){
+                        dat['provinces'] = $('#' + prefix + '_province').val()
+                        dat['districts'] = $('#' + prefix + '_district').val()
+                        dat['sectors'] = $('#' + prefix + '_sector').val()
+                        dat['cells'] = $('#' + prefix + '_cell').val()
+                    }
+                    
+                    if(level == 'village'){
+                        dat['provinces'] = $('#' + prefix + '_province').val()
+                        dat['districts'] = $('#' + prefix + '_district').val()
+                        dat['sectors'] = $('#' + prefix + '_sector').val()
+                        dat['cells'] = $('#' + prefix + '_cell').val()
+                        dat['villages'] = $('#' + prefix + '_village').val()
+                    }
+                    
+                    var item = prefix + '_' + listed[ind]
+
+                    var ele_st = document.getElementById(item)
+                    $(ele_st).empty()
+                    $(ele_st).append('<option> -- Select -- </option>')
+
+                    $.ajax({"url":'/locations/',data:dat}).done(function(response){
+                        if(response.locations.length > 0){
+                            // var nn = item.split('_')[1]
+                            response.locations.forEach(element => {
+                                var option = document.createElement("option");
+
+                                // if(level == 'cell')
+                                //     option.value = element.id
+                                // else
+                                //     option.value = element[listed[ind] + 's']
+                                option.value = element[listed[ind] + 's']
+                                option.text = element[listed[ind] + 's']
+                                ele_st.appendChild(option);
+                            });
+                        }
+
+                    }).fail(function(response){
+                        Swal.fire({
+                            icon: 'error',
+                            title: response.statusText,
+                            html: response.responseJSON.message
+                        })
+                    })
+                })
+            }
+        })
+
+    }
+
+    
+    edit = false
+    // $('.bs-view-case-lg').on('shown.bs.modal', function (e) {
+    //     alert("SHOWN")
+    //     get_ccategories()
+    //     edit = true
+    //     fields = ['ticket_tage','issue_descriptione']
+    //     fl = 0
+    // })
+
+///*********************************CATEGORIES
+
+	// $("#service").on('change',function(e){
+	// 	kk = $(this).val()
+	// 	get_categories('ticket_tag',kk)
+	// });
+	// $("#ticket_tag").change(function(e){
+	// 	get_categories('issue_description',kk,$(this).val())
+	// });
+
+    // $(document).on('change','#servicee',function(e){
+    //     kk = $(this).val()
+	// 	get_ccategories('ticket_tage',kk)
+    // })
+
+    // $(document).on('change','#ticket_tage',function(e){
+	// 	get_ccategories('issue_descriptione',$("#servicee").val(),$(this).val())
+    // })
+
+    $("#case_category").change(function(e){
+		kk = $(this).val()
+		
+		if(kk == "")  return
+
+		if(parseInt(kk) == 86){
+			$('.suboptions').addClass('hidden')
+			$('.' + kk).removeClass('hidden')
+		}else{
+			$('.suboptions').addClass('hidden')
+		}
+
+		get_ccategories('case_subcategory',kk)
+	});
+
+	$('#case_subcategory').change(function(e){
+		var val = $(this).val()
+		$('.suboptions').addClass('hidden')
+		$('.' + val).removeClass('hidden')
+	})
+	
+    var next = ""
+    var elem = ""
+	function get_ccategories(sele='case_category',lev=false,leve=false){
+        
+        lev = lev !== false && lev !== true ? lev.toString():false
+
+		lev = lev && lev !== true ? lev : ""
+		leve = leve && leve !== true ? leve : ""
+        
+		$.ajax({"url":'/categories/list/',data:{'lev':lev,'leve':leve},method:"GET"}).done(function(response){
+            
+			var sel = document.getElementById(sele)	
+			var op = $(sel).find('option:first')
+			$(sel).empty()
+			$(sel).append(op)	
+			var objs = {'case_category':'categories','case_subcategory':'categories','sales_product_type':'categories','service':'categories','issue_description':'categories','case_subsubcategory':'categories','case_status':"case_status","case_priority":"priorities"}
+			
+			response[objs[sele]].forEach(element => {
+				var option = document.createElement("option");
+				option.value = element.id;
+				option.text = element.category_name;
+				sel.appendChild(option);
+			});
+if(sele) return false
+			/*var sel = document.getElementById(sele)	
+			var op = $(sel).find('option:first')
+			$(sel).empty()
+			$(sel).append(op)		
+            var val = $('input[name=val' + sele.slice(0,-1) +']').val()
+			response.forEach(element => {
+				var option = document.createElement("option");
+				option.value = element;
+				option.text = element;
+                if(val == element){
+                    option.selected = 'selected'
+
+                    if(fl == 0 ){
+                        next = element
+                        elem = ""
+                    }  
+                    else
+                        elem = element
+                }
+				sel.appendChild(option);
+			});
+            if(edit){
+                get_ccategories(fields[fl],next,elem)
+                fl++
+                if(fl == 2) edit = false
+            }*/
+		}).fail(function(response,resp){
+			swal({
+                type: 'error',
+                title: 'Error',
+                html: response.responseJSON.message
+            })
+		})
+	}
+
+///********************************************
+var i = 1
+page = false
+next = false
+var escalated = "{{escalated|default:0}}"
+
+function loaddata(p=false){
+    if(!page || p){
+        page = 1
+        $("#cases").html('')
+    }
+    
+    var str = page
+
+    if (src) str += '&src=' + src
+    str += escalated == 1 ? '&escalated=1':''
+    
+    if($('#caseid').val() != "")
+        str += '&caseid='+$('#caseid').val()
+
+    if($('#daterange').val() != "")
+        str += '&daterange='+$('#daterange').val()
+
+    if($('#casestatus').val() != "")
+        str += '&status='+$('#casestatus').val()
+
+    if($('#createdby') && $('#createdby').val()){
+        str += '&user='+$('#createdby').val()
+    }
+        
+
+    $.get("/api/cases/?page=" + str)
+    .done(function(response){
+        page++
+        if(response.next !== null) next = true; else next = false
+        
+        
+        response.results.forEach(function(item){
+            // var categories = ''
+            // item.case_category.forEach(function(item){
+            //     categories += `${item.category_name},`
+            // })
+
+            // var categories = ''
+            // item.case_category.forEach(function(item){
+            //     categories += `${item.category_name},`
+            // })
+            
+            var str = '<tr>\
+                                    <td>' + i + '.</td>\
+                                    <td>' + item.case_number + '</td>\
+                                    <td>' + item.case_createdby.firstname + ' ' + item.case_createdby.lastname + '</td>\
+                                    <td>' + item.case_source.source_name + '</td>\
+                                    <td>' + item.case_source_number + '</td>\
+                                    <td>' + item.case_category.category_name + '</td>\
+                                    <td>' + item.case_reporter.firstname + '  '+ item.case_reporter.lastname + '</td>\
+                                    <td>' + item.case_reporter.reporter_province + ' > '+ item.case_reporter.reporter_district + ' > '+ item.case_reporter.reporter_sector + '</td>\
+                                    <td class="truncate" style="max-width: 200px;display:block;">' + item.case_narrative + '</td>\
+                                    <td> ' + item.case_status.category_name + '</td>\
+                                    <td> ' + item.case_priority.category_name + '</td>\
+                                    <td>' + item.case_createdon + '</td>\
+                                    <td class="text-center">\
+                                        <button class="btn btn-success btn-icon-anim btn-circle"  data-action="view" data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="' + item.id + '" title="View More"><i class="icon-eye"></i></button>\
+                                        <button class="btn btn-warning btn-icon-anim btn-circle" data-action="edit"  data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="' + item.id + '"  title="Edit"><i class="icon-pencil"></i></button>\
+                                    </td>\
+                                </tr>'
+            $("#cases").append(str)
+            i++
+        })
+    }).fail(function(response){
+
+    })
+}
+
+loaddata()
+
+$('#casefilter').submit(function(e){
+    e.preventDefault()
+    loaddata(true)
+})
+
+$(window).scroll(function(){
+    if ($(window).scrollTop() == $(document).height()-$(window).height()){
+        if(next){
+            $("#loading").html("Loading more..")
+            loaddata()
+        }else{
+            $("#loading").html("End")
+        }
+    }
+});
+
+
+$(document).on('submit','#case-form-edit',function(e){
+			e.preventDefault()
+			if(!$(this).valid())
+				return false
+			else{
+				var btn = $(this).find("button[type=submit]")
+				btn.attr("disabled",true)
+			}
+
+			var frmData = new FormData(this)
+            
+			$.ajax({"url":"/cases/",method:"POST",data:frmData,processData: false,contentType: false,}).done(function(response){
+				Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    html: response.message
+                }).then(function(){
+                    window.location.reload()
+                })
+
+			}).fail(function(response){
+				btn.attr("disabled",false)
+				Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    html: response.responseJSON.message
+                })
+			})
+		});
+
+    if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+    }
+
+})
+</script>
+{% endblock %}

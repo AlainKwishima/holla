@@ -1,0 +1,520 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% load i18n %}
+{% block css %}
+<link href="{% static 'vendors/morris.js/morris.css' %}" rel="stylesheet" type="text/css"/>
+<style>
+    .dashcalls{
+		cursor: default;
+	}
+
+	.dash>div{
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+</style>
+{% endblock css %}
+{% block content %}
+				<!-- Row -->
+				<div class="row dash">
+					<!-- <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+						{% for cat in categories.choices %}
+						{{cat.id}}":{{cat.choices}}000<br /><br /><br /><br /><br /><br /><br />
+						{% endfor%}
+					</div> -->
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="total">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-yellow">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{calls.tcalls|add:outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Total Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-undo txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="answered">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-green">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{calls.answered | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Received Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-phone txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- <div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="missed">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-red">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-6 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{calls.missed | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block">Missed</span>
+												</div>
+												<div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-phone-missed txt-light data-right-rep-icon"></i>
+												</div>
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div> -->
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="abandoned">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-red">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">
+														{{calls.abandoned | default:0}}
+													</span></span>
+													<span class="weight-500 uppercase-font txt-light block">Abandoned Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-time txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="ooo">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-grey">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{calls.ooo | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block">OoO Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-flag txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!--div class="col-lg-1 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="ooo">
+						<div class="panel panel-default card-view pa-0">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-dark">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{calls.ooo | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block">Out of Office Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-flag txt-light data-right-rep-icon"></i>
+												</div> ->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div-->
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="total">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-blue">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{sla | default:0|floatformat:2}}</span>%</span>
+													<span class="weight-500 uppercase-font txt-light block font-13">SLA</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-undo txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-dark">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Outbound Total Calls</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
+												</div> -->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!--div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-blue">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Total Tickets</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
+												</div> ->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div-->
+					<!--div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-blue">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Closed Tickets</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
+												</div> ->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body pa-0">
+									<div class="sm-data-box bg-blue">
+										<div class="container-fluid">
+											<div class="row">
+												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
+													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
+													<span class="weight-500 uppercase-font txt-light block font-13">Ongoing Tickets</span>
+												</div>
+												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
+													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
+												</div> ->
+											</div>	
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div-->
+				</div>
+				<!-- Row -->
+				<div class="row pt-0 dash">
+					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+						<div class="panel panel-default card-view">
+							<div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Tickets per Province</h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body">
+									<div class="flot-container" style="height:200px">
+										<div id="flot_pie_chart" class="demo-placeholder"></div>
+									</div>
+									<!-- <canvas id="chart_7" height="191"></canvas> -->
+								</div>	
+							</div>
+						</div>
+						<div class="panel panel-default card-view">
+							<div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Ticket Per Status</h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body" style="min-height: 20.5vh;">
+									<div>
+										{% for category in practice %}
+										<span class="pull-left inline-block capitalize-font txt-dark">
+											{{category}}
+										</span>
+										<span class="label label-{{coll | getitem:forloop.counter}} pull-right">{{practice | getitem:category|percent:practice_t.tot}} %</span>
+										<div class="clearfix"></div>
+										{% if not forloop.last %}
+										<hr class="light-grey-hr row mt-10 mb-10"/>
+										{% endif %}
+										{% endfor %}
+										<div class="clearfix"></div>
+									</div>
+								</div>	
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+						
+						<div class="panel panel-default card-view">
+							<div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Tickets per Issue Category</h6>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body">
+									<div class="flot-container" style="height:200px">
+										<div id="flot_pie_chart_c" class="demo-placeholder"></div>
+									</div>
+									<!-- <canvas id="chart_7" height="191"></canvas> -->
+								</div>	
+							</div>
+						</div>
+						<div class="panel panel-default card-view" style="margin-top: -6px;min-height: 160px;">
+								<!-- <div class="panel-heading">
+										<div class="pull-left">
+												<h6 class="panel-title txt-dark">Labels</h6>
+										</div>
+										<div class="clearfix"></div>
+								</div> -->
+								<div class="panel-wrapper collapse in">
+										<div class="panel-body" style="min-height: 20.5vh;">
+												<div id="product_type_legend">
+												</div>
+										</div>
+								</div>
+						</div>
+						<!--div class="panel panel-default card-view">
+							<div class="panel-wrapper collapse in">
+                                <div class="panel-body sm-data-box-1">
+									<span class="uppercase-font weight-500 font-14 block text-center txt-dark">{% translate "QA Result" %}</span>	
+									<div class="cus-sat-stat weight-500 txt-success text-center mt-5">
+										<span class="counter-anim">{{qavg|floatformat:2 | default:0	}}</span><span>%</span>
+									</div>
+									<div class="progress-anim mt-10">
+										<div class="progress">
+											<div class="progress-bar progress-bar-success wow animated progress-animated" role="progressbar" aria-valuenow="93.12" aria-valuemin="0" aria-valuemax="100"></div>
+										</div>
+									</div>
+									<!--ul class="flex-stat mt-5">
+										<li>
+											<span class="block">Last Month</span>
+											<span class="block txt-dark weight-500 font-15">{{yqavg|floatformat:2 | default:0}}</span>
+										</li>
+										<li>
+											<span class="block">This Month</span>
+											<span class="block txt-dark weight-500 font-15">{{qdiff|floatformat:2}}</span>
+										</li>
+										<li>
+											<span class="block">Trend</span>
+											<span class="block">
+												{% if qdiff > 0 %}
+												<i class="zmdi zmdi-trending-up txt-success font-20"></i>
+												{% elif qdiff == 0 %}
+												<i class="zmdi zmdi-trending-flat txt-primary font-20"></i>
+												{% else %}
+												<i class="zmdi zmdi-trending-down txt-danger font-20"></i>
+												{% endif %}
+
+											</span>
+										</li>
+									</ul--
+								</div>
+                            </div>
+                        </div-->
+					</div>
+					<div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
+						
+						<div class="panel panel-default card-view" style="min-height: 64vh;">
+							<div class="panel-heading">
+								<div class="pull-left">
+									<h6 class="panel-title txt-dark">Hourly Call Distribution</h6>
+								</div>
+								<div class="pull-right">
+										<!-- <span class="no-margin-switcher">
+											<input type="checkbox" id="morris_switch"  class="js-switch" data-color="#ea6c41" data-secondary-color="#177ec1" data-size="small"/>                                                                      
+										</span> -->
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<div class="panel-wrapper collapse in">
+								<div class="panel-body">
+									<div id="morris_extra_line_chart" class="morris-chart"></div>
+								</div>
+							</div>
+						</div>
+                    </div>
+				</div>
+				<!-- /Row -->
+			{% endblock content %}
+			{% block scripts %}
+			
+			<!-- ChartJS JavaScript -->
+			<script src="{% static 'vendors/chart.js/dist/Chart.min.js' %}"></script>
+			
+			<!-- Morris Charts JavaScript -->
+			<script src="{% static 'vendors/raphael/raphael.min.js' %}"></script>
+			<script src="{% static 'vendors/morris.js/morris.min.js' %}"></script>
+			<!-- Flot Charts JavaScript -->
+			<script src="{%static 'vendors/jquery.flot/excanvas.min.js' %}"></script>
+			<script src="{%static 'vendors/jquery.flot/jquery.flot.js' %}"></script>
+			<script src="{%static 'vendors/jquery.flot/jquery.flot.pie.js' %}"></script>
+			<script src="{%static 'vendors/jquery.flot/jquery.flot.resize.js' %}"></script>
+			<script>
+				var d = {{product_type | safe}}
+				var dc = {{customer_type | safe}}
+				/*
+				if( $('#chart_6').length > 0 ){
+					var ctx6 = document.getElementById("chart_6").getContext("2d");
+					var data6 = {
+						labels: Object.keys(d),
+					datasets: [
+						{
+							data: Object.values(d),
+							backgroundColor: [
+								"#0f4fa8",
+								"#09a275",
+								"#f2b701",
+							],
+							hoverBackgroundColor: [
+								"#0f4fa8",
+								"#09a275",
+								"#f2b701",
+							]
+						}]
+					};
+					
+					var pieChart  = new Chart(ctx6,{
+						type: 'pie',
+						data: data6,
+						options: {
+							animation: {
+								duration:	3000
+							},
+							responsive: true,
+							maintainAspectRatio:false,
+							legend: {
+								display:false
+							},
+							tooltip: {
+								backgroundColor:'rgba(33,33,33,1)',
+								cornerRadius:0,
+								footerFontFamily:"'Roboto'"
+							},
+							elements: {
+								arc: {
+									borderWidth: 0
+								}
+							}
+						}
+					});
+				}*/
+				
+				/*var d = {{status | safe}}
+				if( $('#chart_7').length > 0 ){
+					var ctx7 = document.getElementById("chart_7").getContext("2d");
+					var data7 = {
+						labels: Object.keys(d),
+					datasets: [
+						{
+							data: Object.values(d),
+							backgroundColor: [
+								"#0f4fa8",
+								"#09a275",
+								"#f2b701",
+							],
+							hoverBackgroundColor: [
+								"#0f4fa8",
+								"#09a275",
+								"#f2b701",
+							]
+						}]
+					};
+					
+					var pieChart  = new Chart(ctx7,{
+						type: 'pie',
+						data: data7,
+						options: {
+							animation: {
+								duration:	3000
+							},
+							responsive: true,
+							maintainAspectRatio:false,
+							legend: {
+								display:false
+							},
+							tooltip: {
+								backgroundColor:'rgba(33,33,33,1)',
+								cornerRadius:0,
+								footerFontFamily:"'Roboto'"
+							},
+							elements: {
+								arc: {
+									borderWidth: 0
+								}
+							}
+						}
+					});
+				}*/
+
+				var linedata = {{hourly| safe}}
+				var dataNew = [] /* {{weekly | safe}}*/
+
+				$(".dashcalls").click(function(){
+					var ln = $(this).data('calls')
+					ln = ln == "" ? ln : ln + "/"
+					window.location.href = '/calls/' + ln
+				})
+			</script>
+			<script src="{% static 'dist/js/dashboard-data.js' %}"></script>
+			{% endblock scripts %}

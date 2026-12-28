@@ -1,0 +1,217 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view mt-5">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3 pull-right">
+                                                    <span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio><br><span class="label label-danger hidden" style="font-size:10px;" id="audiomsg">Loading audio..</span></span>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>User</th>
+                                            <th>Source</th>
+                                            <th>Case Category</th>
+                                            <th>Reporter Name</th>
+                                            <th>Narrative</th>
+                                            <th>Disposition</th>
+                                            <th>Date Created</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>User</th>
+                                            <th>Source</th>
+                                            <th>Case Category</th>
+                                            <th>Reporter Name</th>
+                                            <th>Narrative</th>
+                                            <th>Disposition</th>
+                                            <th>Date Created</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for case in cases %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{case.case_createdby.username}}</td>
+                                            <td>{% if case.case_details.case_source == '1' %} Walkin {% elif case.case_details.case_source == '2' %}Call{% else %}{% endif %}</td>
+                                            <td>{{case.case_details.cf_category}}</td>
+                                            <td>{{case.case_details.reporter_fname}} {{case.case_details.reporter_othername}}</td>
+                                            <td class="truncate" style="max-width: 200px;display:block;">{{case.case_details.case_narrative}}</td>
+                                            <td>
+                                                {% with dispositions="DISPOSITIONS"|choices %}
+                                                {{dispositions|getitem:case.case_disposition}}
+                                                {% endwith %}
+                                            </td>
+                                            <td>{{case.case_createdon}}</td>
+                                            <td class="text-center">
+                                                {% if case.case_details.case_source == '2' %}
+                                                <button class="btn btn-success btn-icon-anim btn-circle audiolisten" data-callid="{{case.case_call.id}}"  data-phone="{{case.case_call.src}}" data-caseid="{{case.id}}" title="Listen More"><i class="glyphicon glyphicon-volume-up"></i></button>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script>
+
+var services = []
+///date picker
+if($('.input-daterange-datepicker')){
+    $('.input-daterange-datepicker').daterangepicker({
+        buttonClasses: ['btn', 'btn-sm'],
+                applyClass: 'btn-info',
+                cancelClass: 'btn-default'
+        });
+        $('.input-daterange-timepicker').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 1,
+            timePicker24Hour: true,
+            timePickerSeconds: false,
+            buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default',
+            startDate: moment().startOf('day'),
+            endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+            locale : {
+            format : 'DD/MM/YYYY HH:mm'
+        }
+        });
+}
+
+$('.audiolisten').click(function(e){
+    var clid = $(this).data('callid')
+    var phone = $(this).data('phone')
+    var qaudio = document.getElementById("qaaudio")
+
+    fetch(`/calls/audio/${clid}/`)
+    .then(response => response.blob())
+    .then(blob => {
+        const audioUrl = URL.createObjectURL(blob);
+        qaudio.src = audioUrl;
+        qaudio.play();
+        $("#daudio").remove()
+        $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + phone + '.wav" ><i class="fa fa-download" title="Download"></i></a>')  
+    })
+    .catch(error =>{
+        console.error("Error loading audio:", error);
+        // $("#audiomsg").removeClass("hidden")
+        // $("#daudio").after('<span id="audiomsg" class="text text-danger">Failed to load audio file.</span>')
+        
+        Swal.fire({
+            title: "Error",
+            text: "Failed to load audio file.",
+            icon: "error",
+            button: "OK",
+        });
+    });
+    
+    // var qaudio = document.getElementById("qaaudio")
+    // var path = qaudio.getAttribute("data-fl")
+    // $.ajax({"url":'/calls/file/' + clid +'/'}).done(function(response){
+    //     if(response == 0 || response == '0'){
+    //         $("#audiomsg").text("No audio recording found.")
+            
+    //         qaudio.src = ""
+    //         return false
+    //     }
+
+    //     if($("#audiomsg").hasClass("hidden"))$("#audiomsg").removeClass("hidden")
+    //     $("#audiomsg").addClass("hidden")
+    //     qaudio.src = path + response
+    //     qaudio.play()
+    // }).fail(function(response,resp){
+        
+    //     swal({
+    //         title: response.statusText,
+    //         text: "Error in getting recording, try again",
+    //         type: 'error'
+    //     });
+    // })
+})
+
+</script>
+{% endblock %}

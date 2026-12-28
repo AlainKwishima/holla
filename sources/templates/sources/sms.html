@@ -1,0 +1,170 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="holla-inbox-page holla-inbox-sms">
+	<header class="holla-inbox-heading">
+		<div>
+			<p class="holla-eyebrow">CUSTOMER MESSAGING</p>
+			<h1>SMS inbox</h1>
+			<p class="holla-inbox-subtitle">Review conversations and reply from one place.</p>
+		</div>
+		<button type="button" class="btn btn-primary holla-new-conversation" id="newContact" aria-label="Start an SMS conversation">
+			<i class="zmdi zmdi-plus" aria-hidden="true"></i><span>New conversation</span>
+		</button>
+	</header>
+	<section class="holla-inbox card-view chat-for-widgets-1" aria-label="SMS conversations">
+		<aside class="holla-conversation-list chat-box-wrap">
+			<div class="holla-list-heading"><div><h2>Conversations</h2><span>{{ message_contact_count }} {% if message_contact_count == 1 %}conversation{% else %}conversations{% endif %}</span></div></div>
+			<label class="holla-search" for="conversationSearch"><i class="zmdi zmdi-search" aria-hidden="true"></i><span class="sr-only">Search conversations</span><input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off"></label>
+			<div class="holla-conversation-scroll" id="chat-body">
+				{% if message_contact_count > 0 %}
+					{% for sms in message_contacts %}
+					<a class="holla-conversation-item{% if forloop.first %} is-active{% endif %}" href="javascript:void(0)" data-contact="{{ sms.sms_phone }}" onclick="contactSelect({{ sms.sms_phone }})">
+						<span class="holla-avatar" aria-hidden="true">{{ sms.sms_phone|slice:":1" }}</span>
+						<span class="holla-conversation-copy"><strong>{{ sms.sms_phone }}</strong><span>{{ sms.sms_text|default:"No message preview"|truncatechars:52 }}</span></span>
+					</a>
+					{% endfor %}
+				{% else %}
+					<div class="holla-list-empty"><span class="holla-empty-icon"><i class="zmdi zmdi-comments-o" aria-hidden="true"></i></span><strong>No conversations yet</strong><span>Start a conversation to see it here.</span></div>
+				{% endif %}
+				<p class="holla-search-empty" hidden>No conversations match your search.</p>
+			</div>
+		</aside>
+		<section class="holla-thread recent-chat-box-wrap" aria-label="Conversation thread">
+			<header class="holla-thread-heading">
+				<a class="holla-mobile-back" href="{% url 'sources' %}" aria-label="Back to messaging"><i class="zmdi zmdi-chevron-left" aria-hidden="true"></i></a>
+				<span class="holla-avatar holla-thread-avatar" aria-hidden="true">{{ contact.sms_phone|default:"S"|slice:":1" }}</span>
+				<div class="holla-thread-identity"><strong id="currentPhone">{{ contact.sms_phone|default:"Choose a conversation" }}</strong><span>SMS</span></div>
+				<input type="hidden" value="{{ contact.sms_phone|default:'' }}" id="receipient" name="receipient">
+				<button type="button" class="btn btn-default holla-thread-action" id="newContactFromThread" aria-label="Start a new SMS conversation" title="New conversation"><i class="zmdi zmdi-plus" aria-hidden="true"></i></button>
+			</header>
+			<div class="holla-thread-messages chat-content" aria-live="polite" aria-relevant="additions text">
+				<ul class="chatapp-chat-nicescroll-bar holla-message-list"></ul>
+				{% if not message_contact_count %}<div class="holla-thread-empty"><span class="holla-empty-icon"><i class="zmdi zmdi-comment-text" aria-hidden="true"></i></span><h2>Your conversations will appear here</h2><p>Select a conversation from the list or start a new one.</p></div>{% endif %}
+			</div>
+			<footer class="holla-composer">
+				<label class="sr-only" for="input_msg_send_chatapp">Write an SMS message</label>
+				<input type="text" id="input_msg_send_chatapp" name="send-msg" class="input-msg-send form-control" placeholder="Write a message…" autocomplete="off">
+				{% csrf_token %}
+				<span class="holla-composer-hint">Press Enter to send</span>
+			</footer>
+		</section>
+	</section>
+</div>
+
+
+<div class="modal fade newContactModal" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+    <div class="col-md-5 col-sm-5 col-md-offset-7 modal-dialog-sm pr-0">
+        <div class="modal-content mr-0" style="border-radius: 0px;">
+            <div class="modal-header modal-default">
+				New Contact
+            </div>
+            <div class="modal-body" style="min-height: 40.6vh;">
+				<form method="POST" id="frmContact">
+					{% csrf_token %}
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="control-label mb-5">First Name</label>
+								<input type="text" name="contact_fname" class="form-control" placeholder="First Name">
+							</div>
+						</div>
+						<!--/span-->
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="control-label mb-5">Last Name</label>
+								<input type="text" name="contact_lname" class="form-control" placeholder="Last Name">
+							</div>
+						</div>
+						<!--/span-->
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="control-label mb-5">Phone Number</label>
+								<input type="text" id="contact_phone" name="contact_phone" class="form-control" placeholder="Phone Number">
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="control-label mb-5">Email</label>
+								<input type="text" id="contact_email" name="contact_email" class="form-control" placeholder="Email">
+							</div>
+						</div>
+						<!--/span-->
+					</div>
+					<!-- /Row -->               
+					<hr />            
+					<div class="col-sm-12 col-lg-12">
+						<div class="actions pull-right">
+							<button type="reset" class="btn btn-default">Cancel</button>
+							<button type="submit" class="btn btn-success">Submit</button>
+						</div>
+					</div>
+				</form>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+{%endblock content %}
+{% block scripts %}
+<script>
+function contactSelect(contact) {
+    $('#receipient').val(contact);
+    $('#currentPhone').text(contact);
+    $('.holla-thread-empty').hide();
+    $('.holla-conversation-item').removeClass('is-active').filter('[data-contact="' + contact + '"]').addClass('is-active');
+    getTexts(contact);
+}
+$('#conversationSearch').on('input', function () {
+    var query = $(this).val().trim().toLowerCase(), visible = 0;
+    $('.holla-conversation-item').each(function () {
+        var match = $(this).text().toLowerCase().indexOf(query) !== -1;
+        $(this).toggle(match);
+        if (match) visible++;
+    });
+    $('.holla-search-empty').prop('hidden', !query || visible > 0);
+});
+$('#newContact, #newContactFromThread').on('click', function () {
+    Swal.fire({
+        title: 'Start an SMS conversation',
+        input: 'tel',
+        inputLabel: 'Phone number',
+        inputPlaceholder: 'Enter a phone number',
+        inputClass: 'form-control',
+        showCancelButton: true,
+        confirmButtonText: 'Open conversation',
+        inputValidator: function (value) { return /^\+?\d{7,15}$/.test((value || '').trim()) ? undefined : 'Enter a phone number with 7 to 15 digits.'; }
+    }).then(function (result) {
+        if (result.isConfirmed && result.value) contactSelect(result.value.trim());
+    });
+});
+function getTexts(contact) {
+    if (!contact) return;
+    var status = ['DRAFT', 'SENT', 'QUEUED', 'SENDING FAILED', 'QUEUED', 'DELIVERED'];
+    var $messages = $('.holla-message-list').empty();
+    $.get('{% url "sms" %}' + encodeURIComponent(contact) + '/').done(function (response) {
+        response.messages.forEach(function (message) {
+            var outgoing = message.sms_direction !== 'INBOX';
+            var $item = $('<li>').addClass(outgoing ? 'self' : 'friend');
+            var $wrap = $('<div>').addClass(outgoing ? 'self-msg-wrap' : 'friend-msg-wrap');
+            var $bubble = $('<div>').addClass('msg').append($('<p>').text(message.sms_text || ''));
+            var $meta = $('<div>').addClass('msg-per-detail text-right');
+            $meta.append($('<span>').addClass('msg-time txt-grey').text(message.sms_schedule_date || ''));
+            if (outgoing) $meta.append($('<span>').addClass('msg-time txt-grey').text(' ' + (status[message.sms_status] || message.sms_status || '')));
+            $bubble.append($meta);
+            $wrap.append($bubble);
+            $item.append($wrap);
+            $messages.append($item);
+        });
+        var $thread = $('.holla-thread-messages');
+        $thread.scrollTop($thread[0].scrollHeight);
+    }).fail(function () {
+        $messages.empty().append($('<li>').addClass('holla-load-error').text('Messages could not be loaded. Try selecting this conversation again.'));
+    });
+}
+getTexts('{{ contact.sms_phone|default:"" }}');
+</script>
+{% endblock scripts %}

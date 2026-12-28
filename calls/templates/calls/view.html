@@ -1,0 +1,114 @@
+{% load netags %}
+	<!-- Row -->
+	<div class="row" id="qareport">
+		<div class="col-md-12 col-md-offset-1" style="margin: 0px;">
+			<div class="panel panel-default card-view">
+				<div class="panel-wrapper collapse in">
+					<div class="panel-body">
+						<div class="row">
+							<div class="col-xs-4">
+								<span class="txt-dark head-font inline-block capitalize-font mb-5">Total Score</span>
+								<address class="mb-15">
+									{{results.total}}/{{results.max}}
+								</address>
+							</div>
+							<div class="col-xs-4">
+								<span class="txt-dark head-font inline-block capitalize-font mb-5">Percentage Score</span>
+								<address class="mb-15">
+									{{results.total|percent:results.max}}
+								</address>
+							</div>
+							<div class="col-xs-4 text-right">
+								<!-- <span class="txt-dark head-font inline-block capitalize-font mb-5">Ticket</span> -->
+								<address class="mb-15">
+									<span class="address-head mb-5">Done By: {{qa.result_by.username}}</span>
+									<abbr title="Phone">Date:</abbr>{{qa.result_date}}
+								</address>
+							</div>
+						</div>
+						<hr />
+						<div class="row">
+							<div class="col-md-3 col-sm-12">
+								<fieldset>
+									<legend>Comments</legend>
+												<hr />
+									
+									<div class="chatapp-nicescroll-bar">
+										<ul class="chat-list-wrap">
+											{% for comment in qa.result_comments %}
+											<li>
+												<div class="friend-msg-wrap">
+													<div class="msg  {% if request.user.username == comment.username %} text-right txt-warning {% else %} txt-primary {% endif %}">
+														<p>{{comment.comment}}</p>
+														<div class="msg-per-detail">
+															<span class="msg-time txt-grey"><small><i>{{comment.username}} {% if request.user.username == comment.username %} (You){% endif %}</i></small></span>
+														</div>
+													</div>
+													<div class="clearfix"></div>
+												</div>
+											</li>
+											{% endfor %}
+										</ul>
+									</div>
+
+									<div class="form-group">
+										<textarea class="form-control" id="review_comment" rows="5"></textarea><br />
+										<input type="hidden" id="result_id" value="{{qa.id}}" />
+										<button type="button" class="btn btn-primary btn-block" onclick="addComment()">Send Comment</button>
+									</div>
+
+								</fieldset>
+							</div>
+							<div class="col-md-9 col-sm-12">
+								<div class="invoice-bill-table">
+									<div class="table-responsive">
+										<table class="table table-hover">
+											<tbody>
+												{% for section in sections %}
+												<tr class="txt-dark">
+													<th><u>{{section.field_name}}</u></th>
+													<td class="txt-dark">Max: {{section.field_max}}</td>
+												</tr>
+												{% with result=results|getitem:section.id %}
+												{% for field in result.fields %}
+												{% if field.type == 'Textbox' %}
+												<tr>
+													<th colspan="2">{{field.field_name}}</th>
+												</tr>
+												<tr>
+													<td class="txt-dark" colspan="2">{{field.answer}}</td>
+												</tr>
+												{% else %}
+												<tr>
+													<th>{{field.field_name}}</th>
+													<td class="txt-dark">{{field.answer}}/{{field.field_max}}</td>
+												</tr>
+												{% endif %}
+												{% endfor %}
+												{% endwith %}
+												{% endfor %}
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+							</div>
+						</div>
+						
+						<div class="invoice-bill-table printqa">
+							<div class="pull-right">
+								<!-- <button type="submit" class="btn btn-primary mr-10">
+									Edit 
+								</button> -->
+								<button type="button" class="btn btn-success btn-outline btn-icon left-icon" onclick="printqa()"> 
+									<i class="fa fa-print"></i><span> Print</span> 
+								</button>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- /Row -->

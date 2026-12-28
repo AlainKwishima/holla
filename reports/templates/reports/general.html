@@ -1,0 +1,423 @@
+        {% extends 'main/base.html' %}
+        {% load static %}
+        {% load netags %}
+        {% block css %}
+        <link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+        <!-- Bootstrap Datetimepicker CSS -->
+        <link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+        <!-- Bootstrap Daterangepicker CSS -->
+        <link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+
+        {% endblock css %}
+        {% block content %}  
+
+            <!-- Row -->
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="panel panel-default card-view">
+                        <div class="panel-heading mb-10">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-dark">{{title}}</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                            
+                        <!-- Row -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="panel panel-default card-view">
+                                    <div class="panel-heading">
+                                        <div class="pull-left">
+                                            <h6 class="panel-title txt-dark">Filter Parameters </h6>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                    <div class="panel-wrapper collapse in">
+                                        <div class="panel-body">
+                                            <div class="form-wrap mt-10">
+                                                <form>
+                                                    <div class="row">
+                                                        <div class="col-lg-3">
+                                                            <div class="form-group mb-0">
+                                                                <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="date" value="{{fldate}}"/>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group mb-0">
+                                                                <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <hr />
+                                                    <div class="col-md-12">
+                                                        <h6>Filter Details</h6>
+                                                        <address><strong>Start: </strong> 20-01-2026</address>
+                                                        <address><strong>End: </strong> 20-01-2026</address>
+                                                        <address><strong>Total Call Time: </strong> 254</address>
+                                                        <address><strong>Period: </strong> 12 Days</address>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /Row -->
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col-sm-4 col-xs-6">
+                                        <table id="datable_3x" class="table table-bordered table-hover display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>Answertime</th>
+                                                        <th>Calls</th>
+                                                        <th>%</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-center">
+                                                <tr>
+                                                    <td>
+                                                        Within 10 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_10}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <!-- <tr>
+                                                    <td>
+                                                        Within 15 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_15}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr> -->
+                                                <tr>
+                                                    <td>
+                                                        Within 20 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_20}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Within 30 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_30}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Within 40 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_40}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Within 50 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_50}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Within 60 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_60}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <!-- <tr>
+                                                    <td>
+                                                        Within 70 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_70}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr> -->
+                                                <tr>
+                                                    <td>
+                                                        Within 300 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_300}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Above 300 Seconds
+                                                    </td>
+                                                    <td>
+                                                        {{threshold.trh_301}}
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-sm-4 col-xs-6">
+                                        <table id="datable_3x" class="table table-bordered table-hover display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Calls</th>
+                                                        <th>%</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-center">
+                                                <tr>
+                                                    <td>
+                                                        Answered Calls
+                                                    </td>
+                                                    <td>
+                                                        {{status.answered}}
+                                                    </td>
+                                                    <td>
+                                                        {{status.answered|percent:status.total}}%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Unanswered Calls
+                                                    </td>
+                                                    <td>
+                                                        {{status.unanswered}}
+                                                    </td>
+                                                    <td>
+                                                        {{status.unanswered|percent:status.total}}%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Total Calls
+                                                    </td>
+                                                    <td>
+                                                        {{status.total}}
+                                                    </td>
+                                                    <td>
+                                                        {{status.total|percent:status.total}}%
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-sm-4 col-xs-6">
+                                        <table id="datable_3x" class="table table-bordered table-hover display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>Hangup Cause</th>
+                                                        <th>Calls</th>
+                                                        <th>%</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-center">
+                                                <tr>
+                                                    <td>
+                                                        Agent Hangup
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Caller Hangup
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Transfer Hangup
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Unanswered Calls
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-sm-8 col-xs-6">
+                                        <table id="datable_3x" class="table table-bordered table-hover display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Total</th>
+                                                        <th>Maximum</th>
+                                                        <th>Average</th>
+                                                        <th>Minimum</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-center">
+                                                <tr>
+                                                    <td>
+                                                        Ringtime
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.total_ring|default:"0"}}
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.max_ring|default:"0"}}
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.avg_ring|default:"0"}}
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.min_ring|default:"0"}}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Calltime
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.total_call|default:"0"|floatformat:2}}
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.max_call|default:"0"|floatformat:2}}
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.avg_call|default:"0"|floatformat:2}}
+                                                        
+                                                    </td>
+                                                    <td>
+                                                        {{calltimes.min_call|default:"0"|floatformat:2}}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+        {%endblock content %}
+        {% block scripts %}
+        <!-- Data table JavaScript -->
+        {% include 'main/common/datatables.html' %}
+        <!-- Form Advance Init JavaScript -->
+
+        <!-- Bootstrap Datetimepicker JavaScript -->
+        <script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+        
+        <!-- Bootstrap Daterangepicker JavaScript -->
+        <script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+        <script>
+
+        $('.bs-view-case-lg').on('show.bs.modal', function (e) {
+            var r = e.relatedTarget
+            if($(r).data('action') == 'edit')   {
+                $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+                $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+            }else{
+                if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+                $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+            }
+            $('#view-case').html('Locading..')
+            $('#view-case').load('/cases/' + $(r).data('caseid') + '/' + $(r).data('action') + '/')
+        })
+
+
+        ///date picker
+        // if($('.input-daterange-datepicker')){
+        //         $('.input-daterange-timepicker').datetimepicker(
+        //             {format : 'YYYY-MM-DD',maxDate:moment().startOf('day')}).on('dp.show', function() {
+        //         if($(this).data("DateTimePicker").date() === null)
+        //             $(this).data("DateTimePicker").date(moment());
+        //     }); //.val(moment().startOf('day'))
+        //     }
+
+        
+    ///date picker
+    if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default'
+        });
+
+		$('.input-daterange-timepicker').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 1,
+            timePicker24Hour: true,
+            timePickerSeconds: false,
+            buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default',
+            startDate: moment().startOf('day'),
+            endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+            locale : {
+            format : 'DD/MM/YYYY HH:mm'
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 col-md-offset-2">
+        <div class="panel panel-default card-view">
+            <div class="panel-heading">
+                <h3 class="panel-title">{{ role.role_name }}</h3>
+                {% if request.user.is_admin %}
+                <a class="btn btn-primary btn-sm pull-right" href="{% url 'editrole' role.id %}">Edit Role</a>
+                {% endif %}
+                <div class="clearfix"></div>
+            </div>
+            <div class="panel-body">
+                <p>{{ role.role_description|default:'No description provided.' }}</p>
+                <h4>Active users</h4>
+                <ul>
+                    {% for user in users %}<li>{{ user.username }}</li>{% empty %}<li>No active users have this role.</li>{% endfor %}
+                </ul>
+                <a href="{% url 'roles' %}">Back to roles</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

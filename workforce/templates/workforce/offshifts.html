@@ -1,0 +1,160 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% load i18n %}
+{% block css %}
+<style>
+    .bootstrap-tagsinput input{
+        display: none;
+    }
+    .bootstrap-tagsinput{
+        border:none !important;
+    }
+</style>
+<!-- Calendar CSS -->
+<link href="{% static 'vendors/fullcalendar/dist/fullcalendar.css' %}" rel="stylesheet" type="text/css"/>
+<!-- bootstrap-tagsinput CSS -->
+<!-- <link href="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.css' %}" rel="stylesheet" type="text/css"/> -->
+
+{% endblock css %}
+{% block content %}  
+<!-- Row -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="panel panel-default card-view">
+            <div class="panel-heading">
+                <div class="pull-left">
+                    <h6 class="panel-title txt-dark">Schedules</h6>
+                </div>
+                <span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New Shift</button></span>
+                <div class="clearfix"></div>
+            </div>
+            <div class="panel-wrapper collapse in">
+                <div class="panel-body">
+                    <div class="table-wrap">
+                        <div class="table-responsive">
+                            <table id="datable_3" class="table table-hover table-bordered display mb-30" >
+                                <thead>
+                                    <tr>
+                                        <th style="width: 3%;">#</th>
+                                        <th style="width: 30%;">Days</th>
+                                        <th>Off Days</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for usr in users %}
+                                    <tr>
+                                        <td>{{forloop.counter}}.</td>
+                                        <td>{{usr.firstname}}&nbsp;{{usr.lastname}}</td>
+                                        <th data-usr="{{usr.id}}">
+                                            {% for dat in days %}
+                                            <div class="checkbox inline-block">
+                                                <input id="checkbox_{{dat}}_{{usr.id}}" value="{{dat}}" {% if dat in usr.offdays %} checked {% endif %} name="weekday_{{dat}}_{{usr.id}}" type="checkbox">
+                                                <label for="checkbox_{{dat}}_{{usr.id}}">
+                                                    {{dat}}
+                                                </label>
+                                            </div>
+                                             
+                                            {% endfor %}
+                                        </th>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>	
+                </div>	
+            </div>	
+        </div>	
+    </div>
+</div>
+<!-- /Row -->
+
+
+    <!-- sample modal content -->
+    <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog modal-lg col-md-offset-3">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">Create New Shift</h5>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="row">
+                        <div class="col-sm-12 col-xs-12">
+                            <div class="form-wrap">
+                                
+                                <form method="POST" action="">
+                                    <div class="row">
+                                    {% csrf_token %}
+                                    <div class="form-group col-md-6">
+                                        <label class="control-label mb-10" for="id_day">{% translate "Select Agent" %}</label>
+                                        <div class="input-group">
+                                            <div class="input-group-addon"><i class="icon-lock"></i></div>
+                                            <select class="form-control" id="id_day" name="weekday" required>
+                                                <option value="">-- {% translate "Select Agent" %} --</option>
+                                                {% for usr in users %}
+                                                <option value="{{usr.id}}">{{usr.firstname}}&nbsp;{{usr.lastname}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="control-label mb-10" for="id_day">{% translate "Day of Week" %}</label>
+                                        <div class="input-group">
+                                            <div class="input-group-addon"><i class="icon-lock"></i></div>
+                                            <select class="form-control" onchange="dchange(this)" id="id_day" name="weekday" required>
+                                                <option value="">-- {% translate "Select Day" %} --</option>
+                                                {% for d in days %}
+                                                <option value="{{d}}">{{d}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="control-label mb-10" for="id_day">{% translate "Select Shift" %}</label>
+                                        <div class="input-group" id="offshifts">
+                                        </div>
+                                    </div>
+                                </div>
+                                    <button type="submit" class="btn btn-success mr-10">Submit</button>
+                                    <button type="reset" class="btn btn-default">Cancel</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+{%endblock content %}
+{% block scripts %}
+{% include 'main/common/datatables.html' %}
+
+<!-- Bootstrap Tagsinput JavaScript ->
+<script src="{% static 'vendors/bootstrap-tagsinput/dist/bootstrap-tagsinput.min.js' %}"></script>
+<!-- Calender JavaScripts -->
+<script>
+    // var shifts = {{shifts|safe}}
+    $('input[type="checkbox"]').on('change',function(){
+        var action = 0
+        if($(this).prop('checked')){
+            action=1
+        }
+        $.post("",{"action":action,"day":$(this).val(),"usr":$(this).parent('div').parent('th').data('usr'),"csrfmiddlewaretoken":"{{csrf_token}}"}).done(function(response){
+            Swal.fire({icon:'success',title:"Success",text:response.message})
+        })
+        .fail(function(response){
+            Swal.fire({icon:'error',title:"Error",text:response.message})
+        })
+    })
+
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+from django.urls import path,include,re_path
+from reports import views
+
+urlpatterns = [
+    path('',views.index,name='reports'),
+    path('lists/cases/',views.cases,name='list_cases'),
+    path('general/',views.general,name='general_report'),
+    path('cases/escalated/',views.escalated,name='escalated_cases'),
+    path('agent-statistics/',views.agent_statistics,name='agent_statistics'),
+    path('daily-statistics/',views.daily_statistics,name='daily_statistics'),
+    path('hourly-statistics/',views.hourly_statistics,name='hourly_statistics'),
+    path('weekday-statistics/',views.weekday_statistics,name='weekday_statistics'),
+    path('cdr-details/',views.cdr_details,name='cdr_details'),
+    path('lists/calls/',views.calls,name='list_calls'),
+    path('lists/ivr/',views.ivr_list,name='list_ivr'),
+    path('lists/calls/json/',views.call_list,name='list_calls_view'),
+    path('lists/cases/json/',views.case_list,name='list_cases_view'),
+    path('cases/pivot/',views.cases_pivot,name='stat_cases'),
+    path('calls/pivot/',views.calls_pivot,name='stat_calls_pivot'),
+    path('calls/pivot/<str:json>/',views.calls_pivot,name='stat_calls_json'),
+    path('cases/pivot/',views.cases_pivot,name='stat_cases_pivot'),
+    path('cases/pivot/<str:json>/',views.cases_pivot,name='stat_cases_json'),
+    path('statistics/calls/',views.calls_statistics,name='stat_calls'),
+    path('statistics/interval/',views.interval_process,name='interval_process'),
+    path('statistics/calls/waittime/',views.calls_waittime,name='stat_wait'),
+    path('statistics/calls/ivr/',views.ivr_statistics,name='stat_ivr'),
+    path('statistics/users/',views.agent_performance,name='stat_users'),
+    path('statistics/session_summary/',views.agent_session_summary,name='agent_session'),
+    path('statistics/custom-reports/',views.custom_statistics,name='custom_reports'),
+    path('statistics/activity/',views.user_activity,name='users_activity'),
+    path('statistics/activity/<int:userid>/',views.user_activity,name='user_activity'),
+    path('survey/',views.survey,name='survey'),
+]

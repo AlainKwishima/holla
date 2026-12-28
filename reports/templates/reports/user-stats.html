@@ -1,0 +1,282 @@
+        {% extends 'main/base.html' %}
+        {% load static %}
+        {% load netags %}
+        {% block css %}
+        <link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+        <!-- Bootstrap Datetimepicker CSS -->
+        <link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+        <!-- Bootstrap Daterangepicker CSS -->
+        <link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+
+        {% endblock css %}
+        {% block content %}  
+
+            <!-- Row -->
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="panel panel-default card-view">
+                        <div class="panel-heading">
+                            <div class="pull-left">
+                                <h6 class="panel-title txt-dark">{{title}}</h6>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                            
+                        <!-- Row -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="panel panel-default card-view">
+                                    <div class="panel-heading">
+                                        <div class="pull-left">
+                                            <h6 class="panel-title txt-dark">Filter Parameters </h6>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                    <div class="panel-wrapper collapse in">
+                                        <div class="panel-body">
+                                            <div class="form-wrap mt-10">
+                                                <form>
+                                                    <div class="row">
+                                                        <div class="col-lg-3">
+                                                            <div class="form-group mb-0">
+                                                                <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="date" value="{{fldate}}"/>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3">
+                                                            <div class="form-group mb-0">
+                                                                <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /Row -->
+                        <div class="panel-wrapper collapse in">
+                            <div class="panel-body">
+                                <div class="table-wrap">
+                                    <div class="table-responsive">
+                                        <table id="datable_3" class="table table-hover display  pb-30" >
+                                            <thead>
+                                                <tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Agent</th>
+                                                        <th>OUTB. Total</th>
+                                                        <th>OUTB. Ans</th>
+                                                        <th>OUTB. ABD</th>
+                                                        <th>INB. Offer</th>
+                                                        <th>INB. Ans</th>
+                                                        <th>INB. ABD</th>
+                                                        <th>Av. WRAP Time</th>
+                                                        <th>Min WRAP Time</th>
+                                                        <th>Max WRAP Time</th>
+                                                        <th>Av. Talk Time</th>
+                                                        <th>Min Talk Time</th>
+                                                        <th>Max Talk Time</th>
+                                                        <th>Av. Dial Time</th>
+                                                        <th>Min Dial Time</th>
+                                                        <th>Max Dial Time</th>
+                                                        <th>Av. Hold Time</th>
+                                                        <th>Min Hold Time</th>
+                                                        <th>Max Hold Time</th>
+                                                        <th>Av. Handle Time</th>
+                                                        <th>Login Time (Min)</th>
+                                                        <th>Queue Time (Min)</th>
+                                                        <th>Offline Time (Min)</th>
+                                                        <th>Break Time (Min)</th>
+                                                        <th>Personal Break Time</th>
+                                                        <th>Coaching and Training</th>
+                                                    </tr>
+                                                </tr>
+                                            </thead>
+                                            <tfoot>
+                                                <tr>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Agent</th>
+                                                        <th>OUTB. Total</th>
+                                                        <th>OUTB. Ans</th>
+                                                        <th>OUTB. ABD</th>
+                                                        <th>INB. Offer</th>
+                                                        <th>INB. Ans</th>
+                                                        <th>INB. ABD</th>
+                                                        <th>Av. WRAP Time</th>
+                                                        <th>Min WRAP Time</th>
+                                                        <th>Max WRAP Time</th>
+                                                        <th>Av. Talk Time</th>
+                                                        <th>Min Talk Time</th>
+                                                        <th>Max Talk Time</th>
+                                                        <th>Av. Dial Time</th>
+                                                        <th>Min Dial Time</th>
+                                                        <th>Max Dial Time</th>
+                                                        <th>Av. Hold Time</th>
+                                                        <th>Min Hold Time</th>
+                                                        <th>Max Hold Time</th>
+                                                        <th>Av. Handle Time</th>
+                                                        <th>Login Time</th>
+                                                        <th>Queue Time</th>
+                                                        <th>Offline Time</th>
+                                                        <th>Break Time</th>
+                                                        <th>Personal Break Time</th>
+                                                        <th>Coaching and Training</th>
+                                                    </tr>
+                                                </tr>
+                                            </tfoot>
+                                            <tbody>
+                                                {% for dt in tarehe %}
+                                                <tr style="background-color: #056333; color:#f5f5f5;">
+                                                    <td>#.</td>
+                                                    <td>{{dt}}</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                </tr>
+                                                {% for ag in agents %}
+                                                    <tr>
+                                                        <td>#.</td>
+                                                        <td>{{ag|getuser}}</td>
+
+                                                        <td>{{outbound|getitem:dt|getitem:ag|getitem:'total'|default:0}}</td>
+                                                        <td>{{outbound|getitem:dt|getitem:ag|getitem:'answered'|default:0}}</td>
+                                                        <td>{{outbound|getitem:dt|getitem:ag|getitem:'abandoned'|default:0}}</td>
+
+                                                        <td>{{usrdata|getitem:dt|getitem:ag|getitem:'total'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:dt|getitem:ag|getitem:'answered'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:dt|getitem:ag|getitem:'abandoned'|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'awt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mwt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mw'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'att'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mnt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'adt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mdt'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'md'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'aht'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mnht'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'mht'|floatformat:2|default:0}}</td>
+                                                        <td>{{calls|getitem:dt|getitem:ag|getitem:'ahat'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'user_loggin'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'available'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'unavailable'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'on_break'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'personal_break'|floatformat:2|default:0}}</td>
+                                                        <td>{{actions|getitem:dt|getitem:ag|get_item:'coaching_and_training'|floatformat:2|default:0}}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade bs-view-case-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+                <div class="col-md-8 col-sm-8 col-md-offset-2 modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                            <h5 class="modal-title" id="myLargeModalLabel">New Case</h5>
+                        </div>
+                        <div class="modal-body" id="view-case" style="background-color: #f5f5f5;">
+                            
+                        </div>
+                    </div>
+                <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+            <!-- /.modal -->
+                
+        {%endblock content %}
+        {% block scripts %}
+        <!-- Data table JavaScript -->
+        {% include 'main/common/datatables.html' %}
+        <!-- Form Advance Init JavaScript -->
+
+        <!-- Bootstrap Datetimepicker JavaScript -->
+        <script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+        
+        <!-- Bootstrap Daterangepicker JavaScript -->
+        <script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+        <script>
+
+        $('.bs-view-case-lg').on('show.bs.modal', function (e) {
+            var r = e.relatedTarget
+            if($(r).data('action') == 'edit')   {
+                $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+                $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+            }else{
+                if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+                $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+            }
+            $('#view-case').html('Locading..')
+            $('#view-case').load('/cases/' + $(r).data('caseid') + '/' + $(r).data('action') + '/')
+        })
+
+
+        ///date picker
+        // if($('.input-daterange-datepicker')){
+        //         $('.input-daterange-timepicker').datetimepicker(
+        //             {format : 'YYYY-MM-DD',maxDate:moment().startOf('day')}).on('dp.show', function() {
+        //         if($(this).data("DateTimePicker").date() === null)
+        //             $(this).data("DateTimePicker").date(moment());
+        //     }); //.val(moment().startOf('day'))
+        //     }
+
+        
+    ///date picker
+    if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default'
+        });
+
+		$('.input-daterange-timepicker').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 1,
+            timePicker24Hour: true,
+            timePickerSeconds: false,
+            buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default',
+            startDate: moment().startOf('day'),
+            endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+            locale : {
+            format : 'DD/MM/YYYY HH:mm'
+            }
+        });
+    }
+</script>
+{% endblock %}

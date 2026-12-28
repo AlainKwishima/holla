@@ -1,0 +1,16 @@
+{
+  "systemParams": "linux-x64-64",
+  "modulesFolders": [
+    "main/static"
+  ],
+  "flags": [],
+  "linkedModules": [],
+  "topLevelPatterns": [
+    "jquery@2.1.4"
+  ],
+  "lockfileEntries": {
+    "jquery@2.1.4": "https://registry.yarnpkg.com/jquery/-/jquery-2.1.4.tgz#228bde698a0c61431dc2630a6a154f15890d2317"
+  },
+  "files": [],
+  "artifacts": {}
+}

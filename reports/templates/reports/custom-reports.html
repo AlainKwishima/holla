@@ -1,0 +1,218 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form>
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="date"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Hour</th>
+                                                <th>Min Wait</th>
+                                                <th>Max Wait</th>
+                                                <th>Avg. Wait</th>
+                                                <th>Answered30</th>
+                                                <th>Answered40</th>
+                                                <th>Answered50</th>
+                                                <th>Answered60</th>
+                                                <th>Answered Above60</th>
+                                                <th>Answered Above300</th>
+                                                <th>Abd10</th>
+                                                <th>Abd20</th>
+                                                <th>Abd30</th>
+                                                <th>Abd40</th>
+                                                <th>Abd50</th>
+                                                <th>Abd60</th>
+                                                <th>Abd Above 60</th>
+                                                <th>Abd Above 300</th>
+                                            </tr>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Hour</th>
+                                                <th>Min Wait</th>
+                                                <th>Max Wait</th>
+                                                <th>Avg. Wait</th>
+                                                <th>Answered30</th>
+                                                <th>Answered40</th>
+                                                <th>Answered50</th>
+                                                <th>Answered60</th>
+                                                <th>Answered Above60</th>
+                                                <th>Answered Above300</th>
+                                                <th>Abd10</th>
+                                                <th>Abd20</th>
+                                                <th>Abd30</th>
+                                                <th>Abd40</th>
+                                                <th>Abd50</th>
+                                                <th>Abd60</th>
+                                                <th>Abd Above 60</th>
+                                                <th>Abd Above 300</th>
+                                            </tr>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for call in calls %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{call.thehour|date:"H:i A"}}</td>
+                                            
+                                            <td>{{call.minwt}}</td>
+                                            <td>{{call.maxwt}}</td>
+                                            <td>{{call.avwt|floatformat:2}}</td>
+                                            {% with res=usrdata|getitem:call.thehour %}
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'30'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'40'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'50'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'60'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'300'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'answered'|getitem:'301'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'10'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'20'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'30'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'40'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'50'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'60'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'300'|default:0}}
+                                            </td>
+                                            <td>
+                                                {{res|getitem:'abandoned'|getitem:'301'|default:0}}
+                                            </td>
+                                            {% endwith %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+<script>
+$('.bs-view-case-lg').on('show.bs.modal', function (e) {
+    var r = e.relatedTarget
+    if($(r).data('action') == 'edit')   {
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+        $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+    }else{
+        if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+    }
+    $('#view-case').html('Locading..')
+    $('#view-case').load('/cases/' + $(r).data('caseid') + '/' + $(r).data('action') + '/')
+})
+
+///date picker
+if($('.input-daterange-datepicker')){          
+    $('.input-daterange-timepicker').daterangepicker({
+        singleDatePicker: true,
+        showDropdowns: false,
+        minYear: 2022,
+        maxYear: parseInt(moment().format('YYYY'),20),
+        locale : {
+            format : 'DD/MM/YYYY'
+        }
+    }).data("DateTimePicker").date(moment())
+}
+</script>
+{% endblock %}

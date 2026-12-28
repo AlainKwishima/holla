@@ -1,0 +1,334 @@
+{% load static %}
+{% load netags %}
+            <form id="case-form-edit" data-toggle="validator" action="#">
+                {% csrf_token %}
+                <input type="hidden" value="{{case.id}}" name="caseid" />
+                <div class="row">
+                    <div class="col-lg-12 col-sm-12">
+                        <div class="tab-struct vertical-tab custom-tab-1 bg-light">
+                            <ul role="tablist" class="nav nav-tabs ver-nav-tab" id="myTabs_8" style="min-height: 170px;">
+                                <li class="active" role="presentation"><a aria-expanded="false" data-toggle="tab" role="tab" id="home_tab_8" href="#home_8" style="border-top-left-radius: 0px;">Reporter Details</a></li>
+                                <!-- <li role="presentation" class="clientdetails"><a data-toggle="tab" id="profile_tab_7" role="tab" href="#profile_7" aria-expanded="false">Client Details</a></li> -->
+                                <!-- <li role="presentation" class="perpdetails"><a data-toggle="tab" id="profile_tab_8" role="tab" href="#profile_8" aria-expanded="false">Perpetrator Details</a></li> -->
+                                <li role="presentation" class=""><a data-toggle="tab" id="profile_tab_" role="tab" href="#profile_9" aria-expanded="false">Case Details</a></li>
+                                <li role="presentation"><a aria-expanded="false" data-toggle="tab" role="tab" id="home_tab_8" href="#case_action">Case Action</a></li>
+                            </ul>
+                            <div class="tab-content" id="myTabContent_8" style="min-height: 170px;">
+                                <div id="home_8" class="tab-pane fade active in" role="tabpanel">
+                                    <div class="row" style="padding-right: 15px !important;">              
+                                        <div class="col-sm-12 col-md-12 col-xs-12 form-box" style="min-height:75vh; padding:10px;background:rgba(0,0,0,0.05)">
+                                            <div class="row reporter_fields">
+                                                    
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">First Name</label>
+                                                        <input type="text" name="reporter_fname" value="{{case.case_reporter.firstname}}" class="form-control" placeholder="First Name">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Other Names</label>
+                                                        <input type="text" name="reporter_othername" value="{{case.case_reporter.lastname}}" class="form-control" placeholder="Other Names">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Phone Number</label>
+                                                        <input type="text" id="reporter_phone" name="reporter_phone" class="form-control" required value="{{case.case_reporter.phone}}">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="clearfix"></div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="reporter_province">Reporter Province</label>
+                                                        <select id="reporter_province" name="reporter_province" class="form-control location_field">
+                                                            <option value="">-- Select --</option>
+                                                            {% for prov in provinces %}
+                                                            <option value="{{prov.provinces}}"  {% if prov.provinces == case.case_reporter.reporter_province %} selected {% endif %}>{{prov.provinces}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="reporter_district">Reporter District</label>
+                                                        <select id="reporter_district" name="reporter_district" class="form-control location_field">
+                                                            <option value="">-- Select --</option>
+                                                            {% for prov in districts %}
+                                                            <option value="{{prov.districts}}"  {% if prov.districts == case.case_reporter.reporter_district %} selected {% endif %}>{{prov.districts}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="reporter_sector">Reporter Sector</label>
+                                                        <select id="reporter_sector" name="reporter_sector" class="form-control location_field">
+                                                            <option value="">-- Select --</option>
+                                                            {% for prov in sectors %}
+                                                            <option value="{{prov.sectors}}"  {% if prov.sectors == case.case_reporter.reporter_sector %} selected {% endif %}>{{prov.sectors}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="reporter_cell">Reporter Cell</label>
+                                                        <select id="reporter_cell" name="reporter_cell" class="form-control location_field">
+                                                            <option value="">-- Select --</option>
+                                                            {% for prov in cells %}
+                                                            <option value="{{prov.cells}}"  {% if prov.cells == case.case_reporter.reporter_cell %} selected {% endif %}>{{prov.cells}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="reporter_village">Reporter Village</label>
+                                                        <select id="reporter_village" name="reporter_village" class="form-control">
+                                                            <option value="">-- Select --</option>
+                                                            {% for prov in villages %}
+                                                            <option value="{{prov.villages}}"  {% if prov.villages == case.case_reporter.reporter_village %} selected {% endif %}>{{prov.villages}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!--/span->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Reporter Village</label>
+                                                        <input type="text" name="reporter_village" value="{{case.case_reporter.village}}" class="form-control">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                            </div>
+                                            <!-- /Row -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="profile_9" class="tab-pane fade" role="tabpanel">
+                                    <div class="row" style="padding-right: 15px !important;">
+                                        
+                                        <div class="col-sm-12 col-md-12 col-xs-12 form-box"  style="min-height:75vh; padding:10px;background:aliceblue">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Case Category</label>
+                                                        <select class="form-control select2" id="case_category" name="case_category" required data-placeholder="Select Case Category" tabindex="1">
+                                                            <option value="">-- Select --</option>
+                                                            {% for category in categories %}
+                                                            <option value="{{category.id}}" {% if category.id == case.case_category.id %} selected {% endif %}>{{category.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-md-6 hidden specify_category">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Category (Specify)</label>
+                                                        <input type="text" name="category_other" class="form-control" placeholder="Specify Category">
+                                                    </div>
+                                                </div>-->
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5">Sub Category</label>
+                                                        <select class="form-control select2" id="case_subsubcategory" name="case_subcategory" required data-placeholder="Select Service" tabindex="1">
+                                                            <option value="">-- Select --</option>
+                                                            {% for category in subcategories %}
+                                                            <option value="{{category.id}}" {% if category.id == case.case_subcategory.id %} selected {% endif %}>{{category.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div> 
+                                                <div class="col-md-6 hidden suboptions 53 54 55 56 57 58 59 60 61 62 72 73 74 86">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">UPI (Unique Parcel Identifier) </label>
+                                                        <input type="text" name="upi" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 73">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Last Transaction ID in LAIS </label>
+                                                        <input type="text" name="last_lais_trans_id" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 72">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Real Village Name </label>
+                                                        <input type="text" name="real_village" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 56">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Real Owner ID </label>
+                                                        <input type="text" name="real_owner_id" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 53">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Transaction Type Name </label>
+                                                        <input type="text" name="transaction_type_name" class="form-control" placeholder="Enter Transaction Type Name">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 58 53">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Transaction ID </label>
+                                                        <input type="text" name="transaction_id" class="form-control" placeholder="Enter Transaction ID">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 54 55">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Representative ID </label>
+                                                        <input type="text" name="representative_id" class="form-control" placeholder="Enter Representative ID">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 54 55 56 58">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Error Message (Additional Information)</label>
+                                                        <input type="text" name="error_message" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 59">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">UPI in GIS</label>
+                                                        <input type="text" name="upi_in_gis" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 57 60">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Area in LAIS </label>
+                                                        <input type="text" name="area_in_lais" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 57 60 61 62">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Additional Information Clarification </label>
+                                                        <input type="text" name="additional_information_clarification" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 74">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Application Number </label>
+                                                        <input type="text" name="application_number" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 74">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Status in LAIS</label>
+                                                        <input type="text" name="lais_status" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 74">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Status in Irembo</label>
+                                                        <input type="text" name="irembo_status" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 hidden suboptions 86">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-10">Bank Attachment Letter</label>
+                                                        <input type="text" name="bank_attachment_letter" class="form-control" placeholder="Enter UPI">
+                                                    </div>
+                                                </div>
+                                                <!--/span-->
+                                                <div class="col-md-12 col-xs-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="case_narrative">Description of Request:</label>
+                                                        <textarea class="form-control" rows="7" id="case_narrative" name="case_narrative">{{case.case_narrative}}</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="case_action" class="tab-pane fade" role="tabpanel">
+                                    <div class="row" style="padding-right: 15px;">
+                                        <div class="col-sm-12 col-md-12 col-xs-12 form-box" style="min-height:75vh; padding:10px;background:aliceblue;">
+                                            <div class="row">
+                                                <div class="col-sm-12 col-lg-4">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="case_status">Case Status</label>
+                                                        <select id="case_status" onchange="$(this).val() == 37 ? $('.escalate_to').removeClass('hidden'):$('.escalate_to').addClass('hidden')" name="case_status" required class="form-control required" data-placeholder="Select Status" >
+                                                            <option value="">-- Select --</option>
+                                                            {% for status in case_status %}
+                                                            <option value="{{status.id}}" {% if status.id == case.case_status.id %} selected {% endif %}>{{status.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12 col-lg-4  {% if not case.case_status.id == 37 %} hidden {% endif %} escalate_to">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="escalate_user">Escalated To</label>
+                                                        <select id="escalate_user" name="escalate_user" class="form-control" data-placeholder="Select User" >
+                                                            <option value="">-- Select --</option>
+                                                            {% for usr in supervisors %}
+                                                            <option value="{{usr.id}}" {% if usr.id == case.escalated_to.id %} selected {% endif %}>{{usr.firstname}} {{usr.lastname}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12 col-lg-4  {% if not case.case_status.id == 37 and case.escalated_to_level %} hidden {% endif %} escalate_to">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="escalate_user">Escalated To</label>
+                                                        {% if not request.user.role.id == 3 %}
+                                                        <input type="text" readonly name="escalate_user_level_o" value="{{case.escalated_to_level.firstname}} {{case.escalated_to_level.lastname}}"  class="form-control"/>
+                                                        {% else %}
+                                                        <select id="escalate_user_level" name="escalate_user_level" class="form-control" data-placeholder="Select User" >
+                                                            <option value="">-- Select --</option>
+                                                            {% for usr in users_level %}
+                                                            <option value="{{usr.id}}" {% if usr.id == case.escalated_to_level.id %} selected {% endif %}>{{usr.firstname}} {{usr.lastname}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12 col-lg-4">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="case_priority">Request Severity</label>
+                                                        <select id="case_priority" name="case_priority" required class="form-control required" data-placeholder="Select Status" >
+                                                            <option value="">-- Select --</option>
+                                                            {% for priority in priorities %}
+                                                            <option value="{{priority.id}}" {% if priority.id == case.case_priority.id %} selected {% endif %}>{{priority.category_name}}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>                                                                                                          
+                                                <div class="col-sm-12 col-lg-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label mb-5" for="txtRes">Action Taken / Comment</label>
+                                                        <div class="panel panel-default pl-10">
+                                                            {% for note in case.case_notes.all %}
+                                                                {% if forloop.count > 0 %} <hr />{% endif %}
+                                                                {{note.comment_comment}} <br /><span class="text-right mt-5">{{note.comment_user}}<br/><small>{{note.comment_date}}</small></span>
+                                                            {% empty %}
+                                                                No comments found.
+                                                            {% endfor %}
+                                                        </div>
+                                                        <textarea class="form-control required" rows="7" name="agent_notes">{{case.agent_notes}}</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>    
+                                </div>   
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">                             
+                    <div class="col-sm-12 col-lg-12">
+                        <div class="actions pull-right">
+                            <button type="reset" class="btn btn-default">Cancel</button>
+                            <button type="submit" class="btn btn-success">Submit</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+            </form>

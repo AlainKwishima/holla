@@ -1,0 +1,334 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<style>
+@print{
+    .printqa{
+        display:none;
+    }
+}       
+</style>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'dist/css/wizard.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'vendors/jquery-steps/demo/css/jquery.steps.css' %}" rel="stylesheet" type="text/css"/> 
+{% endblock %}
+{% block content %}
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <h6 class="panel-title txt-dark">Calls</h6>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="form-wrap mt-10">
+                            <form id="callsfilter">
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <div class="form-group mb-0">
+                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <select class="form-control select2" name="supervisor" aria-placeholder="Supervisors">
+                                                <option value="">-- Supervisor --</option>
+                                                {% for dd in supervisors %}
+                                                <option value="{{dd}}">{{dd | getuser}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group">
+                                            <select class="form-control select2" name="agent">
+                                                <option value="">-- Agent --</option>
+                                                {% for dd in agents %}    
+                                                <option value="{{dd}}">{{dd  | getuser}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form-group mb-0">
+                                            <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+            <div class="panel panel-default card-view">
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Agent</th>
+                                            <th>Communication Skills</th>
+                                            <th>Problem-Solving Skills & Knowledge</th>
+                                            <th>Agent Behavior</th>
+                                            <th>Call Procedure & Data Privacy Policy</th>
+                                            <th>Average</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Agent</th>
+                                                <th>Communication Skills</th>
+                                                <th>Problem-Solving Skills & Knowledge</th>
+                                                <th>Agent Behavior</th>
+                                                <th>Call Procedure & Data Privacy Policy</th>
+                                                <th>Average</th>
+                                            </tr>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for call in calls %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{call.call.agent|getuser}}</td>
+                                            <td>{{call.calltotal}}</td>
+                                            <td>{{call.calltotal}}</td>
+                                            <td>{{call.calltotal}}</td>
+                                            <td>{{call.calltotal}}</td>
+                                            <td>{{call.calltotal}}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-result-modal-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-10 col-sm-10 col-md-offset-2 modal-dialog-lg pr-0">
+            <div class="modal-content pr-0" style="border-radius: 0px;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">QA Result</h5>
+                </div>
+                <div id="modal-body" class="modal-body">
+                </div>
+            </div>
+        </div>
+    </div>
+
+{%endblock content %}
+
+{% block scripts %}
+{% include 'main/common/datatables.html' %}
+{% include 'calls/qa-form.html' %}
+<!-- <script src="{% static 'vendors/bower_components/bootstrap-switch/dist/js/bootstrap-switch.min.js' %}"></script> -->
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script src="{% static 'vendors/jquery-steps/build/jquery.steps.min.js' %}"></script>
+<script>
+    var clid = 0
+    $('.result').on('click',function(e){
+        $('.bs-result-modal-lg').modal('show')
+        $("#modal-body").load('/calls/qa/view/' + $(this).data('clid') + "/")
+        clid = $(this).data('callid')
+    })
+
+    $(document).on('change', 'input', function () {
+        var tot = 0;
+        var fieldset = $(this).parents('fieldset')
+        fieldset.find('input').each(function(e){
+            var val = $('input[name="' + $(this).attr('name') + '"]').val()*1
+            tot = tot + val
+        })
+        var n = $(fieldset).attr('name')
+        
+        $("#" + n).text(tot)
+        //$('fieldset[name="' + n + '"]').append('<div class="clearfix  alert alert-info" id="'+ n +'"><h4>Total: ' + tot + '</h4></div>')
+    });
+
+    var direction = 'inbound'
+    $('.bs-qa-modal-lg').on('show.bs.modal',function(e){
+        direction = $(e.relatedTarget).data('direction').toLowerCase()
+        var op = 'outbound'
+        if(direction == 'outbound') op = 'inbound'
+        if(!$('.' + op).hasClass('hidden')) $('.' + op).addClass('hidden')
+        $('.' + direction.toLowerCase()).removeClass('hidden')
+    //})  
+
+    // $('.bs-qa-modal-lg').on('shown.bs.modal',function(e){
+        
+    // $('.bs-qa-modal-lg').on('shown.bs.modal',function(e){
+        var clid = $(e.relatedTarget).data('callid')
+
+        var caseid = $(e.relatedTarget).data('caseid')
+        
+        if(caseid > 0)
+            $('#caseqa').load('/cases/' + caseid + '/view/')
+        else{
+            $('#caseqa').html('<h5 class="text text-danger">No case related to the call</h5>')
+        }
+        var details = $(e.relatedTarget).data('details').split("|")
+        $('#details').html("Caller Phone: <span class='text-primary text-bold'>" + details[0] + "</span> Agent: <span class='text-primary'>" + details[1] + "</span>   ")
+
+        $(this).find('form').append('<input type="hidden" name="qaid" value="' + details[4] + '" />')
+
+        var results = $(e.relatedTarget).data('results')
+        
+        var qaudio = document.getElementById("qaaudio")
+        
+        var path = qaudio.getAttribute("data-fl")
+        $.ajax({"url":'/calls/file/' + clid +'/'}).done(function(response){
+            if(response == 0 || response == '0'){
+                $("#audiomsg").text("No audio recording found.")
+                
+                qaudio.src = ""
+                return false
+            }
+
+            if($("#audiomsg").hasClass("hidden"))$("#audiomsg").removeClass("hidden")
+            $("#audiomsg").addClass("hidden")
+            qaudio.src = path + response
+            qaudio.play()
+            // $("#daudio").remove()
+            $(qaudio).after('<a id="daudio" href="' + qaudio.src + '" download="{{request.user}}-' + clid + ' - ' + details[0] + '" ><i class="fa fa-download" title="Download"></i></a>')  
+        }).fail(function(response,resp){
+            
+            $.toast({
+                heading: response.statusText,
+                text: "Error in getting recording, try again",
+                position: 'top-center',
+                loaderBg:'#f2b701',
+                icon: 'error',
+                hideAfter: 3500, 
+                stack: 6
+            });
+        })
+
+        results.forEach(function(result,index){
+            $('.' + direction).find('input[name="ans[' + (index + 1) + ']"]').val(result)
+        }),500
+
+        $('textarea[name="comments"]').text(details[2])
+        $('textarea[name="casecomments"]').text(details[3])
+    })
+    
+    $('.bs-qa-modal-lg').on('hidden.bs.modal',function(e){
+        var qaudio = document.getElementById("qaaudio")
+        qaudio.pause()
+    })
+
+
+    var printqa = function(){
+        var divToPrint=document.getElementById('qareport');
+
+        var newWin=window.open('','Print-Window');
+
+        newWin.document.open();
+
+        var st = '@media print{th,td{padding: 8px;border-top: 1px solid rgba(33, 33, 33, 0.1);vertical-align: middle;margin:0;text-align:left;line-height: 1.42857143;font:inherit;}.printqa{display:none;}}'
+
+        newWin.document.write('<html><title>QA Results</title><head><link href={% static "vendors/bower_components/bootstrap/dist/css/bootstrap.min.css" %} rel="stylesheet" type="text/css" media="print"><style>'+ st +'</style></head> <body onload="window.print()">'+divToPrint.innerHTML+'</body></html>');
+
+        newWin.document.close();
+
+        setTimeout(function(){newWin.close();},10);
+    }
+    
+    $('.bs-result-modal-lg').on('shown.bs.modal',function(e){
+        var qaudio = document.getElementById("qaaudio")
+        var path = qaudio.getAttribute("data-fl")
+        $.ajax({"url":'/calls/file/' + clid +'/'}).done(function(response){
+            if(response == 0 || response == '0'){
+                $("#audiomsg").text("No audio recording found.")
+                
+                qaudio.src = ""
+                return false
+            }
+
+            if($("#audiomsg").hasClass("hidden"))$("#audiomsg").removeClass("hidden")
+            $("#audiomsg").addClass("hidden")
+            qaudio.src = path + response
+            qaudio.play()
+        }).fail(function(response,resp){
+            
+            $.toast({
+                heading: response.statusText,
+                text: "Error in getting recording, try again",
+                position: 'top-center',
+                loaderBg:'#f2b701',
+                icon: 'error',
+                hideAfter: 3500, 
+                stack: 6
+            });
+        })
+    })
+
+    
+    $('.bs-result-modal-lg').on('hidden.bs.modal',function(e){
+        var qaudio = document.getElementById("qaaudio")
+        qaudio.pause()
+    })
+
+    $('.share').click(function(){
+        var clid = $(this).data('callid')
+        var th = this
+        $.ajax({"url":'/calls/qa/shared/' + clid +'/'}).done(function(response){
+            $(th).remove()
+            $.toast({
+                heading: "Success",
+                text: "Results Shared Successfully",
+                position: 'top-center',
+                loaderBg:'#f2b701',
+                icon: 'success',
+                hideAfter: 3000, 
+                stack: 6
+            });
+        }).fail(function(response,resp){
+            
+            $.toast({
+                heading: response.statusText,
+                text: "Could not share results, try again",
+                position: 'top-center',
+                loaderBg:'#f2b701',
+                icon: 'error',
+                hideAfter: 3500, 
+                stack: 6
+            });
+        })
+    })
+
+    
+    if($('.input-daterange-datepicker')){
+		$('.input-daterange-timepicker').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 1,
+            timePicker24Hour: true,
+            timePickerSeconds: false,
+            buttonClasses: ['btn', 'btn-sm'],
+            applyClass: 'btn-info',
+            cancelClass: 'btn-default',
+            startDate: moment().startOf('day'),
+            endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+            locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		});
+	}
+</script>
+{% endblock %}

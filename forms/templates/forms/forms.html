@@ -1,0 +1,172 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{tite}}</h6>
+                    </div>
+                    <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Form</button></span>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive">
+                                <table id="datable_1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Form Name</th>
+                                            <th>Form Layout</th>
+                                            <th>Form Description</th>
+                                            <th>Form Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Form Name</th>
+                                            <th>Form Layout</th>
+                                            <th>Form Description</th>
+                                            <th>Form Status</th>
+                                            <th>Created By</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for form in forms %}
+                                        <tr>
+                                            <td>{{forloop.counter }}.</td>
+                                            <td>{{form.form_name }}</td>
+                                            <td>{{form.form_layout}}</td>
+                                            <td>{{form.form_description}}</td>
+                                            <td>{{form.form_status}}</td>
+                                            <td>{{form.form_by}}</td>
+                                            <td>{{form.form_date}}</td>
+                                            <td class="text-center">
+                                                <a href="{% url 'form' form.id %}" class="btn btn-success btn-icon-anim btn-circle"  data-action="view" data-caseid="{{form.id}}" title="View More"><i class="icon-eye"></i></a>
+                                                <button class="btn btn-warning btn-icon-anim btn-circle" data-action="edit"  data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="{{form.id}}"  title="Edit"><i class="icon-pencil"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- sample modal content -->
+    <div class="modal fade persons-modal pr-0" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
+            <div class="modal-content mr-0" style="border-radius: 0px;min-height: 100vh;">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
+                </div>
+                <div class="modal-body">
+                    
+					<!-- Row -->
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default card-view">
+								<div class="panel-wrapper collapse in">
+									<div class="panel-body">
+										<div class="row">
+											<div class="col-sm-12 col-xs-12">
+												<div class="form-wrap">
+                                                    <form method="POST" action="">
+                                                        {% csrf_token %}
+														<div class="form-body">
+															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Form Details</h6>
+															<hr class="light-grey-hr"/>
+															<div class="row">
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Name</label>
+																		<input type="text" name="form_name" id="form_name" class="form-control" placeholder="Form Name" />
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Layout</label>
+																		<select class="form-control select2" name="form_layout" data-placeholder="Choose Layoutss" tabindex="1">
+                                                                            <option value="">Select Layout</option>
+                                                                            <option value="GRID">GRID</option>
+                                                                            <option value="WIZARD">WIZARD</option>
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-4">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Status</label>
+																		<select class="form-control select2" name="form_status" data-placeholder="Choose Status" tabindex="1">
+                                                                            <option value="">Select Status</option>
+                                                                            <option value="ACTIVE">ACTIVE</option>
+                                                                            <option value="DRAFT">DRAFT</option>
+                                                                            <option value="INACTIVE">INACTIVE</option>
+                                                                            <option value="DELETED">DELETED</option>
+																		</select>
+																	</div>
+																</div>
+																<!--/span-->
+																<div class="col-md-12">
+																	<div class="form-group">
+																		<label class="control-label mb-10">Form Description</label>
+																		<textarea name="form_description" id="form_description" class="form-control"></textarea>
+																	</div>
+																</div>
+																<!--/span-->
+															</div>
+															
+														</div>
+														<div class="form-actions mt-10">
+															<button type="submit" class="btn btn-success  mr-10"> Save</button>
+															<button type="button" class="btn btn-default">Cancel</button>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>		
+						</div>
+					</div>
+					<!-- /Row -->
+                </div>
+                <!-- <div class="modal-footer">
+                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
+                </div> -->
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<script>
+
+</script>
+{% endblock scripts %}

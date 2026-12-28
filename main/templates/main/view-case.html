@@ -1,0 +1,166 @@
+{% load netags %}
+{% load static %}
+<style>
+	th,td{
+		padding:6px 3px !important;
+		font-size: 12px !important;
+	}
+	th{
+		font-weight: 600 !important;
+	}
+	.icase_profile > tr > th, .case_profile > tr > td {
+		font-size: 13px !important;
+	}
+</style>
+<!-- Row -->
+<div class="row" id="caseprint" style="margin: 0px;">
+	<div class="col-md-8">
+		<div class="panel panel-default card-view">
+			<!-- <div class="panel-heading">
+				<div class="pull-left">
+					<h6 class="panel-title txt-primary">Case Details</h6>
+				</div>
+				<div class="pull-right">
+					<button type="button" class="close mr-10" data-dismiss="modal" aria-hidden="true">×</button>
+				</div>
+				<div class="clearfix"></div>
+			</div> -->
+			<div class="panel-wrapper collapse in">
+				<div class="panel-body" style="min-height: 81.8vh;">
+					<div class="row">
+						<div class="col-xs-7">
+							<span class="txt-primary head-font inline-block capitalize-font mb-5">Reporter</span>
+							<address class="mb-15">
+								<span class="address-head mb-5">Name: {{case.case_reporter.firstname }} {{ case.case_reporter.lastname }} </span><br />
+								<!-- Gender:{{case.case_reporter.gender}}<br /> -->
+								<abbr title="Phone">Phone:{{case.case_reporter.phone}}</abbr><br />
+								<abbr title="UPI">UPI:{{case.case_reporter.upi}}</abbr><br />
+								<abbr title="Location">Location:{{case.case_reporter.reporter_province|default:""}} > {{case.case_reporter.reporter_district|default:""}} > {{case.case_reporter.reporter_sector|default:""}} > {{case.case_reporter.reporter_cell|default:""}} > {{case.case_reporter.reporter_village|default:""}}</abbr>
+							</address>
+						</div>
+						<!-- <div class="col-xs-3 pt-20">
+							<img src="{% static 'dist/img/logo.png' %}" alt="logo" width="240px"/>
+						</div> -->
+						<div class="col-xs-5 text-right">
+							<!-- <span class="txt-primary head-font inline-block capitalize-font mb-5">Case</span> -->
+							<address class="mb-15">
+								<h6 class="txt-primary">Case No: # {{case.case_number}}</h6>
+								<span class="address-head mb-5">Creatd By: {{case.case_createdby.username}}</span>
+								<abbr title="Phone">Date:</abbr>{{case.case_createdon}}<br /><br />
+								<span class="address-head mb-5">Last Updated By: {{case.case_updatedby.username}}</span>
+								<abbr title="Phone">Date:</abbr>{{case.case_lastupdateon}}
+							</address>
+						</div>
+					</div>
+					<!-- <div class="seprator-block"></div> -->
+					<div class="row">
+						<div class="col-md-12 col-sm-12">
+							<h5>Transaction Details</h5>
+							<hr />
+							<div class="invoice-bill-table">
+								<div class="table-responsive">
+									<table class="table table-bordered">
+										<tbody class="case_profile">
+											<tr>
+												<th>Category:</th>
+												<td class="txt-primary">{{case.case_category.category_name}}</td>
+											</tr>
+											<tr>
+												<th colspan="4">Description</th>
+											</tr>
+											<tr>
+												<td colspan="4" class="txt-primary">{{case.case_narrative}}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							
+							<h5>Case Management</h5>
+							<hr />
+							
+							<div class="invoice-bill-table">
+								<div class="table-responsive">
+									
+									<table class="table table-bordered">
+										<tbody class="case_profile">
+											<tr>
+												<th>Status:</th>
+												<td class="txt-primary">{{case.case_status.category_name}}</td>
+												<th>Urgency:</th>
+												<td class="txt-primary">{{case.case_priority.category_name}}</td>
+											</tr>
+											{% if case.case_status.id == 7 %}
+											<tr>
+												<th>Escalated To:</th>
+												<td class="txt-primary">{{case.escalatedto.username}}</td>
+												<th></th>
+												<td class="txt-primary"></td>
+											</tr>
+											{% endif %}
+											<tr>
+												<th colspan="4">Status Comments</th>
+											</tr>
+											<tr>
+												<td colspan="4" class="txt-primary">
+													<div class="pl-10">
+														{% for note in case.case_notes.all %}
+															{% if forloop.counter > 1 %} <hr style="border-color: #cacaca;" />{% endif %} 
+															{{note.comment_comment}} <br /><span class="text-right mt-10"><em>{{note.comment_user}}</em><br/><small>{{note.comment_date}}</small></span>
+														{% empty %}
+															No Comments found
+														{% endfor %}
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<th colspan="4">Related Files</th>
+											</tr>
+											<tr>
+												<td colspan="4" class="txt-primary">
+													{% for file in case.ticket_files.all %}
+														<a href="{{ file.file.url }}" target="_blank">{{ file.filename }}  - Click  to Download <i class="fa fa-download"></i> </a><br />
+													{% empty %}
+														No files attached to this case.
+													{% endfor %}
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-12">
+							<a href="{% url 'casesaction' case.id 'pdf' %}" target="_blank" class="btn btn-primary btn-icon left-icon mr-10 pull-right">
+								<i class="fa fa-file"></i> Download PDF
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4 col-sm-12">
+		<div class="invoice-bill-table card-view">
+			<div class="table-responsive">
+				<table class="table table-striped">
+					<thead>
+						<tr class="txt-primary">
+							<th colspan="2">Case History</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for history in case.case_history.all %}
+						<tr class="txt-primary">
+							<!-- <th>Group</th> -->
+							<td class="txt-primary">{{history.case_narrative}} <br /><span class="pull-right"><small>{{ history.history_user }} - {{ history.case_status.category_name }} - {{ history.history_date }}</small></span></td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>

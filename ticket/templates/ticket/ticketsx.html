@@ -1,0 +1,126 @@
+{% extends 'sources/base.html' %}
+{% load static %}
+{% block css %}
+<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'vendors/datatables.net-responsive/css/responsive.dataTables.min.css' %}" rel="stylesheet" type="text/css"/>
+{% endblock %}
+{% block content %}
+    <!-- Title -->
+    <div class="row heading-bg">
+        <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+            <h5 class="txt-dark">My Complaint List</h5>
+        </div>
+        <!-- Breadcrumb -->
+        <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+            <ol class="breadcrumb">
+            <li><a href="">Dashboard</a></li>
+            <!-- <li><a href="#"><span>table</span></a></li> -->
+            <li class="active"><span>Complaints</span></li>
+            </ol>
+        </div>
+        <!-- /Breadcrumb -->
+    </div>
+    <!-- /Title -->
+    
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <!-- <div class="panel-heading">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">DataTable</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div> -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap"> {{tickets}}
+                            <div class="">
+                                <table id="myTable1" class="table table-hover display  pb-30" >
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date</th>
+                                            <th>Location</th>
+                                            <th>Nature</th>
+                                            <th>County</th>
+                                            <th>Police Facility</th>
+                                            <th>Held 24 Hrs</th>
+                                            <th>Safety Steps</th>
+                                            <th>Need Couns'ng</th>
+                                            <th>Witnessed</th>
+                                            <th>Narrative</th>
+                                            <th>Suspect Identified</th>
+                                            <th>Detained in Facility</th>
+                                            <th>Court Subject</th>
+                                            <th>Lodged Elsewhere</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date</th>
+                                            <th>Location</th>
+                                            <th>Nature</th>
+                                            <th>County</th>
+                                            <th>Police Facility</th>
+                                            <th>Held 24 Hrs</th>
+                                            <th>Safety Steps</th>
+                                            <th>Need Couns'ng</th>
+                                            <th>Witnessed</th>
+                                            <th>Narrative</th>
+                                            <th>Suspect Identified</th>
+                                            <th>Detained in Facility</th>
+                                            <th>Court Subject</th>
+                                            <th>Lodged Elsewhere</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                        {% for ticket in tickets %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}.</td>
+                                            <td>{{ ticket.incident_date|date:"Y/m/d" }}</td>
+                                            <td>{{ ticket.incident_location }}</td>
+                                            <td>{{ ticket.offence_nature }}</td>
+                                            <td>{{ ticket.incident_county }}</td>
+                                            <td>{{ ticket.facility_involved }}</td>
+                                            <td>{{ ticket.victim_held }}</td>
+                                            <td>{{ ticket.safety_steps }}</td>
+                                            <td>{{ ticket.counselling_needed }}</td>
+                                            <td>{{ ticket.witness_present }}</td>
+                                            <td class="truncate" style="max-width: 200px;display:block;">{{ ticket.incident_narrative }}</td>
+                                            <td>{{ ticket.suspect_identified }}</td>
+                                            <td>{{ ticket.complainant_held }}</td>
+                                            <td>{{ ticket.complainant_court_subject }}</td>
+                                            <td>{{ ticket.complaint_lodged }}</td>
+                                            <td><button data-id="{{ticket.id}}" class="btn btn-xs   btn-success btn-outline" data-toggle="modal" data-target="#view-ticket"><i class="fa fa-eye" title="View" ></i> View</button></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>	
+        </div>
+    </div>
+    <!-- /Row -->
+    {% endblock %}
+    {% block scripts %}
+    <script src="{% static 'vendors/datatables/media/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'vendors/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script>
+        
+		
+		$('#view-ticket').on('show.bs.modal', function (e) {
+			var datas = e.relatedTarget
+            var id = datas.getAttribute('data-id')
+            var ur = '{% url "ticket_detail" 0 %}' 
+			$("#viewdata").load(ur.replace(0, id))
+		})
+    </script>
+    {% endblock %}

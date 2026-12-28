@@ -1,0 +1,284 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load netags %}
+{% block css %}
+<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>
+<!-- Bootstrap Datetimepicker CSS -->
+<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Bootstrap Daterangepicker CSS -->
+<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'vendors/pivottable/dist/pivot.min.css' %}" rel="stylesheet" type="text/css"/>
+<style>
+    .pvtTable{
+        width:100%;
+    }
+</style>
+{% endblock css %}
+{% block content %}  
+
+    <!-- Row -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default card-view">
+                <div class="panel-heading mb-10">
+                    <div class="pull-left">
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+					
+                <!-- Row -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="callsfilter">
+                                            <div class="row">
+                                                <div class="col-lg-3">
+                                                    <div class="form-group mb-0">
+                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="daterange" value="01/01/2016 00:00 - 01/01/2016 23:59 PM"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="direction" aria-placeholder="Product Area">
+                                                            <option value="">-- Direction --</option>
+                                                            <option value="INBOUND">INBOUND</option>
+                                                            <option value="OUTBOUND">OUTBOUND</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="dispose">
+                                                            <option value="">-- Disposition --</option>
+                                                            {% for disp in dispositions %}
+                                                            {% with dd=dispositions|getitem:disp %}
+                                                            <option value="{{disp}}">{{dd}}</option>
+                                                            {% endwith %}
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="status">
+                                                            <option value="">-- Status --</option>
+                                                            <option value="ANSWERED">ANSWERED</option>
+                                                            <!-- <option value="MISSED">MISSED</option> -->
+                                                            <option value="ABANDONED">ABANDONED</option>
+                                                            <option value="OOO">OUT OF OFFICE</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="panel panel-default card-view">
+                            <div class="panel-heading">
+                                <div class="pull-left">
+                                    <h6 class="panel-title txt-dark">Axes</h6>
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                            <div class="panel-wrapper collapse in">
+                                <div class="panel-body">
+                                    <div class="form-wrap mt-10">
+                                        <form id="callsAxes">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="xaxis" aria-placeholder="Product Area">
+                                                            <option value="">-- X-Axis --</option>
+                                                            <option value="date">Date</option>
+                                                            <option value="disposition">Disposition</option>
+                                                            <option value="lastapp">Status</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" multiple name="yaxis" aria-placeholder="Product Area">
+                                                            <option value="">-- Y-Axis --</option>
+                                                            <option value="date">Date</option>
+                                                            <option value="disposition">Disposition</option>
+                                                            <option value="lastapp">Status</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <select class="form-control select2" name="status">
+                                                            <option value="">-- Status --</option>
+                                                            <option value="ANSWERED">ANSWERED</option>
+                                                            <!-- <option value="MISSED">MISSED</option> ->
+                                                            <option value="ABANDONED">ABANDONED</option>
+                                                            <option value="OOO">OUT OF OFFICE</option>
+                                                        </select>
+                                                    </div>
+                                                </div> -->
+                                                <!-- <div class="col-sm-3">
+                                                    <div class="form-group mb-0">
+                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                    </div>
+                                                </div> -->
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Row -->
+                <div class="panel-wrapper collapse in">
+                    <div class="panel-body">
+                        <div class="table-wrap">
+                            <div class="table-responsive" id="callsPivot">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-view-case-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+        <div class="col-md-8 col-sm-8 col-md-offset-2 modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title" id="myLargeModalLabel">New Case</h5>
+                </div>
+                <div class="modal-body" id="view-case" style="background-color: #f5f5f5;">
+                    
+                </div>
+            </div>
+        <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+        
+{%endblock content %}
+{% block scripts %}
+<!-- Data table JavaScript -->
+{% include 'main/common/datatables.html' %}
+<!-- Form Advance Init JavaScript -->
+
+<!-- Bootstrap Datetimepicker JavaScript -->
+<script type="text/javascript" src="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js' %}"></script>
+
+<!-- Bootstrap Daterangepicker JavaScript -->
+<script src="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+
+<!-- <script src="{% static 'vendors/pivottable/dist/c3_renderers.min.js' %}"></script> -->
+<!-- <script src="{% static 'vendors/pivottable/dist/d3_renderers.min.js' %}"></script> -->
+<!-- <script src="{% static 'vendors/pivottable/dist/export_renderers.min.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/gchart_renderers.min.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/pivot.es.min.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/pivot.fr.min.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/pivot_spec.min.js' %}"></script>
+<script src="{% static 'vendors/pivottable/dist/plotly_renderers.min.js' %}"></script> -->
+<!-- <script src="{% static 'vendors/pivottable/dist/tips_data.min.js' %}"></script> -->
+<script src="{% static 'vendors/pivottable/dist/pivot.min.js' %}"></script>
+<script>
+    $(document).ready(function(){
+        
+        $.xy = {{xy|safe}}
+        $.dt = {{pivot_table|safe}}
+        // $.xy.renderer  =  $.dt.renderers["Heatmap"];
+        
+
+        $('#callsPivot').pivot($.dt,$.xy)
+    })
+
+$(".selectpicker").change(function(){
+})
+
+$("#callsfilter").submit(function(e){
+    e.preventDefault()
+    var frmData = new FormData(this)
+    frmData.append('xaxis',$('select[name="xaxis"]').val())
+    frmData.append('yaxis',$('select[name="yaxis"]').val())
+    frmData = new URLSearchParams(frmData).toString();
+    loadtable(frmData)
+})
+
+var dispositions = {{'DISPOSITIONS'|choices|safe}}
+var i = 0
+function loadtable(getdata=""){
+    $.ajax({"url":"{% url 'stat_calls_json' 'json' %}",method:"GET","data":getdata,processData: true,contentType: false}).done(function(response){
+        $.xy = response.xy
+        $.dt = response.pivot_table
+            // $.xy.renderer  =  $.dt.renderers["Heatmap"];
+        $('#callsPivot').pivot($.dt,$.xy)
+    }).fail(function(response){
+        Swal.fire({
+            type: 'error',
+            title: 'Error',
+            html: response.responseJSON.message
+        })
+    })
+}
+
+loadtable()
+
+
+$('.bs-view-case-lg').on('show.bs.modal', function (e) {
+    var r = e.relatedTarget
+    if($(r).data('action') == 'edit')   {
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-8 col-sm-8 col-md-offset-2')
+        $('.bs-view-case-lg .modal-dialog').addClass('col-md-12')
+    }else{
+        if($('.bs-view-case-lg .modal-dialog').hasClass('col-md-12'))
+        $('.bs-view-case-lg .modal-dialog').removeClass('col-md-12').addClass('col-md-8 col-sm-8 col-md-offset-2')
+    }
+    $('#view-case').html('Locading..')
+    $('#view-case').load('/cases/' + $(r).data('caseid') + '/' + $(r).data('action') + '/')
+})
+
+
+///date picker
+if($('.input-daterange-datepicker')){
+		$('.input-daterange-datepicker').daterangepicker({
+			buttonClasses: ['btn', 'btn-sm'],
+				  applyClass: 'btn-info',
+				  cancelClass: 'btn-default'
+		  });
+		  $('.input-daterange-timepicker').daterangepicker({
+			  timePicker: true,
+			  timePickerIncrement: 1,
+			  timePicker24Hour: true,
+			  timePickerSeconds: false,
+			  buttonClasses: ['btn', 'btn-sm'],
+			  applyClass: 'btn-info',
+			  cancelClass: 'btn-default',
+              startDate: moment().startOf('day'),
+              endDate: moment().startOf('day').add(23, 'hour').add(59, 'minute'),
+              locale : {
+                format : 'DD/MM/YYYY HH:mm'
+            }
+		  });
+	}
+</script>
+{% endblock %}
