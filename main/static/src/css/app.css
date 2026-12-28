@@ -1,0 +1,25 @@
+/* Tailwind utilities for Django templates. Preflight stays disabled during migration
+   because the current pages still use Bootstrap and its form/table component styles. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --color-background: var(--h-bg);
+  --color-surface: var(--h-surface);
+  --color-muted-surface: var(--h-surface-muted);
+  --color-foreground: var(--h-text);
+  --color-muted-foreground: var(--h-text-subtle);
+  --color-brand: var(--h-brand);
+  --color-border: var(--h-border);
+  --color-success: var(--h-success);
+  --color-warning: var(--h-warning);
+  --color-info: var(--h-info);
+  --color-danger: var(--h-danger);
+  --font-sans: var(--h-font);
+  --radius-control: var(--h-radius-sm);
+  --radius-card: var(--h-radius);
+  --radius-feature: var(--h-radius-lg);
+}
+
+@source "../../../templates/**/*.html";
+@source "../../../dist/js/**/*.js";

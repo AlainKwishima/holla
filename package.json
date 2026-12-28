@@ -44,5 +44,13 @@
     "switchery-npm": "^0.8.2",
     "toast-plugin": "^1.0.0",
     "waypoints": "4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "css:build": "tailwindcss -i main/static/src/css/app.css -o main/static/dist/css/tailwind.css --minify",
+    "css:watch": "tailwindcss -i main/static/src/css/app.css -o main/static/dist/css/tailwind.css --watch"
   }
 }
