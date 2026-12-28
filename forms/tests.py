@@ -55,3 +55,27 @@ class DynamicFormFieldTests(TestCase):
     def test_missing_form_returns_not_found(self):
         response = self.client.get('/forms/999999/')
         self.assertEqual(response.status_code, 404)
+
+    def test_form_metadata_can_be_updated_from_the_list(self):
+        response = self.client.post('/forms/', {
+            'formid': str(self.form.id),
+            'form_name': 'Updated audit form',
+            'form_layout': 'GRID',
+            'form_description': 'Updated description',
+            'form_status': 'ACTIVE',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.form.refresh_from_db()
+        self.assertEqual(self.form.form_name, 'Updated audit form')
+        self.assertEqual(self.form.form_layout, 'GRID')
+        self.assertEqual(self.form.form_description, 'Updated description')
+        self.assertEqual(self.form.form_status, 'ACTIVE')
+
+    def test_form_list_edit_action_carries_current_metadata(self):
+        response = self.client.get('/forms/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-target=".persons-modal"')
+        self.assertContains(response, f'data-formid="{self.form.id}"')
+        self.assertContains(response, 'data-form-name="Audit form"')

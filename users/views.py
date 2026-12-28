@@ -191,6 +191,7 @@ def users(request,userid=False,action=False):
     data["roles"] = Roles.objects.all().order_by('-id')
     if(userid and not action):
         data["users"] = User.objects.get(pk=userid) #.annotate(lastactivity=LogEntries.objects.filter(log_user_id=F('id')).last())
+        data["user"] = data["users"]
         template = 'main/profile.html'
         data["title"] = 'User Profile'
     else:

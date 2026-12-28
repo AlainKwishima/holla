@@ -76,12 +76,12 @@
     </div>
 
     <!-- sample modal content -->
-    <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+    <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="createUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
             <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="myLargeModalLabel">Create New User</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
+                    <h5 class="modal-title" id="createUserModalTitle">Create New User</h5>
                 </div>
                 <div class="modal-body">
                     
@@ -200,12 +200,12 @@
         <!-- /.modal-dialog -->
     </div>
     <!-- /.modal -->
-    <div class="modal fade bs-view-user-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+    <div class="modal fade bs-view-user-lg" role="dialog" data-backdrop="static" aria-labelledby="editUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
             <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="myLargeModalLabel">Edit User</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
+                    <h5 class="modal-title" id="editUserModalTitle">Edit User</h5>
                 </div>
                 <div class="modal-body">
                     <div class="row">
@@ -231,9 +231,11 @@
 {% include 'main/common/datatables.html' %}
 <script>
     $('.bs-view-user-lg').on('show.bs.modal', function (e) {
-        var r = e.relatedTarget
-        $('#edituser').html('Loading..')
-        $('#edituser').load('/users/' + $(r).data('userid') + '/' + $(r).data('action') + '/')
+        var r = e.relatedTarget;
+        var editUrl = '/users/' + $(r).data('userid') + '/' + $(r).data('action') + '/';
+        $('#edituser').html('Loading…').attr('action', editUrl).load(editUrl, function () {
+            this.setAttribute('action', editUrl);
+        });
     })
 </script>
 {% endblock scripts %}

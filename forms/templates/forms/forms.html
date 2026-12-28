@@ -8,7 +8,7 @@
             <div class="panel panel-default card-view">
                 <div class="panel-heading">
                     <div class="pull-left">
-                        <h6 class="panel-title txt-dark">{{tite}}</h6>
+                        <h6 class="panel-title txt-dark">{{title}}</h6>
                     </div>
                     <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Form</button></span>
                     <div class="clearfix"></div>
@@ -54,10 +54,14 @@
                                             <td>{{form.form_by}}</td>
                                             <td>{{form.form_date}}</td>
                                             <td class="text-center">
-                                                <a href="{% url 'form' form.id %}" class="btn btn-success btn-icon-anim btn-circle"  data-action="view" data-caseid="{{form.id}}" title="View More"><i class="icon-eye"></i></a>
-                                                <button class="btn btn-warning btn-icon-anim btn-circle" data-action="edit"  data-toggle="modal" data-target=".bs-view-case-lg" data-caseid="{{form.id}}"  title="Edit"><i class="icon-pencil"></i></button>
+                                                <div class="holla-row-actions">
+                                                    <a href="{% url 'form' form.id %}" class="btn holla-icon-action" data-action="view" data-caseid="{{form.id}}" title="View {{form.form_name}}" aria-label="View {{form.form_name}}"><i class="icon-eye" aria-hidden="true"></i></a>
+                                                    <button type="button" class="btn holla-icon-action" data-action="edit" data-toggle="modal" data-target=".persons-modal" data-formid="{{form.id}}" data-form-name="{{form.form_name}}" data-form-layout="{{form.form_layout}}" data-form-status="{{form.form_status}}" data-form-description="{{form.form_description}}" title="Edit {{form.form_name}}" aria-label="Edit {{form.form_name}}"><i class="icon-pencil" aria-hidden="true"></i></button>
+                                                </div>
                                             </td>
                                         </tr>
+                                        {% empty %}
+                                        <tr><td colspan="8"><div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="zmdi zmdi-assignment" aria-hidden="true"></i></span><h3>No forms created</h3><p>Create a form to start collecting structured case information.</p></div></td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -77,8 +81,8 @@
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
             <div class="modal-content mr-0" style="border-radius: 0px;min-height: 100vh;">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Create New Category</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
+                    <h5 class="modal-title" id="persons_modal">Create New Form</h5>
                 </div>
                 <div class="modal-body">
                     
@@ -93,21 +97,22 @@
 												<div class="form-wrap">
                                                     <form method="POST" action="">
                                                         {% csrf_token %}
+														<input type="hidden" name="formid" value="">
 														<div class="form-body">
 															<h6 class="txt-dark capitalize-font"><i class="zmdi zmdi-account mr-10"></i>Form Details</h6>
 															<hr class="light-grey-hr"/>
 															<div class="row">
 																<div class="col-md-4">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Form Name</label>
-																		<input type="text" name="form_name" id="form_name" class="form-control" placeholder="Form Name" />
+																		<label class="control-label mb-10" for="form_name">Form Name</label>
+																		<input type="text" name="form_name" id="form_name" class="form-control" placeholder="Form Name" required />
 																	</div>
 																</div>
 																<!--/span-->
 																<div class="col-md-4">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Form Layout</label>
-																		<select class="form-control select2" name="form_layout" data-placeholder="Choose Layoutss" tabindex="1">
+																		<label class="control-label mb-10" for="form_layout">Form Layout</label>
+																		<select id="form_layout" class="form-control select2" name="form_layout" data-placeholder="Choose a layout" required>
                                                                             <option value="">Select Layout</option>
                                                                             <option value="GRID">GRID</option>
                                                                             <option value="WIZARD">WIZARD</option>
@@ -117,8 +122,8 @@
 																<!--/span-->
 																<div class="col-md-4">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Form Status</label>
-																		<select class="form-control select2" name="form_status" data-placeholder="Choose Status" tabindex="1">
+																		<label class="control-label mb-10" for="form_status">Form Status</label>
+																		<select id="form_status" class="form-control select2" name="form_status" data-placeholder="Choose status" required>
                                                                             <option value="">Select Status</option>
                                                                             <option value="ACTIVE">ACTIVE</option>
                                                                             <option value="DRAFT">DRAFT</option>
@@ -130,7 +135,7 @@
 																<!--/span-->
 																<div class="col-md-12">
 																	<div class="form-group">
-																		<label class="control-label mb-10">Form Description</label>
+																		<label class="control-label mb-10" for="form_description">Form Description</label>
 																		<textarea name="form_description" id="form_description" class="form-control"></textarea>
 																	</div>
 																</div>
@@ -140,7 +145,7 @@
 														</div>
 														<div class="form-actions mt-10">
 															<button type="submit" class="btn btn-success  mr-10"> Save</button>
-															<button type="button" class="btn btn-default">Cancel</button>
+															<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
 														</div>
 													</form>
 												</div>
@@ -167,6 +172,21 @@
 <!-- Data table JavaScript -->
 {% include 'main/common/datatables.html' %}
 <script>
+	$('.persons-modal').on('show.bs.modal', function (event) {
+		var trigger = event.relatedTarget;
+		var editing = !!(trigger && trigger.dataset.action === 'edit');
+		var form = this.querySelector('form');
+		form.reset();
+		form.elements.formid.value = editing ? trigger.dataset.formid : '';
+		form.elements.form_name.value = editing ? trigger.dataset.formName : '';
+		form.elements.form_layout.value = editing ? trigger.dataset.formLayout : '';
+		form.elements.form_status.value = editing ? trigger.dataset.formStatus : '';
+		form.elements.form_description.value = editing ? trigger.dataset.formDescription : '';
+		$(form.elements.form_layout).trigger('change');
+		$(form.elements.form_status).trigger('change');
+		document.getElementById('persons_modal').textContent = editing ? 'Edit Form' : 'Create New Form';
+		form.querySelector('[type="submit"]').textContent = editing ? 'Save Changes' : 'Save';
+	});
 
 </script>
 {% endblock scripts %}

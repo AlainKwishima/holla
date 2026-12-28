@@ -14,8 +14,9 @@ def forms(request,formid=False):
         try:
             form = Forms()
             act = 'creat'
-            if request.POST.get('formid',False):
-                form = Forms.objects.get(pk=formid)
+            posted_formid = request.POST.get('formid', '')
+            if posted_formid:
+                form = Forms.objects.get(pk=posted_formid)
                 act = 'updat'
 
             form.form_name = request.POST.get('form_name')

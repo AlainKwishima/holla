@@ -136,7 +136,10 @@ body, .wrapper, .page-wrapper, .container-fluid { transition: background-color .
 .table-hover > tbody > tr:hover { background-color: var(--h-surface-hover); }
 .dataTables_wrapper .dataTables_filter input, .dataTables_wrapper .dataTables_length select { color: var(--h-text); background: var(--h-surface); border: 1px solid var(--h-input); border-radius: var(--h-radius-sm); padding: 6px 9px; }
 .select2-container--default .select2-selection--single, .select2-container--default .select2-selection--multiple, .select2-dropdown { color: var(--h-text) !important; background: var(--h-surface) !important; border-color: var(--h-input) !important; }
-.select2-container--default .select2-selection--single .select2-selection__rendered, .select2-results__option { color: var(--h-text) !important; }
+.select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--h-text) !important; background-color: transparent !important; }
+.select2-container--default .select2-selection__arrow { background: transparent !important; }
+.select2-container--default .select2-selection--multiple .select2-selection__choice { color: var(--h-text); background: var(--h-surface-muted); border-color: var(--h-border); }
+.select2-results__option { color: var(--h-text) !important; background: var(--h-surface) !important; }
 .select2-container--default .select2-results__option--highlighted[aria-selected] { color: #fafafa !important; background: var(--h-brand) !important; }
 .select2-container--default .select2-search--dropdown .select2-search__field { color: var(--h-text); background: var(--h-surface); border-color: var(--h-input); }
 
@@ -148,7 +151,7 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .btn { min-height: 36px; padding: 8px 14px; border-radius: var(--h-radius-sm); font-weight: 700; line-height: 1.25; transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }
 .btn-info, .btn-primary { color: #fafafa !important; background: var(--h-brand) !important; border-color: var(--h-brand) !important; }
 .btn-info:hover, .btn-primary:hover { background: var(--h-brand-hover) !important; border-color: var(--h-brand-hover) !important; }
-.btn-default, .btn-secondary { color: var(--h-text) !important; background: var(--h-surface) !important; border-color: var(--h-border) !important; }
+.btn-default, .btn-secondary, .btn.btn-default, .btn.btn-secondary { color: var(--h-text) !important; background: var(--h-surface) !important; border-color: var(--h-border) !important; }
 .btn-success { background: var(--h-success) !important; border-color: var(--h-success) !important; }
 .btn-warning { background: var(--h-warning) !important; border-color: var(--h-warning) !important; }
 .btn-danger { background: var(--h-danger) !important; border-color: var(--h-danger) !important; }
@@ -161,6 +164,35 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .holla-empty-state h3 { margin: 12px 0 6px; color: var(--h-text); font-size: 18px; font-weight: 700; }
 .holla-empty-state p { margin: 0 auto; max-width: 480px; color: var(--h-text-subtle); }
 .holla-empty-icon { display: inline-grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; color: var(--h-brand); background: var(--h-info-bg); font-size: 22px; }
+.holla-profile-page { display: grid; max-width: 1160px; gap: 16px; margin: 0 auto; }
+.holla-profile-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.holla-profile-heading h1 { margin: 2px 0 4px; color: var(--h-text); font-size: 24px; font-weight: 700; line-height: 1.25; }
+.holla-profile-heading p:last-child { margin: 0; color: var(--h-text-subtle); font-size: 13px; }
+.holla-profile-heading .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.holla-profile-summary, .holla-profile-details { min-width: 0; padding: 22px; color: var(--h-text); background: var(--h-surface); border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); box-shadow: var(--h-shadow); }
+.holla-profile-summary { display: flex; align-items: center; gap: 18px; }
+.holla-profile-avatar { display: inline-grid; flex: 0 0 76px; width: 76px; height: 76px; overflow: hidden; place-items: center; background: var(--h-surface-muted); border: 1px solid var(--h-border); border-radius: 50%; }
+.holla-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.holla-profile-summary-copy { min-width: 0; }
+.holla-profile-summary-copy h2 { margin: 0; color: var(--h-text); font-size: 20px; font-weight: 700; }
+.holla-profile-summary-copy > p { margin: 2px 0 10px; color: var(--h-text-subtle); font-size: 13px; }
+.holla-profile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.holla-profile-role, .holla-profile-status { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.holla-profile-role { color: var(--h-brand); background: var(--h-info-bg); }
+.holla-profile-status.is-active { color: var(--h-success); background: var(--h-success-bg); }
+.holla-profile-status.is-inactive { color: var(--h-danger); background: var(--h-danger-bg); }
+.holla-profile-section-heading { margin-bottom: 18px; }
+.holla-profile-section-heading h2 { margin: 0 0 3px; color: var(--h-text); font-size: 16px; font-weight: 700; }
+.holla-profile-section-heading p { margin: 0; color: var(--h-text-subtle); font-size: 12px; }
+.holla-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 0; }
+.holla-profile-field { min-width: 0; padding: 14px 0; border-top: 1px solid var(--h-border); }
+.holla-profile-field dt { margin-bottom: 4px; color: var(--h-text-subtle); font-size: 11px; font-weight: 700; }
+.holla-profile-field dd { margin: 0; color: var(--h-text); font-size: 14px; overflow-wrap: anywhere; }
+.holla-profile-field a { color: var(--h-brand); }
+.holla-profile-edit-modal .modal-dialog { max-width: 760px; }
+.holla-profile-edit-modal .modal-body { max-height: calc(100svh - 92px); overflow: auto; }
+.holla-profile-edit-modal .modal-body > form > .row { margin: 0; }
+.holla-profile-edit-modal .modal-body > form > .row > .col-sm-12 { padding: 0; }
 .alert-success { color: var(--h-success); background: var(--h-success-bg); }
 .alert-warning { color: var(--h-warning); background: var(--h-warning-bg); }
 .alert-info { color: var(--h-info); background: var(--h-info-bg); }
@@ -275,6 +307,16 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .holla-social-feed-page .chat-list-wrap .status { display: none; }
 .holla-social-feed-page .chat-body .holla-empty-state { margin: 20px 0; }
 @media (max-width: 767px) {
+  .holla-profile-heading { align-items: flex-start; flex-direction: column; }
+  .holla-profile-heading h1 { font-size: 22px; }
+  .holla-profile-heading .btn { width: 100%; justify-content: center; }
+  .holla-profile-summary, .holla-profile-details { padding: 16px; }
+  .holla-profile-summary { align-items: flex-start; }
+  .holla-profile-avatar { flex-basis: 60px; width: 60px; height: 60px; }
+  .holla-profile-summary-copy h2 { font-size: 17px; }
+  .holla-profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .holla-profile-edit-modal .modal-dialog { margin: 10px; }
+  .holla-profile-edit-modal .modal-body { max-height: calc(100svh - 100px); }
   .holla-row-actions .holla-icon-action { width: 44px; height: 44px; min-height: 44px; }
   .holla-inbox-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .holla-inbox-heading h1 { font-size: 22px; }
@@ -324,6 +366,9 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
 .dropdown-menu > li > a:hover { color: var(--h-brand); background: var(--h-surface-hover); }
 .modal-backdrop.in { opacity: .55; }
 .modal-content { box-shadow: var(--h-shadow-pop); }
+.modal-header { color: var(--h-text); background: var(--h-surface-muted); border-bottom: 1px solid var(--h-border); }
+.modal-header .modal-title { color: var(--h-brand); font-weight: 700; }
+.modal-header .close { color: var(--h-text-muted); opacity: 1; text-shadow: none; }
 .text-muted, .txt-grey, .text-grey { color: var(--h-text-subtle) !important; }
 .txt-dark, .text-dark { color: var(--h-text) !important; }
 .txt-primary, .text-primary { color: var(--h-brand) !important; }

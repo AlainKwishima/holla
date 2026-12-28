@@ -231,7 +231,7 @@
 
 				
 				<!-- Modal -->
-				<div id="myModal" class="modal fade" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
+				<div id="myModal" class="modal fade" role="dialog" data-backdrop="static" aria-labelledby="email-compose-modal-title" aria-hidden="true" style="display: none;">
 					<div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-sm pr-0">
 						<div class="modal-content mr-0" style="border-radius: 0px;">
 				<!-- <div aria-hidden="true" role="dialog" tabindex="-1" id="myModal" class="modal fade" style="display: none;">
@@ -239,7 +239,7 @@
 						<div class="modal-content"> -->
 							<div class="modal-header">
 								<button aria-hidden="true" data-dismiss="modal" class="close" type="button">×</button>
-								<h4 class="modal-title">Compose</h4>
+								<h4 class="modal-title" id="email-compose-modal-title">Compose</h4>
 							</div>
 							<div class="modal-body">
 								<form role="form" class="form-horizontal" method="POST" id="frmEmail">
@@ -289,12 +289,12 @@
     {% block scripts %}
 	<!-- wysuhtml5 Plugin JavaScript -->
 	<script src="{% static 'dist/js/wysihtml5x.min.js' %}"></script>
-	
+
 	<script src="{% static 'vendors/bootstrap3-wysihtml5-bower/dist/bootstrap3-wysihtml5.all.js' %}"></script>
-	
+
 	<!-- Fancy Dropdown JS -->
 	<script src="{% static 'dist/js/dropdown-bootstrap-extended.js' %}"></script>
-	
+
 	<!-- Bootstrap Wysuhtml5 Init JavaScript -->
 	<script src="{% static 'dist/js/bootstrap-wysuhtml5-data.js' %}"></script>
 	<script>
@@ -354,4 +354,4 @@
 
 	</script>
     {% endblock %}
-	
+

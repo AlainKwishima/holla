@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from calls.models import Endpoints
 from users.models import Roles
 
 
@@ -96,3 +97,46 @@ class UserManagerAndRoleWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Roles.objects.filter(role_name='Unauthorized').exists())
+
+    def test_user_edit_form_posts_to_edit_route_and_updates_existing_user(self):
+        admin = self.make_user('edit-admin', is_admin=True)
+        target = self.make_user('edit-target')
+        endpoint = Endpoints.objects.create(id='9001', aors='', auth='')
+        target.endpoint = endpoint
+        target.save(update_fields=['endpoint'])
+        self.client.force_login(admin)
+
+        response = self.client.post(reverse('edituser', args=[target.id, 'edit']), {
+            'userid': str(target.id),
+            'firstname': 'Changed',
+            'lastname': 'Name',
+            'username': target.username,
+            'email': target.email,
+            'province': 'North',
+            'role': '2',
+            'endpoint': endpoint.id,
+        })
+
+        self.assertEqual(response.status_code, 201, response.content.decode())
+        target.refresh_from_db()
+        self.assertEqual(get_user_model().objects.count(), 2)
+        self.assertEqual(target.firstname, 'Changed')
+        self.assertEqual(target.lastname, 'Name')
+        self.assertEqual(target.role_id, 2)
+
+    def test_profile_shows_read_only_details_and_admin_edit_dialog(self):
+        admin = self.make_user('profile-admin', is_admin=True)
+        target = self.make_user('profile-target')
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse('viewuser', args=[target.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Profile details')
+        self.assertContains(response, 'profileEditModal')
+        self.assertContains(response, reverse('edituser', args=[target.id, 'edit']))
+
+        self.client.force_login(target)
+        readonly = self.client.get(reverse('viewuser', args=[target.id]))
+        self.assertEqual(readonly.status_code, 200)
+        self.assertNotContains(readonly, 'profileEditModal')

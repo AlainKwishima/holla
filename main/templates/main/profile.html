@@ -1,282 +1,92 @@
 {% extends 'main/base.html' %}
 {% load static %}
-{% block css %}
-	<!-- Calendar CSS -->
-	<link href="{% static 'vendors/fullcalendar/dist/fullcalendar.css' %}" rel="stylesheet" type="text/css"/>
-{% endblock %}
-{% block content %}					
-				<!-- Row -->
-				<div class="row">
-					<div class="col-lg-3 col-xs-12">
-						<div class="panel panel-default card-view  pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body  pa-0">
-									<div class="profile-box">
-										<div class="profile-cover-pic">
-											<div class="fileupload btn btn-default">
-												<span class="btn-text">edit</span>
-												<input class="upload" type="file">
-											</div>
-											<div class="profile-image-overlay"></div>
-										</div>
-										<div class="profile-info text-center">
-											<div class="profile-img-wrap" style="border-radius:100%;">
-												<img class="inline-block mb-10" src="{% static 'dist/img/user1.png' %}" alt="user"/>
-												<div class="fileupload btn btn-default">
-													<span class="btn-text">edit</span>
-													<input class="upload" type="file">
-												</div>
-											</div>	
-											<h5 class="block mt-10 mb-5 weight-500 capitalize-font txt-danger">{{users.username}}</h5>
-											<h6 class="block capitalize-font pb-20">{{users.role.role_name}}</h6>
-										</div>	
-										<div class="social-info">
-											<!-- <div class="row">
-												<div class="col-xs-4 text-center">
-													<span class="counts block head-font"><span class="counter-anim">345</span></span>
-													<span class="counts-text block">My Cases</span>
-												</div>
-												<div class="col-xs-4 text-center">
-													<span class="counts block head-font"><span class="counter-anim">246</span></span>
-													<span class="counts-text block">My Calls</span>
-												</div>
-												<div class="col-xs-4 text-center">
-													<span class="counts block head-font"><span class="counter-anim">62</span>%</span>
-													<span class="counts-text block">Avg QA</span>
-												</div>
-											</div> -->
-											<button class="btn btn-default btn-block btn-outline btn-anim" data-toggle="modal" data-target="#myModal"><i class="fa fa-pencil"></i><span class="btn-text">edit profile</span></button>
-											<div id="myModal" class="modal fade in" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-												<div class="modal-dialog">
-													<div class="modal-content">
-														<div class="modal-header">
-															<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-															<h5 class="modal-title" id="myModalLabel">Edit Profile</h5>
-														</div>
-														<div class="modal-body">
-															<!-- Row -->
-															<div class="row">
-																<div class="col-lg-12">
-																	<div class="">
-																		<div class="panel-wrapper collapse in">
-																			<div class="panel-body pa-0">
-																				<div class="col-sm-12 col-xs-12">
-																					<div class="form-wrap">
-																						<form action="#">
-																							<div class="form-body overflow-hide">
-																								<div class="form-group">
-																									<label class="control-label mb-10" for="exampleInputuname_1">First Name</label>
-																									<div class="input-group">
-																										<div class="input-group-addon"><i class="icon-user"></i></div>
-																										<input type="text" class="form-control" id="firstname" value="{{users.firstname}}">
-																									</div>
-																								</div>
-																								<div class="form-group">
-																									<label class="control-label mb-10" for="exampleInputuname_1">Last Name</label>
-																									<div class="input-group">
-																										<div class="input-group-addon"><i class="icon-user"></i></div>
-																										<input type="text" class="form-control" id="firstname" value="{{users.lastname}}">
-																									</div>
-																								</div>
-																								<div class="form-group">
-																									<label class="control-label mb-10" for="email">Email address</label>
-																									<div class="input-group">
-																										<div class="input-group-addon"><i class="icon-envelope-open"></i></div>
-																										<input type="email" class="form-control" id="email" value="{{users.email}}">
-																									</div>
-																								</div>
-																								<!-- <div class="form-group">
-																									<label class="control-label mb-10" for="phone">Contact number</label>
-																									<div class="input-group">
-																										<div class="input-group-addon"><i class="icon-phone"></i></div>
-																										<input type="email" class="form-control" id="phone" value="{{users.phone}}">
-																									</div>
-																								</div> -->
-																								<!-- <div class="form-group">
-																									<label class="control-label mb-10" for="exampleInputpwd_1">Password</label>
-																									<div class="input-group">
-																										<div class="input-group-addon"><i class="icon-lock"></i></div>
-																										<input type="password" class="form-control" id="exampleInputpwd_1" placeholder="Enter pwd" value="password">
-																									</div>
-																								</div> -->
-																								<div class="form-group">
-																									<label class="control-label mb-10">Gender</label>
-																									<div>
-																										<div class="radio">
-																											<input type="radio" name="radio1" id="radio_1" value="option1" checked="">
-																											<label for="radio_1">
-																											Male
-																											</label>
-																										</div>
-																										<div class="radio">
-																											<input type="radio" name="radio1" id="radio_2" value="option2">
-																											<label for="radio_2">
-																											Female
-																											</label>
-																										</div>
-																									</div>
-																								</div>
-																							</div>
-																							<div class="form-actions mt-10">			
-																								<button type="submit" class="btn btn-success mr-10 mb-30">Update profile</button>
-																							</div>				
-																						</form>
-																					</div>
-																				</div>
-																			</div>
-																		</div>
-																	</div>
-																</div>
-															</div>
-														</div>
-														<div class="modal-footer">
-															<button type="button" class="btn btn-success waves-effect" data-dismiss="modal">Save</button>
-															<button type="button" class="btn btn-default waves-effect" data-dismiss="modal">Cancel</button>
-														</div>
-													</div>
-													<!-- /.modal-content -->
-												</div>
-												<!-- /.modal-dialog -->
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-9 col-xs-12">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div  class="panel-body pb-0">
-									<div  class="tab-struct custom-tab-1">
-										<ul role="tablist" class="nav nav-tabs nav-tabs-responsive" id="myTabs_8">
-											<li class="active"  role="presentation"  class="next"><a  aria-expanded="true" data-toggle="tab" id="profile_tab_8" role="tab" href="#profile_8" aria-expanded="false"><span>Profile</span></a></li>
-											<!-- <li role="presentation"><a  data-toggle="tab" role="tab" id="follo_tab_8" href="#follo_8"><span>Schedule</span></a></li> -->
-											
-										</ul>
-										<div class="tab-content" id="myTabContent_8">
-											<div  id="profile_8" class="tab-pane fade active in" role="tabpanel">
-												
-												<div class="row">
-													<div class="col-lg-12">
-														<div class="">
-															<div class="panel-wrapper collapse in">
-																<div class="panel-body pa-0">
-																	<div class="col-sm-12 col-xs-12">
-																		<div class="form-wrap">
-																			<form action="#">
-																				<div class="form-body overflow-hide">
-																					<div class="form-group">
-																						<label class="control-label mb-10" for="exampleInputuname_1">First Name</label>
-																						<div class="input-group">
-																							<div class="input-group-addon"><i class="icon-user"></i></div>
-																							<input type="text" class="form-control" id="firstname" value="{{users.firstname}}">
-																						</div>
-																					</div>
-																					<div class="form-group">
-																						<label class="control-label mb-10" for="exampleInputuname_1">Last Name</label>
-																						<div class="input-group">
-																							<div class="input-group-addon"><i class="icon-user"></i></div>
-																							<input type="text" class="form-control" id="firstname" value="{{users.lastname}}">
-																						</div>
-																					</div>
-																					<div class="form-group">
-																						<label class="control-label mb-10" for="email">Email address</label>
-																						<div class="input-group">
-																							<div class="input-group-addon"><i class="icon-envelope-open"></i></div>
-																							<input type="email" class="form-control" id="email" value="{{users.email}}">
-																						</div>
-																					</div>
-																					<!-- <div class="form-group">
-																						<label class="control-label mb-10" for="phone">Contact number</label>
-																						<div class="input-group">
-																							<div class="input-group-addon"><i class="icon-phone"></i></div>
-																							<input type="email" class="form-control" id="phone" value="{{users.phone}}">
-																						</div>
-																					</div> -->
-																					<!-- <div class="form-group">
-																						<label class="control-label mb-10" for="exampleInputpwd_1">Password</label>
-																						<div class="input-group">
-																							<div class="input-group-addon"><i class="icon-lock"></i></div>
-																							<input type="password" class="form-control" id="exampleInputpwd_1" placeholder="Enter pwd" value="password">
-																						</div>
-																					</div> -->
-																					<div class="form-group">
-																						<label class="control-label mb-10">Gender</label>
-																						<div>
-																							<div class="radio">
-																								<input type="radio" name="radio1" id="radio_1" value="option1" checked="">
-																								<label for="radio_1">
-																								Male
-																								</label>
-																							</div>
-																							<div class="radio">
-																								<input type="radio" name="radio1" id="radio_2" value="option2">
-																								<label for="radio_2">
-																								Female
-																								</label>
-																							</div>
-																						</div>
-																					</div>
-																					<!-- <div class="form-group">
-																						<label class="control-label mb-10">Country</label>
-																						<select class="form-control" data-placeholder="Choose a Category" tabindex="1">
-																							<option value="">--Select Service--</option>
-																							<option {% if users.service == 'Police' %} selected {% endif %} value="Police">Police Services</option>
-																							<option {% if users.service == 'Immigration' %} selected {% endif %} value="Immigration">Immigration</option>
-																							<option {% if users.service == 'NPPA' %} selected {% endif %} value="NPPA">NPPA</option>
-																							<option {% if users.service == 'Other Services' %} selected {% endif %} value="Other Services">Other services</option>
-																						</select>
-																					</div> -->
-																				</div>				
-																			</form>
-																		</div>
-																	</div>
-																</div>
-															</div>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						
-							
-					</div>
-				</div>
-				<!-- /Row -->
-            {% endblock %}
-            {% block scripts %}
-            
-            <!-- Vector Maps JavaScript -->
-            <!-- <script src="{% static 'vendors/vectormap/jquery-jvectormap-2.0.2.min.js' %}"></script> -->
-            <!-- <script src="{% static 'vendors/vectormap/jquery-jvectormap-world-mill-en.js' %}"></script> -->
-            <!-- <script src="{% static 'dist/js/vectormap-data.js' %}"></script> -->
-            
-            <!-- Calender JavaScripts -->
-            <script src="{% static 'vendors/jquery-ui.min.js' %}"></script>
-            <script src="{% static 'vendors/fullcalendar/dist/fullcalendar.min.js' %}"></script>
-            <script src="{% static 'dist/js/fullcalendar-data.js' %}"></script>
-                                    
-            <!-- Fancy Dropdown JS -->
-            <!-- <script src="{% static 'dist/js/dropdown-bootstrap-extended.js' %}"></script> -->
-                        
-            <!-- <script src="{% static 'vendors/jquery.easy-pie-chart/dist/jquery.easypiechart.min.js' %}"></script> -->
-            <!-- <script src="{% static 'dist/js/skills-counter-data.js' %}"></script> -->
-            
-            <!-- Owl JavaScript -->
-            <!-- <script src="{%  static 'vendors/owl.carousel/dist/owl.carousel.min.js' %}"></script> -->
-                            
-            <!-- Gallery JavaScript -->
-            <!-- <script src="{%  static 'dist/js/isotope.js' %}"></script>
-            <script src="{%  static 'dist/js/lightgallery-all.js' %}"></script>
-            <script src="{%  static 'dist/js/froogaloop2.min.js' %}"></script>
-            <script src="{%  static 'dist/js/gallery-data.js' %}"></script>
-             -->
-            <!-- Spectragram JavaScript -->
-            <!-- <script src="{%  static 'dist/js/spectragram.min.js' %}"></script>
-            <script src="{%  static 'dist/js/widgets-data.js' %} "></script> -->
-            {% endblock %}
+
+{% block content %}
+<main class="holla-profile-page">
+    <header class="holla-profile-heading">
+        <div>
+            <p class="holla-eyebrow">ACCOUNT</p>
+            <h1>User profile</h1>
+            <p>Account details and access information.</p>
+        </div>
+        {% if request.user.is_admin %}
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#profileEditModal">
+            <i class="zmdi zmdi-edit" aria-hidden="true"></i><span>Edit user</span>
+        </button>
+        {% endif %}
+    </header>
+
+    <section class="holla-profile-summary" aria-labelledby="profile-name">
+        <div class="holla-profile-avatar">
+            {% if users.avatar %}
+            <img src="{{ users.avatar.url }}" alt="{{ users.username }} profile photo">
+            {% else %}
+            <img src="{% static 'dist/img/user1.png' %}" alt="">
+            {% endif %}
+        </div>
+        <div class="holla-profile-summary-copy">
+            <h2 id="profile-name">{{ users.firstname }} {{ users.lastname }}</h2>
+            <p>@{{ users.username }}</p>
+            <div class="holla-profile-tags">
+                <span class="holla-profile-role">{{ users.role.role_name|default:'No role assigned' }}</span>
+                <span class="holla-profile-status {% if users.is_active %}is-active{% else %}is-inactive{% endif %}">
+                    {% if users.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="holla-profile-details" aria-labelledby="profile-details-heading">
+        <div class="holla-profile-section-heading">
+            <div>
+                <h2 id="profile-details-heading">Profile details</h2>
+                <p>Information associated with this Holla account.</p>
+            </div>
+        </div>
+        <dl class="holla-profile-grid">
+            <div class="holla-profile-field">
+                <dt>First name</dt>
+                <dd>{{ users.firstname|default:'Not provided' }}</dd>
+            </div>
+            <div class="holla-profile-field">
+                <dt>Last name</dt>
+                <dd>{{ users.lastname|default:'Not provided' }}</dd>
+            </div>
+            <div class="holla-profile-field">
+                <dt>Email address</dt>
+                <dd><a href="mailto:{{ users.email }}">{{ users.email|default:'Not provided' }}</a></dd>
+            </div>
+            <div class="holla-profile-field">
+                <dt>Province</dt>
+                <dd>{{ users.province|default:'Not provided' }}</dd>
+            </div>
+            <div class="holla-profile-field">
+                <dt>Role</dt>
+                <dd>{{ users.role.role_name|default:'No role assigned' }}</dd>
+            </div>
+            <div class="holla-profile-field">
+                <dt>Call extension</dt>
+                <dd>{{ users.endpoint.id|default:'Not assigned' }}</dd>
+            </div>
+        </dl>
+    </section>
+</main>
+
+{% if request.user.is_admin %}
+<div class="modal fade holla-profile-edit-modal" id="profileEditModal" tabindex="-1" role="dialog" aria-labelledby="profileEditTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
+                <h2 class="modal-title" id="profileEditTitle">Edit user</h2>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'edituser' users.id 'edit' %}">
+                    {% include 'users/edit.html' with user=users %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}
