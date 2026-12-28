@@ -142,7 +142,7 @@
                                             {% for section in res_sections %}
                                             {% if section.field_status %}
                                             {% with secname="section_"|concat:section.id %}
-                                            <td>{{call.form_results|get_item:secname}}</td>
+                                            <td>{{call.form_results|getitem:secname}}</td>
                                             {% endwith %}
                                             {% endif %}
                                             {% endfor %}

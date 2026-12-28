@@ -85,9 +85,9 @@
                                                     <tr>
                                                         <td>{{forloop.counter}}.</td>
                                                         <td>{{langs|getitem:call.lang|default:"Other"}}</td>
-                                                        <td>{{langdata|getitem:call.lang|get_item:'total'|default:0}}</td>
-                                                        <td>{{langdata|getitem:call.lang|get_item:'answered'|default:0}}</td>
-                                                        <td>{{langdata|getitem:call.lang|get_item:'abandoned'|default:0}}</td>
+                                                        <td>{{langdata|getitem:call.lang|getitem:'total'|default:0}}</td>
+                                                        <td>{{langdata|getitem:call.lang|getitem:'answered'|default:0}}</td>
+                                                        <td>{{langdata|getitem:call.lang|getitem:'abandoned'|default:0}}</td>
                                                         <td>{{call.ttt|timestring}}</td>
                                                         <td>{{call.att|timestring}}</td>
                                                         <td>{{call.mnt|timestring}}</td>
@@ -131,9 +131,9 @@
                                                     <tr>
                                                         <td>{{forloop.counter}}.</td>
                                                         <td>{{call.thehour|floatformat:0}}</td>
-                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|get_item:'total'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|get_item:'answered'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|get_item:'abandoned'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|getitem:'total'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|getitem:'answered'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:lang.lang|getitem:call.thehour|getitem:'abandoned'|default:0}}</td>
                                                         <td>{{call.ttt|timestring}}</td>
                                                         <td>{{call.att|timestring}}</td>
                                                         <td>{{call.mnt|timestring}}</td>

@@ -1,112 +1,26 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Service unavailable | Holla</title>
 		<script>try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}</script>
-		<title>Holla : Call Center Management System</title>
-		<meta name="description" content="Call Center Management System | For calls and other major communication channels" />
-		<meta name="keywords" content="admin, admin dashboard, admin template, cms, crm,software,web app, application" />
-		<meta name="author" content="kemboicheru | Nenyon Consult | info@nenyon.com"/>
-		
 		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
-		<link rel="icon" href="{% static 'dist/img/favicon.ico' %}" type="image/x-icon">
-		
-		<!-- Custom CSS -->
-		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
-	<link href="{% static 'dist/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
+		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
+		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
+		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
 	</head>
-	<body>
-		<!--Preloader->
-		<div class="preloader-it">
-			<div class="la-anim-1"></div>
-		</div>
-		<!--/Preloader-->
-		
-		<div class="wrapper pa-0">
-			
-			<!-- Main Content -->
-			<div class="page-wrapper pa-0 ma-0 auth-page" style="background-image: url(/static/dist/img/img3.jpg);background-size: cover;background-repeat: no-repeat;">
-				<div class="container-fluid">
-					<div class="row">
-						<div class="col-md-6 col-sm-12">
-							<div class="auth-form  ml-auto mr-auto no-float">
-								<div class="row bg-light" style="min-height: 100vh;">
-									<div class="col-sm-12 col-xs-12" style="background-color: #0063CF;">
-										<div class="sp-logo-wrap text-center">
-											<a href="#">
-												<img class="brand-img mr-10" height="100" src="{% static 'dist/img/logo.svg' %}" alt="Holla"/>
-											</a>
-										</div>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12">
-										<p style="padding:10px; font-family: inherit;text-align: justify; height: 10vh;">
-											
-											 <!-- <span style="color: blue;">info&commat;nimbus.rw</span>  -->
-										
-											<!-- <hr /> -->
-										</p>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12  bg-light">
-										<div class="table-struct full-width" >
-											<div class="vertical-align-middle">
-												<div class="ml-auto mr-auto no-float">
-													<div class="row">
-														<div class="col-sm-12 col-xs-12">
-															<div class="mb-30">
-																<span class="block error-head text-center txt-danger mb-10">500</span>
-																<span class="text-center nonecase-font mb-20 block error-comment">Oops! Internal Server Error</span>
-																<p class="text-center">There was an Error. Please try again later.</p>
-																<a class="inline-block btn btn-info btn-rounded btn-outline nonecase-font" href="/"><i class="fa fa-home"></i> Home </a>
-															</div>	
-														</div>	
-													</div>
-												</div>
-											</div>
-										</div>
-										<!-- /Row -->
-									</div>	
-								</div>
-							</div>
-
-						</div>
-					</div>
-					<!-- Row ->
-				</div>
-                
-			<!-- Footer -->
-			<footer class="footer container-fluid pl-30 pr-30 bg-light">
-				<div class="row">
-					<div class="col-sm-12">
-						<p>2023 &copy; Holla | Call Center Management System.</p>
-					</div>
-				</div>
-			</footer>
-			<!-- /Footer -->
-				
+	<body class="min-h-screen bg-background font-sans text-foreground">
+		<main class="flex min-h-screen items-center justify-center px-4 py-12">
+			<div class="box-border w-full max-w-lg rounded-feature border border-border bg-surface p-8 text-center shadow-lg">
+				<img class="mx-auto mb-8 h-auto w-40" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
+				<p class="m-0 text-5xl font-bold text-warning" aria-hidden="true">500</p>
+				<h1 class="mt-4 text-2xl font-bold text-foreground">We couldn’t load this page</h1>
+				<p class="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">Please try again in a moment. If the problem continues, contact your system administrator.</p>
+				<a class="btn btn-info mt-6 inline-flex min-h-11 items-center justify-center" href="{% url 'home' %}">Return to Holla</a>
 			</div>
-			<!-- /Main Content -->
-
-		
-		</div>
-		<!-- /#wrapper -->
-		
-		<!-- JavaScript -->
-		
-		<!-- jQuery -->
-		<script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
-		
-		<!-- Bootstrap Core JavaScript -->
-		<!-- <script src="{% static 'vendors/bootstrap/dist/js/bootstrap.min.js' %}"></script> -->
-		
-		<!-- Slimscroll JavaScript -->
-		<script src="{% static 'dist/js/jquery.slimscroll.js' %}"></script>
-		
-		<!-- Init JavaScript -->
-		<!-- <script src="{% static 'dist/js/init.js' %}"></script> -->
+		</main>
 		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
-</body>
+	</body>
 </html>

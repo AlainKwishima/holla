@@ -206,13 +206,6 @@ if(!localStorage.getItem('sipSession')){
     }
 }
 
-Notification.requestPermission().then(function(permission) {
-    if (permission === 'granted') {
-    }else{
-        alert("Permission not granted, ringback will require active page")
-    }
-});
-
 // const host = userdet.host ? userdet.host  : window.location.hostname
 // const exten = userdet.exten
 // const port = userdet.port ? userdet.port  : 8087

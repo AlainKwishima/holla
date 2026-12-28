@@ -2,6 +2,7 @@ from django import template
 import requests
 from users.models import User
 from holla import hollachoices as HC
+from math import floor
 
 register = template.Library()
 
@@ -16,6 +17,18 @@ def getitem(stack, key):
             return False
     except Exception as e:
         return False
+
+
+@register.filter(name="timestring")
+def timestring(value):
+    """Format a duration in seconds as HH:MM:SS for report tables."""
+    try:
+        total_seconds = max(0, floor(float(value)))
+    except (TypeError, ValueError, OverflowError):
+        return ""
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
 @register.filter(name='concat')

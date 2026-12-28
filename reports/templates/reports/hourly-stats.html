@@ -104,9 +104,9 @@
                                                     <tr>
                                                         <td>{{forloop.counter}}.</td>
                                                         <td>{{call.thehour|floatformat:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'total'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'answered'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'abandoned'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'total'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'answered'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'abandoned'|default:0}}</td>
                                                         <td>{{call.ttt|timestring|default:'00:00:00'}}</td>
                                                         <td>{{call.att|timestring|default:'00:00:00'}}</td>
                                                         <td>{{call.mnt|timestring|default:'00:00:00'}}</td>

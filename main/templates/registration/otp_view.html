@@ -1,165 +1,62 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Holla : Call Center Management System</title>
-		<meta name="description" content="Call Center Management System | For calls and other major communication channels" />
-		<meta name="keywords" content="admin, admin dashboard, admin template, cms, crm,software,web app, application" />
-		<meta name="author" content="kemboicheru | Nenyon Consult | info@nenyon.com"/>
-		<script>
-			try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
-		</script>
-		
-		<!-- Favicon -->
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Verification | Holla</title>
+		<script>try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}</script>
 		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
-		<link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
-		
-		<!-- Custom CSS -->
-		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
-		<link href="{% static 'dist/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
-		<style>
-			.brandme {
-				color: #2E94B3;
-				/* background-color: white; */
-				text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
-			}
-		</style>
+		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
+		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
+		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
 	</head>
-	<body>
-		<!--Preloader->
-		<div class="preloader-it">
-			<div class="la-anim-1"></div>
-		</div>
-		<!--/Preloader-->
-		
-		<div class="wrapper pa-0">
-			
-			<!-- Main Content -->
-			<div class="page-wrapper pa-0 ma-0 auth-page" style="background-image: url(/static/dist/img/img3.jpg);background-size: cover;background-repeat: no-repeat;">
-				<div class="container-fluid">
-					<div class="row">
-						<div class="col-md-6 col-sm-12">
-							<div class="auth-form  ml-auto mr-auto no-float">
-								<div class="row bg-light" style="min-height: 100vh;">
-									<div class="col-sm-12 col-xs-12 mt-100" style="background-color: #fff;">
-										<div class="sp-logo-wrap text-center pl-0">
-											<a href="#">
-												<img class="brand-img" height="45" src="{% static 'dist/img/logo.svg' %}" alt="Holla"/>
-											</a>
-										</div>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12">
-										<p style="padding:10px; font-family: inherit;text-align: justify; height: 5vh;">
-											
-											 <!-- <span style="color: blue;">info&commat;nimbus.rw</span>  -->
-										
-											<!-- <hr /> -->
-										</p>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12  bg-light">
-										<div style="border:solid thin #0063CF;border-radius:10px; padding: 10px;">
-											<div class="mb-10">
-												<h6 class="text-center txt-dark mb-10">2 Factor Auth</h6>
-												<!-- <h6 class="text-center nonecase-font txt-grey">Enter your details below</h6> -->
-                                                 <hr />
-											</div>	
-											
-											<div class="form-wrap">
-												<form method="POST">
-													{% csrf_token %}
-													{% if messages %}
-														<ul class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="font-style: italic;font-size: 12px;padding:5px;">
-															{% for message in messages %}
-																<li>{{ message }}</li>
-															{% endfor %}
-														</ul>
-													{% endif %}
-													
-													{% if not sent %}
-													<div class="form-group">
-														<label class="control-label mb-10" for="id_username">OTP Mode</label>
-                                                        <div class="radio-list">
-                                                            <div class="radio-inline pl-0">
-                                                                <span class="radio radio-info">
-                                                                    <input type="radio" name="chMethod" id="chEmail" value="email">
-                                                                    <label for="chEmail">Email</label>
-                                                                </span>
-                                                            </div>
-                                                            <div class="radio-inline">
-                                                                <span class="radio radio-info">
-                                                                    <input type="radio" name="chMethod" id="chSMS" value="sms">
-                                                                    <label for="chSMS">SMS </label>
-                                                                </span>
-                                                            </div>
-															<input type="hidden" name="chOTP_send" value="1" />
-                                                            <button type="submit" class="btn btn-info btn-outline btn-flat btn-sm ml-20">Send OTP</button>
-                                                        </div>
-														<!-- <input type="text" name="username" class="form-control" required="" id="id_username" placeholder="Enter email"> -->
-													</div>
-													{% else %}
-													<div class="form-group">
-														<label class="pull-left control-label mb-10" for="id_password">Verify OTP</label>
-														<!-- <a class="capitalize-font txt-primary block mb-10 pull-right font-12" href="auth/forgot-password/">forgot password ?</a> -->
-														<div class="clearfix"></div>
-														<input type="number" class="form-control" required="" name="verify_otp" id="id_password" placeholder="Enter OTP" />
-														<input type="hidden" name="chOTP_verify" value="1" />
-													</div>
-													<div class="form-group text-center">
-														<!-- <button type="submit" class="btn btn-info btn-rounded">Send OTP</button> -->
-														<button type="submit" class="btn btn-info btn-rounded">Verify OTP</button>
-													</div>
-													{% endif %}
-												</form>
-											</div>
-
-										</div>
-									</div>	
-								</div>
-							</div>
-
-						</div>
-						<div class="col-md-6 col-sm-12 content-center">
-							<img src="{% static 'dist/img/holla_logo.png' %}" class="mt-100" height="100" style="top:40%;" />
-							<h3 class="brandme">Intelligent Contact Center Solution</h3>
-						</div>
-					</div>
-					<!-- Row ->
+	<body class="min-h-screen bg-background font-sans text-foreground">
+		<main class="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
+			<button class="theme-switch auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme"></button>
+			<section class="box-border w-full max-w-lg rounded-feature border border-border bg-surface p-6 shadow-lg sm:p-8" aria-labelledby="verification-title">
+				<div class="mb-7 flex justify-center"><img class="h-auto w-40" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"></div>
+				<div class="mb-6">
+					<p class="mb-1 text-sm font-semibold text-brand">Secure sign in</p>
+					<h1 id="verification-title" class="m-0 text-2xl font-bold text-foreground">Verify your identity</h1>
+					<p class="mt-2 text-sm text-muted-foreground">{% if sent %}Enter the six-digit code we sent you.{% else %}Choose where to receive your one-time code.{% endif %}</p>
 				</div>
-                
-			<!-- Footer -->
-			<footer class="footer container-fluid pl-30 pr-30 bg-light">
-				<div class="row">
-					<div class="col-sm-12">
-						<p>2022 - 2025 &copy; Holla | Call Center Management System.</p>
+				{% if messages %}
+					<div class="mb-5 space-y-2" aria-live="polite">
+						{% for message in messages %}
+							<div class="rounded-control border p-3 text-sm {% if 'error' in message.tags %}border-danger bg-surface text-danger{% else %}border-border bg-muted-surface text-foreground{% endif %}" role="status">{{ message }}</div>
+						{% endfor %}
 					</div>
-				</div>
-			</footer>
-			<!-- /Footer -->
-				
-			</div>
-			<!-- /Main Content -->
-
-		
-		</div>
-		<!-- /#wrapper -->
-		
-		<!-- JavaScript -->
-		
-		<!-- jQuery -->
-		<script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
-		
-		<!-- Bootstrap Core JavaScript -->
-		<!-- <script src="{% static 'vendors/bootstrap/dist/js/bootstrap.min.js' %}"></script> -->
-		
-		<!-- Slimscroll JavaScript -->
-		<script src="{% static 'dist/js/jquery.slimscroll.js' %}"></script>
-		
-		<!-- Init JavaScript -->
-		<!-- <script src="{% static 'dist/js/init.js' %}"></script> -->
+				{% endif %}
+				<form method="POST" class="space-y-5">
+					{% csrf_token %}
+					{% if not sent %}
+						<fieldset class="m-0 space-y-3 border-0 p-0">
+							<legend class="mb-2 text-sm font-semibold text-foreground">Delivery method</legend>
+							<label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border bg-surface px-3 py-2 text-sm text-foreground hover:bg-muted-surface">
+								<input type="radio" name="chMethod" id="chEmail" value="email" required class="h-4 w-4 accent-brand">
+								<span>Email</span>
+							</label>
+							<label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border bg-surface px-3 py-2 text-sm text-foreground hover:bg-muted-surface">
+								<input type="radio" name="chMethod" id="chSMS" value="sms" class="h-4 w-4 accent-brand">
+								<span>SMS</span>
+							</label>
+						</fieldset>
+						<input type="hidden" name="chOTP_send" value="1">
+						<button type="submit" class="btn btn-info min-h-11 w-full justify-center">Send code</button>
+					{% else %}
+						<div>
+							<label class="mb-2 block text-sm font-semibold text-foreground" for="id_otp">Six-digit code</label>
+							<input type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="form-control min-h-11 w-full text-base" required name="verify_otp" id="id_otp" placeholder="Enter code">
+							<p class="mt-2 text-xs text-muted-foreground">The code expires after five minutes.</p>
+						</div>
+						<button type="submit" class="btn btn-info min-h-11 w-full justify-center">Verify and sign in</button>
+					{% endif %}
+				</form>
+				<div class="mt-7 border-t border-border pt-5 text-center"><img class="mx-auto h-10 w-auto" src="{% static 'dist/img/holla_logo.png' %}" alt="Holla"><p class="mt-2 text-sm font-semibold text-muted-foreground">Intelligent Contact Center Solution</p></div>
+			</section>
+		</main>
+		<footer class="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">2022–{% now "Y" %} &copy; Holla | Call Center Management System</footer>
 		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
 	</body>
 </html>

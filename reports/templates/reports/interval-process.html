@@ -100,11 +100,11 @@
                                                     <tr>
                                                         <td>{{forloop.counter}}.</td>
                                                         <td>{{call.thehour}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'total'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'answered'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'abandoned'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'answered_thresh'|default:0}}</td>
-                                                        <td>{{usrdata|getitem:call.thehour|get_item:'abandoned_thresh'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'total'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'answered'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'abandoned'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'answered_thresh'|default:0}}</td>
+                                                        <td>{{usrdata|getitem:call.thehour|getitem:'abandoned_thresh'|default:0}}</td>
                                                         <td>{{call.ttt|floatformat:2|default:0}}</td>
                                                         <td>{{call.mt|floatformat:2|default:0}}</td>
                                                         <!-- <td>{{call.aqt|floatformat:2|default:0}}</td>

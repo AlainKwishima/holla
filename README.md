@@ -29,6 +29,19 @@ TICKETTHREAD=1 .venv/bin/python manage.py check
 TICKETTHREAD=1 .venv/bin/python manage.py test
 ```
 
+## Frontend styles
+
+The application keeps Django templates and plain JavaScript. Tailwind CSS provides an incremental utility layer, while Bootstrap remains in place for screens that still depend on its widgets and plugin behavior.
+
+The shared semantic token sheet is maintained at `main/static/src/css/holla-design-system.css`. Tailwind scans templates in all eight Django apps plus first-party browser JavaScript; keep its `@source` paths current when templates or scripts move.
+
+```sh
+yarn css:build
+yarn css:watch
+```
+
+The production bundle is written to `main/static/dist/css/tailwind.css` and is checked in so Django can serve it without running Node in production. Rebuild it after changing template utility classes.
+
 ## Optional integrations
 
 Celery tasks need Redis at `localhost:6379` by default. Start a worker with:
@@ -38,5 +51,7 @@ TICKETTHREAD=1 .venv/bin/celery -A holla worker -l info
 ```
 
 Phone operations require a configured Asterisk AMI server. Ticket polling and email processing require the corresponding remote service settings. Provide their credentials through environment variables before enabling integrations. Keep credentials outside Git.
+
+Ticket notifications are disabled unless `SEND_TICKET_NOTIFICATIONS=1` is set. Enable this only when the outgoing email integration is configured.
 
 Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` through the environment when deploying. The built-in secret and host defaults are for local development only.

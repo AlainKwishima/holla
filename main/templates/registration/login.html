@@ -1,152 +1,64 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Holla : Call Center Management System</title>
-		<meta name="description" content="Call Center Management System | For calls and other major communication channels" />
-		<meta name="keywords" content="admin, admin dashboard, admin template, cms, crm,software,web app, application" />
-		<meta name="author" content="kemboicheru | Nenyon Consult | info@nenyon.com"/>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Sign in to Holla Call Center Management System">
+		<title>Sign in | Holla</title>
 		<script>
 			try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
 		</script>
-		
-		<!-- Favicon -->
 		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
-		<link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
-		
-		<!-- Custom CSS -->
-		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
-		<link href="{% static 'dist/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
-		<style>
-			.brandme {
-				color: #2E94B3;
-				/* background-color: white; */
-				text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
-			}
-		</style>
+		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
+		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
+		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
 	</head>
-	<body>
-		<!--Preloader->
-		<div class="preloader-it">
-			<div class="la-anim-1"></div>
-		</div>
-		<!--/Preloader-->
-		
-		<div class="wrapper pa-0">
-			
-			<!-- Main Content -->
-			<div class="page-wrapper pa-0 ma-0 auth-page" style="background-image: url(/xstatic/dist/img/img3.jpg);background-size: cover;background-repeat: no-repeat;background-color: #F2F6F5;">
-				<div class="container-fluid">
-					<div class="row">
-						<div class="col-md-6 col-sm-12">
-							<div class="auth-form  ml-auto mr-auto no-float">
-								<div class="row">
-									<div class="col-sm-12 col-xs-12">
-										<div class="sp-logo-wrap text-center pl-0">
-											<a href="#">
-												<img class="brand-img" height="100" src="{% static 'dist/img/NLA_Logo.png' %}" alt="Holla"/>
-											</a>
-										</div>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12">
-										<p style="padding:10px; font-family: inherit;text-align: justify; height: 5vh;">
-											
-											 <!-- <span style="color: blue;">info&commat;nimbus.rw</span>  -->
-										
-											<!-- <hr /> -->
-										</p>
-										<div class="clearfix"></div>
-									</div>
-									<div class="col-sm-12 col-xs-12">
-										<div style="border:solid thin #0063CF;border-radius:10px; padding: 10px;">
-											<div class="mb-10">
-												<h6 class="text-center txt-dark mb-10">Sign in</h6>
-												<!-- <h6 class="text-center nonecase-font txt-grey">Enter your details below</h6> -->
-											</div>	
-											
-											<div class="form-wrap">
-												<form method="POST">
-													{% csrf_token %}
-													{% if form.non_field_errors %}
-													<ul class='form-errors alert alert-danger' style="font-size: 12px;padding:5px;">
-														{% for error in form.non_field_errors %}
-															<li>{{ error }}</li>
-														{% endfor %}
-													</ul>
-													{% endif %}
-													<div class="form-group">
-														<label class="control-label mb-10" for="id_username">Username</label>
-														<input type="text" name="username" class="form-control" required="" id="id_username" placeholder="Enter email">
-													</div>
-													<div class="form-group">
-														<label class="pull-left control-label mb-10" for="id_password">Password</label>
-														<a class="capitalize-font txt-primary block mb-10 pull-right font-12" href="{% url 'resetpass' %}">forgot password ?</a>
-														<div class="clearfix"></div>
-														<input type="password" class="form-control" autocomplete="current-password" required="" name="password" id="id_password" placeholder="Enter Password" />
-													</div>
-													<div class="form-group">
-														<div class="checkboxx checkbox-primary pr-10 pull-left">
-															<input id="checkbox_2" class="" type="checkbox">
-															<label for="checkbox_2"> Keep me logged in</label>
-														</div>
-														<div class="clearfix"></div>
-													</div>
-													<div class="form-group text-right">
-														<button type="submit" class="btn btn-info">sign in</button>
-													</div>
-												</form>
-											</div>
-										</div>
-										<div class="mt-20 text-center">
-											<img src="{% static 'dist/img/holla_logo.png' %}" height="50" />
-											<h5 class="brandme text-center">Intelligent Contact Center Solution</h5>
-										</div>
-									</div>	
-								</div>
-							</div>
-
-						</div>
-						<div class="col-md-6 col-sm-12 content-center" style="background-image: url(/static/dist/img/bg.png);background-size: contain;background-repeat: no-repeat;min-height: 90vh;">
-							<!-- <img src="{% static 'dist/img/holla_logo.png' %}" class="mt-100" height="100" style="top:40%;" />
-							<h3 class="brandme">Intelligent Contact Center Solution</h3> -->
-						</div>
-					</div>
-					<!-- Row ->
+	<body class="min-h-screen bg-background font-sans text-foreground">
+		<main class="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
+			<button class="theme-switch auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+				<i class="fa fa-adjust" aria-hidden="true"></i>
+			</button>
+			<section class="box-border w-full max-w-lg rounded-feature border border-border bg-surface p-6 shadow-lg sm:p-8" aria-labelledby="signin-title">
+				<div class="mb-7 flex justify-center">
+					<img class="h-auto w-40" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
 				</div>
-                
-			<!-- Footer -->
-			<footer class="footer container-fluid pl-30 pr-30 bg-light">
-				<div class="row">
-					<div class="col-sm-12">
-						<p>2022 - {% now "Y" %} &copy; Holla | Call Center Management System.</p>
-					</div>
+				<div class="mb-6">
+					<p class="mb-1 text-sm font-semibold text-brand">Holla Contact Center</p>
+					<h1 id="signin-title" class="m-0 text-2xl font-bold text-foreground">Sign in</h1>
+					<p class="mt-2 text-sm text-muted-foreground">Enter your account details to continue.</p>
 				</div>
-			</footer>
-			<!-- /Footer -->
-				
-			</div>
-			<!-- /Main Content -->
-
-		
-		</div>
-		<!-- /#wrapper -->
-		
-		<!-- JavaScript -->
-		
-		<!-- jQuery -->
-		<script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
-		
-		<!-- Bootstrap Core JavaScript -->
-		<!-- <script src="{% static 'vendors/bootstrap/dist/js/bootstrap.min.js' %}"></script> -->
-		
-		<!-- Slimscroll JavaScript -->
-		<script src="{% static 'dist/js/jquery.slimscroll.js' %}"></script>
+				{% if form.non_field_errors %}
+					<div class="mb-5 rounded-control border border-danger bg-surface p-3 text-sm text-danger" role="alert">
+						{% for error in form.non_field_errors %}<p class="m-0">{{ error }}</p>{% endfor %}
+					</div>
+				{% endif %}
+				<form method="POST" class="space-y-5">
+					{% csrf_token %}
+					<div>
+						<label class="mb-2 block text-sm font-semibold text-foreground" for="id_username">Username</label>
+						<input class="form-control min-h-11 w-full text-base" type="text" name="username" required autocomplete="username" id="id_username" placeholder="Enter username" aria-describedby="username-error">
+						{% if form.username.errors %}<p id="username-error" class="mt-1 text-sm text-danger" role="alert">{{ form.username.errors|striptags }}</p>{% endif %}
+					</div>
+					<div>
+						<div class="mb-2 flex items-center justify-between gap-3">
+							<label class="text-sm font-semibold text-foreground" for="id_password">Password</label>
+							<a class="text-sm font-semibold text-brand underline-offset-2 hover:underline" href="{% url 'resetpass' %}">Forgot password?</a>
+						</div>
+						<input class="form-control min-h-11 w-full text-base" type="password" autocomplete="current-password" required name="password" id="id_password" placeholder="Enter password" aria-describedby="password-error">
+						{% if form.password.errors %}<p id="password-error" class="mt-1 text-sm text-danger" role="alert">{{ form.password.errors|striptags }}</p>{% endif %}
+					</div>
+					<button class="btn btn-info min-h-11 w-full justify-center" type="submit">Sign in</button>
+				</form>
+				<div class="mt-7 border-t border-border pt-5 text-center">
+					<img class="mx-auto h-10 w-auto" src="{% static 'dist/img/holla_logo.png' %}" alt="Holla">
+					<p class="mt-2 text-sm font-semibold text-muted-foreground">Intelligent Contact Center Solution</p>
+				</div>
+			</section>
+		</main>
+		<footer class="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
+			2022–{% now "Y" %} &copy; Holla | Call Center Management System
+		</footer>
 		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
-		
-		<!-- Init JavaScript -->
-		<!-- <script src="{% static 'dist/js/init.js' %}"></script> -->
 	</body>
 </html>

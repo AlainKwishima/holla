@@ -49,6 +49,9 @@ AMI_SECRET = os.environ.get('AMI_SECRET', '')
 TICKET_URL = os.environ.get('TICKET_URL', '')
 TICKET_USERNAME = os.environ.get('TICKET_USERNAME', '')
 TICKET_PASS = os.environ.get('TICKET_PASS', '')
+SEND_TICKET_NOTIFICATIONS = os.environ.get(
+    'SEND_TICKET_NOTIFICATIONS', 'false'
+).strip().lower() in {'1', 'true', 'yes', 'on'}
 
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')

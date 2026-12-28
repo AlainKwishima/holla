@@ -270,7 +270,11 @@
 							<div class="panel-wrapper collapse in">
 								<div class="panel-body">
 									<div class="flot-container" style="height:200px">
-										<div id="flot_pie_chart" class="demo-placeholder"></div>
+										{% if product_type %}
+										<div id="flot_pie_chart" class="demo-placeholder" aria-label="Cases by province"></div>
+										{% else %}
+										<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-map"></i></span><h3>No province data yet</h3><p>Province totals will appear when cases are recorded.</p></div>
+										{% endif %}
 									</div>
 									<!-- <canvas id="chart_7" height="191"></canvas> -->
 								</div>	
@@ -286,7 +290,7 @@
 							<div class="panel-wrapper collapse in">
 								<div class="panel-body" style="min-height: 20.5vh;">
 									<div>
-										{% for category in practice %}
+											{% for category in practice %}
 										<span class="pull-left inline-block capitalize-font txt-dark">
 											{{category}}
 										</span>
@@ -295,6 +299,8 @@
 										{% if not forloop.last %}
 										<hr class="light-grey-hr row mt-10 mb-10"/>
 										{% endif %}
+											{% empty %}
+											<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-list"></i></span><h3>No status data yet</h3><p>Cases with a status will appear here.</p></div>
 										{% endfor %}
 										<div class="clearfix"></div>
 									</div>
@@ -314,13 +320,18 @@
 							<div class="panel-wrapper collapse in">
 								<div class="panel-body">
 									<div class="flot-container" style="height:200px">
-										<div id="flot_pie_chart_c" class="demo-placeholder"></div>
+										{% if customer_type %}
+										<div id="flot_pie_chart_c" class="demo-placeholder" aria-label="Cases by issue category"></div>
+										{% else %}
+										<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-pie-chart"></i></span><h3>No category data yet</h3><p>Issue categories will appear when cases are recorded.</p></div>
+										{% endif %}
 									</div>
 									<!-- <canvas id="chart_7" height="191"></canvas> -->
 								</div>	
 							</div>
 						</div>
-						<div class="panel panel-default card-view" style="margin-top: -6px;min-height: 160px;">
+						{% if customer_type %}
+						<div class="panel panel-default card-view" style="margin-top: 12px;min-height: 160px;">
 								<!-- <div class="panel-heading">
 										<div class="pull-left">
 												<h6 class="panel-title txt-dark">Labels</h6>
@@ -329,11 +340,11 @@
 								</div> -->
 								<div class="panel-wrapper collapse in">
 										<div class="panel-body" style="min-height: 20.5vh;">
-												<div id="product_type_legend">
-												</div>
+												<div id="product_type_legend" aria-label="Issue category legend"></div>
 										</div>
 								</div>
 						</div>
+						{% endif %}
 						<!--div class="panel panel-default card-view">
 							<div class="panel-wrapper collapse in">
                                 <div class="panel-body sm-data-box-1">
@@ -389,7 +400,11 @@
 							</div>
 							<div class="panel-wrapper collapse in">
 								<div class="panel-body">
-									<div id="morris_extra_line_chart" class="morris-chart"></div>
+									{% if hourlyt %}
+										<div id="morris_extra_line_chart" class="morris-chart" aria-label="Hourly call distribution"></div>
+									{% else %}
+									<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-earphones"></i></span><h3>No calls today</h3><p>Call volumes will appear here when calls are received.</p></div>
+									{% endif %}
 								</div>
 							</div>
 						</div>

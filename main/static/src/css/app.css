@@ -1,7 +1,9 @@
 /* Tailwind utilities for Django templates. Preflight stays disabled during migration
    because the current pages still use Bootstrap and its form/table component styles. */
 @import "tailwindcss/theme.css";
-@import "tailwindcss/utilities.css" layer(utilities);
+/* Keep utilities unlayered so they can override the existing unlayered Bootstrap-era
+   component rules while individual templates are migrated. */
+@import "tailwindcss/utilities.css";
 
 @theme inline {
   --color-background: var(--h-bg);
@@ -22,4 +24,18 @@
 }
 
 @source "../../../templates/**/*.html";
-@source "../../../dist/js/**/*.js";
+@source "../../../../calls/templates/**/*.html";
+@source "../../../../sources/templates/**/*.html";
+@source "../../../../ticket/templates/**/*.html";
+@source "../../../../users/templates/**/*.html";
+@source "../../../../workforce/templates/**/*.html";
+@source "../../../../forms/templates/**/*.html";
+@source "../../../../reports/templates/**/*.html";
+@source "../../dist/js/**/*.js";
+
+/* Bootstrap still owns these class names during the incremental migration. */
+.collapse { visibility: visible; }
+.container { width: auto; max-width: 100%; margin-right: auto; margin-left: auto; padding-right: 15px; padding-left: 15px; }
+@media (min-width: 768px) { .container { max-width: 750px; } }
+@media (min-width: 992px) { .container { max-width: 970px; } }
+@media (min-width: 1200px) { .container { max-width: 1170px; } }

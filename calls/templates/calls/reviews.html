@@ -145,7 +145,7 @@
                                             <td>{{call.casecomments|default:""}}</td-->
                                             {% for section in sections %}
                                             {% with secname="section_"|concat:section.id%}
-                                            <td>{{call.form_results|get_item:secname}}</td>
+                                            <td>{{call.form_results|getitem:secname}}</td>
                                             {% endwith %}
                                             {% endfor %}
                                             <!--td>{{call.form_results.total}}</td>

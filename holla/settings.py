@@ -131,6 +131,9 @@ AMI_HOST = os.environ.get('AMI_HOST', '127.0.0.1')
 AMI_PORT = int(os.environ.get('AMI_PORT', '5038'))
 AMI_USER = os.environ.get('AMI_USER', '')
 AMI_SECRET = os.environ.get('AMI_SECRET', '')
+SEND_TICKET_NOTIFICATIONS = os.environ.get(
+    'SEND_TICKET_NOTIFICATIONS', 'false'
+).strip().lower() in {'1', 'true', 'yes', 'on'}
 
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
