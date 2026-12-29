@@ -1,10 +1,19 @@
 from django import template
+import json
 import requests
 from users.models import User
 from holla import hollachoices as HC
 from math import floor
 
 register = template.Library()
+
+@register.filter(name="jsonify")
+def jsonify(value):
+    """Serialize structured values safely for JSON-consuming UI controls."""
+    try:
+        return json.dumps(value, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return "{}"
 
 @register.filter(name='getitem')
 def getitem(stack, key):

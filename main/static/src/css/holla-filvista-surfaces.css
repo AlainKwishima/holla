@@ -80,6 +80,7 @@
 
 .holla-shell { min-height: 100vh; background: var(--h-bg); }
 .holla-shell .page-wrapper { min-height: 100vh; margin-left: 248px; padding: 112px 32px 34px; background: var(--h-bg) !important; }
+.holla-shell--dashboard .page-wrapper { padding-top: 84px; }
 .holla-shell .page-wrapper > .container-fluid { width: 100%; max-width: 1724px; margin: 0 auto; padding: 0; }
 .holla-shell .page-wrapper > .container-fluid > .row.heading-bg { margin: 0 0 22px; padding: 18px 22px; border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); background: var(--h-surface); box-shadow: var(--h-shadow); }
 .holla-shell .heading-bg h5 { margin: 0; color: var(--h-text); font-size: 20px; font-weight: 700; }
@@ -90,24 +91,25 @@
 
 /* 80px workspace header, with Holla's call dial and existing role utilities. */
 .holla-topbar.navbar.navbar-fixed-top { display: flex; min-height: 80px; height: 80px; align-items: center; justify-content: space-between; padding: 0 28px; border: 0; border-bottom: 1px solid var(--h-border); background: var(--h-header) !important; box-shadow: 0 1px 10px rgb(16 24 40 / 5%); }
-.holla-topbar .mobile-only-brand { display: flex; min-width: 0; height: 80px; flex: 1 1 auto; align-items: center; gap: 18px; padding: 0; background: transparent !important; }
-.holla-topbar .nav-header { display: none; }
-.holla-topbar-page-title { order: 2; margin-right: 14px; color: var(--h-text); font-size: 20px; font-weight: 700; white-space: nowrap; }
-.holla-shell--dashboard .holla-topbar-page-title { display: none; }
+.holla-topbar .mobile-only-brand { display: flex; min-width: 0; height: 80px; flex: 1 1 auto; align-items: center; gap: 16px; padding: 0; background: transparent !important; }
+.holla-topbar .nav-header { display: block; flex: 0 0 auto; width: auto; padding: 0; background: transparent !important; }
+.holla-topbar .logo-wrap { width: auto; }
+.holla-topbar .brand-img { display: block; width: clamp(112px, 10vw, 148px); height: 46px !important; max-height: 46px !important; margin: 0 !important; object-fit: contain; }
 .holla-topbar .toggle-left-nav-btn { order: 1; width: 44px; height: 44px; margin: 0 !important; color: var(--h-text-muted); }
 .holla-topbar .toggle-left-nav-btn:hover { color: var(--h-brand); }
 .holla-topbar .toggle-left-nav-btn:focus-visible,
 .holla-topbar #toggle_mobile_search:focus-visible,
 .holla-topbar #toggle_mobile_nav:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
-.holla-topbar #pigaSimu { order: 3; width: min(420px, 34vw); flex: 0 1 420px; margin: 0 0 0 10px; }
-.holla-topbar #pigaSimu .input-group { display: flex; width: 100%; align-items: center; }
-.holla-topbar #pigaSimu .form-control { width: auto; min-width: 0; height: 46px; min-height: 46px; flex: 1 1 auto; padding: 0 14px; border-radius: 10px 0 0 10px !important; font-size: 15px; }
-.holla-topbar #pigaSimu .input-group-btn { display: flex; flex: 0 0 auto; pointer-events: auto !important; }
-.holla-topbar #pigaSimu .input-group-btn .btn { display: grid; width: 48px; height: 46px; min-height: 46px; place-items: center; border-radius: 0; }
-.holla-topbar #pigaSimu .holla-dial-submit { border-radius: 0 10px 10px 0 !important; }
+.holla-topbar #pigaSimu { order: 3; width: clamp(250px, 25vw, 360px); min-width: 0; flex: 0 1 360px; margin: 0 0 0 10px; }
+.holla-topbar #pigaSimu .holla-dial-field { display: flex; width: 100%; min-width: 0; align-items: stretch; gap: 0; }
+.holla-topbar #pigaSimu .form-control { width: auto; min-width: 0; height: 46px; min-height: 46px; flex: 1 1 auto; padding: 0 14px; border: 1px solid var(--h-input); border-right: 0; border-radius: 10px 0 0 10px !important; color: var(--h-text); background: var(--h-surface); font-size: 15px; box-shadow: none; }
+.holla-topbar #pigaSimu .form-control::placeholder { color: var(--h-text-subtle); opacity: 1; }
+.holla-topbar #pigaSimu .holla-dial-field .btn { display: grid; width: 48px; height: 46px; min-height: 46px; flex: 0 0 48px; place-items: center; margin: 0; border: 1px solid var(--h-input); border-left: 0; border-radius: 0 10px 10px 0 !important; color: var(--h-text-muted); background: var(--h-surface); box-shadow: none; }
+.holla-topbar #pigaSimu .holla-dial-field .btn:hover { color: var(--h-brand); background: var(--h-surface-hover); }
 .holla-topbar #pigaSimu .holla-dial-close { display: none; }
 .holla-topbar #pigaSimu .form-control:focus-visible { position: relative; z-index: 1; border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 24%, transparent); outline-offset: 1px; }
 .holla-topbar #pigaSimu button:focus-visible { position: relative; z-index: 2; outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-topbar #pigaSimu .holla-dial-error { margin: 6px 0 0; color: var(--h-danger); font-size: 12px; line-height: 1.4; }
 .holla-topbar .mobile-only-nav { display: block; flex: 0 0 auto; float: none !important; }
 .holla-topbar .mobile-only-nav > .top-nav { display: flex; float: none !important; align-items: center; gap: 10px; margin: 0; padding: 0; }
 .holla-topbar .top-nav > li { float: none; display: flex; align-items: center; margin: 0; }
@@ -120,11 +122,27 @@
 .holla-topbar .top-nav-icon-badge { top: 2px; right: 1px; border-radius: 999px; background: #4165b7; color: #fff; }
 .holla-topbar .top-nav .dropdown-menu { top: calc(100% + 10px); min-width: 220px; padding: 8px; border: 1px solid var(--h-border); border-radius: 14px; background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
 .holla-topbar .top-nav .dropdown-menu > li > a { min-height: 40px; color: var(--h-text) !important; }
-.holla-topbar #queue_switch_select { min-width: 142px; height: 42px; border-radius: 10px !important; }
+.holla-topbar .holla-status-item { padding-inline: 4px; }
+.holla-topbar #queue_switch_select { width: clamp(170px, 15vw, 210px); min-width: 164px; height: 42px; border-radius: 9px !important; font-size: 13px; }
+.holla-topbar #queue_switch_select:disabled { color: var(--h-text-muted); background: var(--h-surface-muted); cursor: not-allowed; opacity: .86; }
 
 @media (min-width: 1024px) {
   .holla-topbar .toggle-left-nav-btn, .holla-topbar #toggle_mobile_search, .holla-topbar #toggle_mobile_nav { display: none !important; }
-  .holla-topbar #pigaSimu { position: static; display: block !important; width: clamp(240px, 30vw, 420px); max-width: 420px; flex: 0 1 420px; margin: 0 0 0 10px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .holla-topbar #pigaSimu { position: static; display: block !important; width: clamp(250px, 25vw, 360px); max-width: 360px; flex: 0 1 360px; margin: 0 0 0 10px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .holla-topbar.navbar.navbar-fixed-top { padding-inline: 16px; }
+  .holla-topbar .mobile-only-brand { gap: 10px; }
+  .holla-topbar .brand-img { width: 112px; }
+  .holla-topbar #pigaSimu { width: clamp(220px, 24vw, 300px); flex-basis: 300px; }
+  .holla-topbar .mobile-only-nav > .top-nav { gap: 4px; }
+  .holla-topbar .top-nav > li.visible-md.visible-lg:not(.mr-10) { display: none; }
+  .holla-topbar #queue_switch_select { width: 170px; min-width: 150px; }
+}
+
+@media (min-width: 1440px) {
+  .holla-topbar #pigaSimu { position: absolute; top: 50%; left: 50%; width: min(360px, 26vw); max-width: 360px; margin: 0; transform: translate(-50%, -50%); }
 }
 
 /* Persistent 248px navigation rail. */
@@ -266,18 +284,16 @@
 .holla-dashboard { width: min(100%, 1660px); min-width: 0; margin: 0 auto; padding: 2px 0 30px; color: var(--h-text); }
 .holla-dashboard-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 24px; }
 .holla-dashboard-heading { min-width: 0; }
-.holla-dashboard-eyebrow { margin: 0 0 7px; color: var(--h-brand); font-size: 11px; font-weight: 700; letter-spacing: .11em; }
 .holla-dashboard-header h1 { margin: 0; color: var(--h-text); font-size: 30px; font-weight: 700; line-height: 1.18; letter-spacing: -.025em; }
 .holla-dashboard-description { margin: 8px 0 0; color: var(--h-text-subtle); font-size: 14px; line-height: 1.5; }
 .holla-dashboard-period { display: grid; gap: 4px; margin: 0; color: var(--h-text-subtle); font-size: 12px; text-align: right; }
 .holla-dashboard-period strong { color: var(--h-text); font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; }
 .holla-dashboard-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin: 0 0 26px; }
-.holla-dashboard-kpi { position: relative; display: flex; min-width: 0; min-height: 158px; flex-direction: column; align-items: flex-start; overflow: hidden; padding: 19px 18px 16px 20px; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: linear-gradient(180deg, rgb(65 101 183 / 8%), transparent 44%), var(--h-surface); box-shadow: var(--h-shadow); text-decoration: none; transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease; }
+.holla-dashboard-kpi { position: relative; display: flex; min-width: 0; min-height: 140px; flex-direction: column; align-items: flex-start; overflow: hidden; padding: 19px 18px 16px 20px; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: linear-gradient(180deg, rgb(65 101 183 / 8%), transparent 44%), var(--h-surface); box-shadow: var(--h-shadow); text-decoration: none; transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease; }
 .holla-dashboard-kpi:hover { border-color: rgb(65 101 183 / 34%); color: var(--h-text); box-shadow: var(--h-shadow-pop); text-decoration: none; transform: translateY(-2px); }
 .holla-dashboard-kpi:focus-visible, .holla-dashboard-empty__action:focus-visible, .holla-dashboard-data summary:focus-visible, .holla-dashboard-panel-link:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
 .holla-dashboard-kpi__label { color: var(--h-text-muted); font-size: 14px; font-weight: 600; line-height: 1.35; }
 .holla-dashboard-kpi__value { margin: 10px 0 4px; color: var(--h-text); font-size: clamp(26px, 2.1vw, 34px); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.1; }
-.holla-dashboard-kpi__context { min-height: 34px; color: var(--h-text-subtle); font-size: 12px; line-height: 1.45; }
 .holla-dashboard-kpi__action { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; color: var(--h-brand); font-size: 12px; font-weight: 700; line-height: 1.35; }
 .holla-dashboard-kpi__action .fa { font-size: 11px; }
 .holla-dashboard-insights { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(220px, 1fr) minmax(220px, 1fr); align-items: stretch; gap: 18px; margin-bottom: 20px; }
@@ -346,17 +362,18 @@
   .holla-shell .page-wrapper, .holla-shell.slide-nav-toggle .page-wrapper { margin-left: 0 !important; padding: 104px 24px 30px; }
   .holla-topbar.navbar.navbar-fixed-top { padding-inline: 20px; }
   .holla-topbar .mobile-only-brand { width: auto; flex: 1 1 auto; gap: 8px; }
-  .holla-topbar .nav-header { display: block; flex: 0 0 auto; }
-  .holla-topbar .brand-img { display: block; width: min(29vw, 150px); height: 54px !important; max-height: 54px !important; margin: 0 !important; object-fit: contain; }
-  .holla-topbar-page-title { display: none; }
+  .holla-topbar .brand-img { width: min(20vw, 148px); height: 46px !important; max-height: 46px !important; }
   .holla-topbar .toggle-left-nav-btn { order: 2; }
   .holla-topbar #toggle_mobile_search { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; order: 3; border-radius: 10px; color: var(--h-text-muted); font-size: 20px; }
   .holla-topbar #toggle_mobile_nav { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; order: 4; border-radius: 10px; color: var(--h-text-muted); font-size: 20px; }
   .holla-topbar .toggle-left-nav-btn { display: inline-flex !important; }
-  .holla-topbar #pigaSimu { position: absolute; z-index: 1055; top: 88px; left: 12px; width: calc(100vw - 24px); max-width: 520px; margin: 0; padding: 12px; border: 1px solid var(--h-border); border-radius: 12px; background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
-  .holla-topbar #pigaSimu.in { display: block !important; }
-  .holla-topbar #pigaSimu .holla-dial-submit { border-radius: 9px !important; }
-  .holla-topbar #pigaSimu .holla-dial-close { display: grid; margin-left: 6px; border: 1px solid var(--h-border); border-radius: 9px !important; color: var(--h-text-muted); background: var(--h-surface-muted); }
+  .holla-topbar #pigaSimu { position: absolute; z-index: 1055; top: 88px; right: 12px; left: 12px; width: auto; max-width: 520px; margin: 0; padding: 12px; border: 1px solid var(--h-border); border-radius: 12px; background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+  .holla-topbar #pigaSimu[hidden] { display: none !important; }
+  .holla-topbar #pigaSimu:not([hidden]) { display: block !important; }
+  .holla-topbar #pigaSimu .holla-dial-field { gap: 8px; }
+  .holla-topbar #pigaSimu .form-control { border: 1px solid var(--h-input); border-radius: 9px !important; }
+  .holla-topbar #pigaSimu .holla-dial-field .btn { border: 1px solid var(--h-border); border-radius: 9px !important; }
+  .holla-topbar #pigaSimu .holla-dial-close { display: grid; color: var(--h-text-muted); background: var(--h-surface-muted); }
   .holla-topbar .mobile-only-nav { display: none; }
   .holla-shell.mobile-nav-open .holla-topbar .mobile-only-nav { position: absolute; z-index: 1055; top: 80px; right: 0; left: 0; display: block; width: 100%; padding: 12px 18px; border-bottom: 1px solid var(--h-border); background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
   .holla-topbar .mobile-only-nav > .top-nav { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -372,7 +389,7 @@
   .holla-shell .page-wrapper, .holla-shell.slide-nav-toggle .page-wrapper { padding: 100px 16px 24px; }
   .holla-topbar.navbar.navbar-fixed-top { padding-inline: 12px; }
   .holla-topbar .mobile-only-brand { gap: 4px; }
-  .holla-topbar .brand-img { width: min(34vw, 132px); height: 48px !important; max-height: 48px !important; }
+  .holla-topbar .brand-img { width: min(30vw, 128px); height: 44px !important; max-height: 44px !important; }
   .holla-topbar .toggle-left-nav-btn, .holla-topbar #toggle_mobile_search, .holla-topbar #toggle_mobile_nav { width: 40px; height: 42px; }
   .holla-topbar .mobile-only-nav { padding-inline: 12px !important; }
   .holla-shell .page-wrapper > .container-fluid > .row.heading-bg { padding: 14px; }
@@ -381,11 +398,10 @@
   .holla-dashboard-header h1 { font-size: 26px; }
   .holla-dashboard-period { text-align: left; }
   .holla-dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .holla-dashboard-kpi { min-height: 150px; padding: 16px 13px 13px 16px; }
+  .holla-dashboard-kpi { min-height: 132px; padding: 16px 13px 13px 16px; }
   .holla-dashboard-kpi:last-child { grid-column: 1 / -1; }
   .holla-dashboard-kpi__label { font-size: 13px; }
   .holla-dashboard-kpi__value { font-size: 27px; }
-  .holla-dashboard-kpi__context { font-size: 11px; }
   .holla-dashboard-kpi__action { font-size: 11px; }
   .holla-dashboard-insights, .holla-dashboard-case-insights { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .holla-dashboard-panel { padding: 12px; }
@@ -632,6 +648,178 @@
 :root[data-theme="dark"] .holla-shell .holla-case-list .table > tbody > tr:hover > td { background: var(--h-surface-hover); }
 :root[data-theme="dark"] .holla-shell .holla-case-form .modal-header,
 :root[data-theme="dark"] .holla-shell .holla-case-list .holla-case-dialog .modal-header { background: var(--h-surface); }
+
+/* Knowledge library: fast topic scanning with a calm, readable document preview. */
+.holla-shell .holla-knowledge-page { width: min(100%, 1440px); margin: 0 auto; color: var(--h-text); }
+.holla-shell .holla-knowledge-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 20px; }
+.holla-shell .holla-knowledge-header h1 { margin: 0; color: var(--h-text); font-size: 28px; font-weight: 700; line-height: 1.2; }
+.holla-shell .holla-knowledge-header p { margin: 6px 0 0; color: var(--h-text-muted); font-size: 14px; line-height: 1.5; }
+.holla-shell .holla-knowledge-add { display: inline-flex; min-height: 42px; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 9px; font-weight: 650; }
+.holla-shell .holla-knowledge-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: stretch; gap: 16px; }
+.holla-shell .holla-knowledge-topics,
+.holla-shell .holla-knowledge-preview { min-width: 0; overflow: hidden; border: 1px solid var(--h-border); border-radius: 14px; background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-shell .holla-knowledge-panel-heading { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--h-border); }
+.holla-shell .holla-knowledge-panel-heading h2 { margin: 0; color: var(--h-text); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.holla-shell .holla-knowledge-panel-heading p { margin: 4px 0 0; color: var(--h-text-subtle); font-size: 12px; line-height: 1.4; }
+.holla-shell .holla-knowledge-overline { margin: 0 0 3px !important; color: var(--h-text-subtle) !important; font-size: 10px !important; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.holla-shell .holla-knowledge-count { display: grid; min-width: 30px; height: 30px; place-items: center; padding: 0 8px; border: 1px solid var(--h-border); border-radius: 999px; color: var(--h-text-muted); background: var(--h-surface-muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.holla-shell .holla-knowledge-list { max-height: calc(100vh - 270px); min-height: 280px; overflow: auto; margin: 0; padding: 8px; list-style: none; }
+.holla-shell .holla-knowledge-item { position: relative; margin: 0; padding: 2px 0; border-bottom: 1px solid var(--h-border); }
+.holla-shell .holla-knowledge-item:last-child { border-bottom: 0; }
+.holla-shell .holla-knowledge-topic { display: flex; width: 100%; min-height: 50px; align-items: center; gap: 10px; padding: 8px 34px 8px 9px; border: 1px solid transparent; border-radius: 9px; color: var(--h-text); background: transparent; text-align: left; cursor: pointer; }
+.holla-shell .holla-knowledge-topic:hover { background: var(--h-surface-hover); }
+.holla-shell .holla-knowledge-topic[aria-pressed="true"] { border-color: color-mix(in srgb, var(--h-brand) 18%, transparent); color: var(--h-brand); background: color-mix(in srgb, var(--h-brand) 8%, var(--h-surface)); }
+.holla-shell .holla-knowledge-topic:focus-visible,
+.holla-shell .holla-knowledge-file:focus-visible,
+.holla-shell .holla-knowledge-delete:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-shell .holla-knowledge-topic__icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 8px; color: var(--h-brand); background: var(--h-info-bg); font-size: 16px; }
+.holla-shell .holla-knowledge-topic__name { min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: 13px; font-weight: 650; line-height: 1.4; }
+.holla-shell .holla-knowledge-topic__arrow { color: var(--h-text-subtle); font-size: 16px; }
+.holla-shell .holla-knowledge-file { display: inline-block; max-width: calc(100% - 58px); margin: 0 34px 8px 51px; overflow-wrap: anywhere; color: var(--h-brand); font-size: 12px; line-height: 1.4; text-decoration: underline; text-underline-offset: 2px; }
+.holla-shell .holla-knowledge-delete { position: absolute; top: 10px; right: 6px; display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid transparent; border-radius: 8px; color: var(--h-text-subtle); background: transparent; }
+.holla-shell .holla-knowledge-delete:hover { border-color: var(--h-danger); color: var(--h-danger); background: var(--h-danger-bg); }
+.holla-shell .holla-knowledge-delete:disabled { opacity: .55; cursor: wait; }
+.holla-shell .holla-knowledge-empty { padding: 28px 18px; color: var(--h-text-muted); }
+.holla-shell .holla-knowledge-empty h3 { margin: 0 0 7px; color: var(--h-text); font-size: 14px; font-weight: 700; }
+.holla-shell .holla-knowledge-empty p { margin: 0; font-size: 13px; line-height: 1.5; }
+.holla-shell .holla-knowledge-status { color: var(--h-text-subtle); font-size: 12px; }
+.holla-shell .holla-knowledge-preview-body { min-height: 380px; padding: clamp(18px, 3vw, 34px); }
+.holla-shell .holla-knowledge-preview-body > h3 { margin: 0 0 18px; color: var(--h-text); font-size: 23px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.holla-shell .holla-knowledge-content { max-width: 78ch; color: var(--h-text); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.holla-shell .holla-knowledge-content > :first-child { margin-top: 0; }
+.holla-shell .holla-knowledge-content h1,
+.holla-shell .holla-knowledge-content h2,
+.holla-shell .holla-knowledge-content h3 { color: var(--h-text); font-weight: 700; line-height: 1.35; }
+.holla-shell .holla-knowledge-content a { color: var(--h-brand); text-decoration: underline; text-underline-offset: 2px; }
+.holla-shell .holla-knowledge-content img { max-width: 100%; height: auto; }
+.holla-shell .holla-knowledge-content table { max-width: 100%; }
+.holla-shell .holla-knowledge-dialog .modal-dialog { width: min(760px, calc(100vw - 32px)); margin: 32px auto; }
+.holla-shell .holla-knowledge-dialog .modal-content { overflow: hidden; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+.holla-shell .holla-knowledge-dialog .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--h-border); background: var(--h-surface); }
+.holla-shell .holla-knowledge-dialog .modal-title { margin: 0; color: var(--h-text); font-size: 19px; font-weight: 700; }
+.holla-shell .holla-knowledge-dialog .modal-header p { margin: 5px 0 0; color: var(--h-text-muted); font-size: 13px; line-height: 1.5; }
+.holla-shell .holla-knowledge-dialog .modal-body { max-height: calc(100vh - 150px); overflow: auto; padding: 22px 24px; }
+.holla-shell .holla-knowledge-dialog .form-group { margin-bottom: 18px; }
+.holla-shell .holla-knowledge-dialog label { display: block; margin: 0 0 7px; color: var(--h-text); font-size: 13px; font-weight: 650; }
+.holla-shell .holla-knowledge-dialog .form-control { min-height: 44px; border: 1px solid var(--h-input); border-radius: 9px; color: var(--h-text); background: var(--h-surface); box-shadow: none; }
+.holla-shell .holla-knowledge-dialog .form-control:focus-visible { border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 22%, transparent); outline-offset: 1px; }
+.holla-shell .holla-knowledge-dialog iframe.wysihtml5-sandbox { min-height: 250px; border: 1px solid var(--h-input); border-radius: 9px; color: var(--h-text); background: var(--h-surface); }
+.holla-shell .holla-knowledge-optional { color: var(--h-text-subtle); font-weight: 400; }
+.holla-shell .holla-knowledge-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.holla-shell .holla-knowledge-dialog-actions .btn { min-height: 42px; padding-inline: 14px; border-radius: 9px; font-weight: 650; }
+:root[data-theme="dark"] .holla-shell .holla-knowledge-dialog .wysihtml5-toolbar { background: var(--h-surface-muted); }
+
+/* QA worklists and account administration. */
+.holla-shell .holla-qa-page .panel-title { margin: 0; }
+.holla-shell .holla-qa-page__summary { margin: 4px 0 0; color: var(--h-text-subtle); font-size: 13px; line-height: 1.45; }
+.holla-shell .holla-qa-filter-title { margin: 0 0 14px; color: var(--h-text); font-size: 14px; font-weight: 700; }
+.holla-shell .holla-qa-page .holla-qa-results-panel > .panel-heading { display: flex; align-items: center; }
+.holla-shell .holla-qa-page .dataTables_wrapper { min-width: 0; color: var(--h-text-muted); font-family: var(--h-font); font-size: 13px; }
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_filter input,
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_length select { min-height: 38px; margin: 0 4px; padding: 6px 10px; border: 1px solid var(--h-input); border-radius: 8px; color: var(--h-text); background: var(--h-surface); box-shadow: none; }
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_filter input:focus-visible,
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_length select:focus-visible,
+.holla-shell .holla-qa-page .dataTables_wrapper .paginate_button:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_paginate .paginate_button { min-width: 36px; min-height: 36px; padding: 7px 10px; border-radius: 8px; color: var(--h-text-muted) !important; }
+.holla-shell .holla-qa-page .dataTables_wrapper .dataTables_paginate .paginate_button.current { border-color: var(--h-brand) !important; color: #fff !important; background: var(--h-brand) !important; }
+.holla-shell .holla-qa-page .table .btn[title]:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-shell .holla-qa-dialog__content { overflow: hidden; border: 1px solid var(--h-border) !important; border-radius: 16px !important; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+.holla-shell .holla-qa-dialog__content > .modal-header { display: flex; min-height: 64px; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--h-border); background: var(--h-surface); }
+.holla-shell .holla-qa-dialog__content .modal-title { min-width: 0; margin: 0; color: var(--h-text); font-size: 18px; font-weight: 700; }
+.holla-shell .holla-qa-dialog__content > .modal-body { max-height: calc(100vh - 66px); overflow: auto; padding: 20px; }
+.holla-shell .holla-qa-empty-page { max-width: 960px; margin: 0 auto; }
+.holla-shell .holla-qa-empty-page > .col-xs-12 > .panel { overflow: hidden; border: 1px solid var(--h-border); border-radius: 16px; background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-shell .holla-qa-empty-page .holla-empty-state { min-height: 280px; align-content: center; gap: 10px; padding: 36px; }
+.holla-shell .holla-qa-empty-page .holla-empty-state h1 { margin: 0; color: var(--h-text); font-size: 22px; font-weight: 700; }
+.holla-shell .holla-qa-empty-page .holla-empty-state p { margin: 0 auto 8px; color: var(--h-text-muted); }
+.holla-shell .holla-qa-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.holla-shell .holla-users-page { max-width: 1440px; margin: 0 auto; color: var(--h-text); }
+.holla-shell .holla-users-page > .row { margin-right: 0; margin-left: 0; }
+.holla-shell .holla-users-page > .row > .col-sm-12 { padding-right: 0; padding-left: 0; }
+.holla-shell .holla-users-page > .row > .col-sm-12 > .panel { overflow: hidden; border: 1px solid var(--h-border); border-radius: 16px; background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-shell .holla-users-page > .row > .col-sm-12 > .panel > .panel-heading { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 20px; border-bottom: 1px solid var(--h-border); background: var(--h-surface); }
+.holla-shell .holla-users-page .panel-heading .pull-left { min-width: 0; float: none !important; }
+.holla-shell .holla-users-page .panel-heading .pull-right { float: none !important; }
+.holla-shell .holla-users-page .panel-heading #user-list-title { margin: 0; color: var(--h-text); font-family: var(--h-font); font-size: 20px; font-weight: 700; line-height: 1.3; }
+.holla-shell .holla-users-page__summary { margin: 4px 0 0; color: var(--h-text-subtle); font-size: 13px; line-height: 1.45; }
+.holla-shell .holla-users-page .panel-body { padding: 18px 20px; }
+.holla-shell .holla-users-page .table-responsive { border: 1px solid var(--h-border); border-radius: 11px; background: var(--h-surface); }
+.holla-shell .holla-users-page .table { width: 100%; margin: 0; color: var(--h-text); font-family: var(--h-font); font-size: 13px; }
+.holla-shell .holla-users-page .table > thead > tr > th,
+.holla-shell .holla-users-page .table > tfoot > tr > th { padding: 12px 11px; border-bottom: 1px solid var(--h-border); color: var(--h-text-muted); background: var(--h-surface-muted); font-size: 11px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; }
+.holla-shell .holla-users-page .table > tbody > tr > td { padding: 12px 11px; border-top: 0; border-bottom: 1px solid var(--h-border); color: var(--h-text); vertical-align: middle; }
+.holla-shell .holla-users-page .table > tbody > tr:hover > td { background: var(--h-surface-hover); }
+.holla-shell .holla-users-page .dataTables_wrapper { min-width: 0; color: var(--h-text-muted); font: 13px/1.5 var(--h-font); }
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_filter input,
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_length select { min-height: 40px; margin: 0 4px; padding: 7px 10px; border: 1px solid var(--h-input); border-radius: 8px; color: var(--h-text); background: var(--h-surface); box-shadow: none; }
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_filter input:focus-visible,
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_length select:focus-visible,
+.holla-shell .holla-users-page .dataTables_wrapper .paginate_button:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-shell .holla-users-page .holla-row-actions { display: flex; min-width: 156px; justify-content: center; gap: 5px; }
+.holla-shell .holla-users-page .holla-icon-action { display: inline-grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 8px; color: var(--h-text-muted); background: transparent; }
+.holla-shell .holla-users-page .holla-icon-action:hover { border-color: var(--h-border); color: var(--h-brand); background: var(--h-surface-hover); }
+.holla-shell .holla-users-page .holla-icon-action:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_paginate .paginate_button { min-width: 36px; min-height: 36px; padding: 7px 10px; border-radius: 8px; color: var(--h-text-muted) !important; }
+.holla-shell .holla-users-page .dataTables_wrapper .dataTables_paginate .paginate_button.current { border-color: var(--h-brand) !important; color: #fff !important; background: var(--h-brand) !important; }
+.holla-shell .holla-user-status,
+.holla-shell .holla-user-queue-status { display: inline-flex; min-height: 26px; align-items: center; padding: 3px 9px; border: 1px solid var(--h-border); border-radius: 999px; color: var(--h-text-muted); background: var(--h-surface-muted); font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.holla-shell .holla-user-status.is-active { border-color: color-mix(in srgb, var(--h-success) 30%, transparent); color: var(--h-success); background: var(--h-success-bg); }
+.holla-shell .holla-user-status.is-inactive { border-color: color-mix(in srgb, var(--h-text-subtle) 25%, transparent); color: var(--h-text-subtle); background: var(--h-surface-muted); }
+.holla-shell .holla-users-page .holla-user-dialog .modal-dialog-lg { width: min(760px, calc(100vw - 32px)); margin: 0 16px 0 auto; }
+.holla-shell .holla-user-dialog__content { height: min(100vh, 920px); overflow: auto; border: 1px solid var(--h-border) !important; border-radius: 16px 0 0 16px !important; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+.holla-shell .holla-user-dialog__content .modal-header { position: sticky; z-index: 2; top: 0; padding: 18px 22px; border-bottom: 1px solid var(--h-border); color: var(--h-text); background: var(--h-surface); }
+.holla-shell .holla-user-dialog__content .modal-title { color: var(--h-text); font-size: 19px; font-weight: 700; }
+.holla-shell .holla-user-dialog__content .modal-body { padding: 22px; }
+.holla-shell .holla-user-dialog__content .form-group { margin-bottom: 18px; }
+.holla-shell .holla-user-dialog__content .form-control { min-height: 44px; border: 1px solid var(--h-input); border-radius: 9px; color: var(--h-text); background: var(--h-surface); box-shadow: none; }
+.holla-shell .users-admin-page .form-group input,
+.holla-shell .users-admin-page .form-group select,
+.holla-shell .users-admin-page .form-group textarea { min-height: 44px; border: 1px solid var(--h-input); border-radius: 9px; color: var(--h-text); background: var(--h-surface); box-shadow: none; }
+.holla-shell .users-admin-page .form-group input:focus-visible,
+.holla-shell .users-admin-page .form-group select:focus-visible,
+.holla-shell .users-admin-page .form-group textarea:focus-visible { border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 22%, transparent); outline-offset: 1px; }
+.holla-shell .holla-user-dialog__content .input-group-addon { border-color: var(--h-border); color: var(--h-text-muted); background: var(--h-surface-muted); }
+.holla-shell .holla-user-dialog__content button:focus-visible,
+.holla-shell .holla-user-dialog__content input:focus-visible,
+.holla-shell .holla-user-dialog__content select:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+:root[data-theme="dark"] .holla-shell .holla-users-page .table-responsive { background: var(--h-surface); }
+.holla-shell .users-admin-page:not(.holla-users-page) { width: min(100%, 1120px); margin: 0 auto; color: var(--h-text); }
+.holla-shell .users-admin-page:not(.holla-users-page) > header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
+.holla-shell .users-admin-page:not(.holla-users-page) > header h1 { margin: 0; color: var(--h-text); font-size: 26px; font-weight: 700; line-height: 1.25; }
+.holla-shell .users-admin-page:not(.holla-users-page) > header p { margin: 5px 0 0; color: var(--h-text-muted); font-size: 13px; line-height: 1.5; }
+.holla-shell .users-admin-page:not(.holla-users-page) > .panel { overflow: hidden; border: 1px solid var(--h-border); border-radius: 14px; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-shell .users-admin-page:not(.holla-users-page) > .panel .panel-heading { padding: 15px 18px; border-bottom: 1px solid var(--h-border); color: var(--h-text); background: var(--h-surface); }
+.holla-shell .users-admin-page:not(.holla-users-page) > .panel .panel-body { padding: 18px; }
+.holla-shell .users-admin-page:not(.holla-users-page) .table { color: var(--h-text); }
+.holla-shell .users-admin-page:not(.holla-users-page) .table > thead > tr > th { padding: 12px; border-bottom: 1px solid var(--h-border); color: var(--h-text-muted); background: var(--h-surface-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.holla-shell .users-admin-page:not(.holla-users-page) .table > tbody > tr > td { padding: 12px; border-color: var(--h-border); vertical-align: middle; }
+.holla-shell .users-admin-page:not(.holla-users-page) .table > tbody > tr:hover > td { background: var(--h-surface-hover); }
+.holla-shell .users-admin-page:not(.holla-users-page) .role-members { margin: 0 0 18px; }
+.holla-shell .users-admin-page:not(.holla-users-page) .role-members > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--h-border); }
+.holla-shell .users-admin-page:not(.holla-users-page) .role-members > li:last-child { border-bottom: 0; }
+.holla-shell .users-admin-page:not(.holla-users-page) .role-members > li > a { color: var(--h-brand); font-weight: 650; }
+.holla-shell .users-admin-page:not(.holla-users-page) .role-members > li > span { color: var(--h-text-subtle) !important; font-size: 12px; }
+.holla-shell .users-admin-page .form-group label { color: var(--h-text); font-size: 13px; font-weight: 650; }
+.holla-shell .users-admin-page .form-group .help-block { color: var(--h-text-subtle); }
+.holla-shell .users-admin-page .breadcrumb { margin-bottom: 16px; }
+.holla-shell .users-admin-page button:focus-visible,
+.holla-shell .users-admin-page a:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .holla-shell .holla-users-page > .row > .col-sm-12 > .panel > .panel-heading { align-items: flex-start; flex-direction: column; gap: 12px; padding: 15px; }
+  .holla-shell .holla-users-page .panel-heading .pull-right,
+  .holla-shell .holla-users-page .panel-heading .pull-right .btn { width: 100%; }
+  .holla-shell .holla-users-page .panel-body { padding: 14px; }
+  .holla-shell .users-admin-page:not(.holla-users-page) > header { align-items: flex-start; flex-direction: column; }
+  .holla-shell .users-admin-page:not(.holla-users-page) > header h1 { font-size: 23px; }
+  .holla-shell .users-admin-page:not(.holla-users-page) > .panel .panel-body { padding: 14px; }
+  .holla-shell .holla-user-dialog .modal-dialog-lg { width: calc(100vw - 20px); margin: 0 10px; }
+  .holla-shell .holla-user-dialog__content { height: calc(100vh - 20px); height: calc(100svh - 20px); border-radius: 14px !important; }
+  .holla-shell .holla-user-dialog__content .modal-body { padding: 16px; }
+  .holla-shell .holla-qa-dialog__content > .modal-header { align-items: flex-start; flex-wrap: wrap; padding: 14px; }
+  .holla-shell .holla-qa-dialog__content > .modal-body { padding: 14px; }
+  .holla-shell .holla-qa-empty-page .holla-empty-state { min-height: 240px; padding: 24px 18px; }
+}
 @media (max-width: 767px) {
   .holla-shell .page-wrapper .holla-calls-page > .col-sm-12 > .panel,
   .holla-shell .page-wrapper .holla-case-list > .col-sm-12 > .panel { border-radius: 12px; }
@@ -722,3 +910,27 @@
 .holla-shell .holla-report-legacy .dataTables_wrapper .dt-buttons button { min-height: 36px; margin-right: 7px; padding: 7px 12px; border: 1px solid var(--h-brand) !important; border-radius: 8px; color: #fff !important; background: var(--h-brand) !important; font: 600 12px/1.3 var(--h-font); text-shadow: none; box-shadow: none; }
 .holla-shell .holla-report-legacy .dt-buttons .dt-button:hover,
 .holla-shell .holla-report-legacy .dataTables_wrapper .dt-buttons button:hover { border-color: var(--h-brand-hover) !important; background: var(--h-brand-hover) !important; }
+
+@media (max-width: 1023px) {
+  .holla-shell--dashboard .page-wrapper { padding-top: 84px; }
+  .holla-topbar .holla-status-item { width: 100%; padding: 2px 0; }
+  .holla-topbar #queue_switch_select { width: 100%; min-width: 0; }
+}
+
+@media (max-width: 767px) {
+  .holla-shell .holla-knowledge-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .holla-shell .holla-knowledge-header h1 { font-size: 25px; }
+  .holla-shell .holla-knowledge-add { width: 100%; justify-content: center; }
+  .holla-shell .holla-knowledge-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .holla-shell .holla-knowledge-list { max-height: 280px; min-height: 0; }
+  .holla-shell .holla-knowledge-preview-body { min-height: 260px; padding: 18px; }
+  .holla-shell .holla-knowledge-preview-body > h3 { font-size: 20px; }
+  .holla-shell .holla-knowledge-dialog .modal-dialog { width: calc(100vw - 20px); margin: 10px; }
+  .holla-shell .holla-knowledge-dialog .modal-body { max-height: calc(100vh - 116px); padding: 16px; }
+  .holla-shell .holla-knowledge-dialog .modal-header { padding: 16px; }
+  .holla-shell .holla-knowledge-dialog-actions { flex-direction: column-reverse; }
+  .holla-shell .holla-knowledge-dialog-actions .btn { width: 100%; }
+  .holla-shell .holla-users-page .dataTables_wrapper .dataTables_filter,
+  .holla-shell .holla-users-page .dataTables_wrapper .dataTables_length { float: none; margin-bottom: 10px; text-align: left; }
+  .holla-shell .holla-users-page .dataTables_wrapper .dataTables_filter input { width: min(100%, 220px); margin: 5px 0 0; }
+}

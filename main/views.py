@@ -491,8 +491,6 @@ def walltv(request,statistics=False):
 @login_required
 def wallnew(request,statistics=False):
     data = {"title":"Wallboard"}
-    if request.user.role.id == 2:
-        return render(request, 'main/404.html')
     return render(request, 'main/wall.html',data)
 
 @login_required
@@ -500,8 +498,6 @@ def wall(request,statistics=False):
     """
     Get statistics and real time call center information
     """
-    if request.user.role.id == 2:
-        return render(request, 'main/404.html')
     data = {"title":"Wallboard"}
 
     statuses = {
@@ -1932,6 +1928,9 @@ def knowledge(request,knid=False,action=False):
     Management of knowledge base content
     """
     data = {"title":"Knowledge Base"}
+
+    if request.method == 'POST' and request.user.role.role_name.strip().casefold() == 'agent':
+        return JsonResponse({'message': 'Only supervisors and administrators can manage knowledge entries.'}, status=403)
 
     # check if user submitted details
     if request.method == 'POST':

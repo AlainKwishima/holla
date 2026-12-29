@@ -8,24 +8,23 @@
 				<div class="nav-header pull-left">
 					<div class="logo-wrap">
 						<a href="{% url 'home' %}" aria-label="Holla home">
-							<img class="brand-img" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"/>
+							<img class="brand-img" src="{% static 'dist/img/holla_logo.png' %}" alt="Holla"/>
 							<!-- <span class="brand-text">Holla</span> -->
 						</a>
 					</div>
 				</div>	
-				<span class="holla-topbar-page-title">{{ title|default:"Dashboard" }}</span>
 				<button id="toggle_nav_btn" class="toggle-left-nav-btn inline-block ml-20 pull-left" type="button" aria-label="Open navigation" aria-controls="holla-sidebar" aria-expanded="false"><i class="zmdi zmdi-menu" aria-hidden="true"></i></button>
-				<a id="toggle_mobile_search" data-toggle="collapse" data-target="#pigaSimu" class="mobile-only-view" href="javascript:void(0);" aria-controls="pigaSimu" aria-expanded="false" aria-label="Open call dial"><i class="zmdi zmdi-phone" aria-hidden="true"></i></a>
-				<a id="toggle_mobile_nav" class="mobile-only-view" href="javascript:void(0);" aria-label="Open account actions" aria-controls="mobile_only_nav" aria-expanded="false"><i class="zmdi zmdi-more" aria-hidden="true"></i></a>
-				<form id="pigaSimu" method="POST" role="group" class="top-nav-search collapse pull-left" aria-label="Call dial">
-					<div class="input-group">
-						<input type="tel" name="phoneNumber" id="phoneNumber" class="form-control" inputmode="tel" autocomplete="off" placeholder="Phone number or extension" aria-label="Phone number or extension">
-						<span class="input-group-btn">
-							<button type="submit" class="btn btn-default holla-dial-submit" aria-label="Place call"><i class="zmdi zmdi-phone" aria-hidden="true"></i></button>
-							<button type="button" id="close_mobile_search" class="btn btn-default holla-dial-close" data-target="#pigaSimu" data-toggle="collapse" aria-controls="pigaSimu" aria-expanded="false" aria-label="Close call dial"><i class="zmdi zmdi-close" aria-hidden="true"></i></button>
-						</span>
-                        <audio id="neAudio" class="d-none hidden"  controls loop autoplay></audio>
+				<button id="toggle_mobile_search" class="mobile-only-view" type="button" aria-controls="pigaSimu" aria-expanded="false" aria-label="Open call dial"><i class="zmdi zmdi-phone" aria-hidden="true"></i></button>
+				<button id="toggle_mobile_nav" class="mobile-only-view" type="button" aria-label="Open account actions" aria-controls="mobile_only_nav" aria-expanded="false"><i class="zmdi zmdi-more" aria-hidden="true"></i></button>
+				<form id="pigaSimu" method="POST" class="top-nav-search holla-call-dial" aria-label="Call dial" hidden>
+					<div class="holla-dial-field">
+						<label class="sr-only" for="phoneNumber">Phone number or extension</label>
+						<input type="tel" name="phoneNumber" id="phoneNumber" class="form-control" inputmode="tel" autocomplete="tel" placeholder="Phone number or extension" aria-describedby="phoneNumberError">
+						<button type="submit" class="btn btn-default holla-dial-submit" aria-label="Place call"><i class="zmdi zmdi-phone" aria-hidden="true"></i></button>
+						<button type="button" id="close_mobile_search" class="btn btn-default holla-dial-close" aria-controls="pigaSimu" aria-label="Close call dial"><i class="zmdi zmdi-close" aria-hidden="true"></i></button>
 					</div>
+					<p id="phoneNumberError" class="holla-dial-error" role="alert" hidden>Enter a phone number or extension to place a call.</p>
+					<audio id="neAudio" class="d-none hidden" controls loop autoplay></audio>
 				</form>
 			</div>
 			<div id="mobile_only_nav" class="mobile-only-nav pull-right">
@@ -39,11 +38,9 @@
 						<a  href="" class="text-danger" id="phoneStatus">12<i class="zmdi zmdi-phone-missed top-redo-icon"></i></a>
 						<a  href="" class="text-danger" id="phoneSignal">12<i class="zmdi zmdi-phone-missed top-redo-icon"></i></a>
 					</li> -->
-					{% if not request.user.role.role_name == 'Agent' %}
 					<li>
 							<a target="_blank" href="{% url 'wall' %}" class="text-warning"><i class="fa fa-globe"></i> Wallboard</a>
 					</li>
-					{% endif %}
 					<li class="theme-control">
 						<button type="button" class="theme-switch" data-theme-toggle aria-label="Switch theme" title="Switch theme"><i class="fa fa-moon-o" aria-hidden="true"></i></button>
 					</li>
@@ -51,57 +48,24 @@
 						<span class='text-danger hidden' id="phoneStatus">OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
 					</li>
 					{% if request.user.role.role_name == 'Agent' or request.user.role.role_name == 'Supervisor' %}
-					<li class="visible-md visible-lg mr-10">
-						<span style="padding: 0 9px;">
-							<!-- <div class="button-list mt-25">
-								<div class="btn-group">
-									<div class="dropdown">
-										<button aria-expanded="false" data-toggle="dropdown" class="btn btn-info dropdown-toggle " type="button">Dropdown <span class="caret"></span></button>
-										<ul role="menu" class="dropdown-menu">
-											<li><a href="#">Action</a></li>
-											<li><a href="#">Another action</a></li>
-											<li><a href="#">Something else here</a></li>
-											<li class="divider"></li>
-											<li><a href="#">Separated link</a></li>
-										</ul>
-									</div>
-								</div>
-							</div> -->
-
-							<select id="queue_switch_select" class="form-control">
-								{% with opts='QUEUE_STATUS'|choices %}
-								{% for opt in opts %}
-								<option value="{{opt}}" >{{opts|getitem:opt}}</option>
-								{% endfor %}
-								{% endwith %}
-							</select>
-						</span>
-						<!-- <a  href="javascript:void(0)" id="viewqueue">
-							<span class="layout-switcher queue_switch">
-								<input type="checkbox" id="queue_switch" class="js-switch" data-color="#056333" data-secondary-color="#dc0030" data-size="small" />
-							</span>
+					<li class="visible-md visible-lg mr-10 holla-status-item">
+						<label class="sr-only" for="queue_switch_select">Availability status</label>
+						<select id="queue_switch_select" class="form-control holla-status-select" aria-label="Availability status" {% if not request.user.endpoint %}aria-describedby="queue-status-help" disabled{% endif %}>
 							{% if not request.user.endpoint %}
-							<span class='text-danger queuAvailability'>OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
-							{% elif request.user.endpoint.ep_status == 'AVAILABLE' %}
-							<span class="text-success queuAvailability">AVAILABLE  <i class="zmdi zmdi-check top-redo-icon"></i></span>
+							<option value="" selected>Extension required to set status</option>
 							{% else %}
-							<span class="text-warning queuAvailability">{{request.user.endpoint.ep_status}}  <i class="zmdi zmdi-time top-redo-icon"></i></span>
+							{% with opts='QUEUE_STATUS'|choices %}{% for opt in opts %}<option value="{{opt}}">{{opts|getitem:opt}}</option>{% endfor %}{% endwith %}
 							{% endif %}
-						</a> -->
-						<span class='text-danger hidden' id="q0">OFFLINE <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
-						<span class="text-success hidden" id="q1">AVAILABLE  <i class="zmdi zmdi-check top-redo-icon"></i></span>
-						<span class="text-warning hidden" id="q2">ON BREAK  <i class="zmdi zmdi-time top-redo-icon"></i></span>
-						<span class="text-warning hidden" id="q3">PERSONAL BREAK  <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
-						<span class="text-warning hidden" id="q4">COACHING AND TRAINING  <i class="zmdi zmdi-minus-circle-outline top-redo-icon"></i></span>
+						</select>
+						{% if not request.user.endpoint %}<span class="sr-only" id="queue-status-help">Assign a telephony extension to enable availability status changes.</span>{% endif %}
 					</li>
-					<li id="walkin" class="{% if not request.user.endpoint.ep_status == 'WALKIN' %}hidden{% endif %}">
+					{% if request.user.endpoint and request.user.endpoint.ep_status == 'WALKIN' %}
+					<li id="walkin">
 						<a id="case_walkin" href="" class="text-success"  data-toggle="modal" data-target=".bs-case-modal-lg" ><i class="fa fa-paw"></i></a>
 					</li>
+					{% endif %}
 					
 					{% endif %}
-					<li>
-						<a href="javascript:void(0)">{{request.user.username}} ({{request.user.endpoint.id}}) </a>
-					</li>
 					<li class="dropdown alert-drp ms-hover">
 						<a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-label="Notifications, 0 unread" aria-haspopup="true" aria-expanded="false"><i class="zmdi zmdi-notifications top-nav-icon" aria-hidden="true"></i><span class="top-nav-icon-badge" aria-hidden="true">0</span></a>
 						<ul class="dropdown-menu alert-dropdown" data-dropdown-in="bounceIn" data-dropdown-out="bounceOut">
@@ -193,7 +157,7 @@
 		<nav class="fixed-sidebar-left holla-sidebar" id="holla-sidebar" aria-label="Primary navigation" tabindex="-1">
 			<ul class="nav navbar-nav side-nav nicescroll-bar">
 				<li class="holla-sidebar-brand"><a href="{% url 'home' %}" aria-label="Holla dashboard"><img src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"><span>Contact Center</span></a></li>
-				<li class="navigation-header">
+				<li class="navigation-header holla-sidebar-report-link">
 					<span>Main</span> 
 					<i class="zmdi zmdi-more"></i>
 				</li>
@@ -362,7 +326,8 @@
 						</div>
 						<div class="clearfix"></div>
 					</a>	
-				</li><hr class="light-grey-hr mb-10"/></li>
+				</li>
+				<li aria-hidden="true"><hr class="light-grey-hr mb-10"/></li>
 				
 				<!--li class="navigation-header">
 					<span>{% translate "Reports" %}</span> 

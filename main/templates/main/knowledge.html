@@ -3,137 +3,54 @@
 {% block css %}
 <!-- Bootstrap Wysihtml5 css -->
 <link rel="stylesheet" href="{% static 'vendors/bootstrap3-wysihtml5-bower/dist/bootstrap3-wysihtml5.css' %}" />
-<style>
-    .wysihtml5-toolbar .btn{
-        padding: 7px 10px;
-    }
-    iframe{
-        min-height: 250px;
-    }
-</style>
 {% endblock %}  
 {% block content %}
-
-				<!-- Row -->
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="mail-box">
-										<div class="row">
-											<aside class="col-lg-3 col-md-4 pr-0">
-                                                <div class="panel panel-default card-view pt-20">
-                                                    <div class="panel-heading">
-                                                        <h6 class="panel-title txt-dark">Topics</h6>
-                                                        <div class="clearfix"></div>
-                                                    </div>
-                                                    <div class="panel-wrapper collapse in">
-                                                        <div class="panel-body pt-0">
-                                                            <div class="table-wrap">
-                                                                <div class="table-responsive" style="max-height:50vh;">
-                                                                    <table id="topics" class="table table-hover mb-0">
-                                                                        <tbody>
-                                                                            {% for knowledge in knowledges %}
-                                                                            <tr>
-                                                                                <td><span class="col-md-5 kntopic" data-id="{{knowledge.id}}"><strong>{{knowledge.topic}} </strong></span><span class="col-md-5">{% if knowledge.know_file %} <em><a target="_blank" href="{% static 'files/' %}{{knowledge.know_file.new}}">{{knowledge.know_file.old}}</a></em> {% endif %}</span><span class="col-md-2">  <button class="btn btn-outline btn-danger btn-xs pull-right kndelete" data-topic="{{knowledge.topic}}" data-id="{{knowledge.id}}"  style="padding:1px 4px;"> <i class="fa fa-trash"></i></button></button></span> </td>
-                                                                            </tr>
-                                                                            {% endfor %}
-                                                                        </tbody>
-                                                                    </table>
-                                                                    <hr />
-                                                                </div>
-                                                            </div>
-                                                        </div>	
-                                                    </div>
-                                                </div>  
-											</aside>
-											
-											<aside class="col-lg-9 col-md-8 pl-0">
-												<div class="panel panel-default card-view pt-20">
-													<div class="panel-heading">
-                                                        <h6 class="panel-title txt-dark pull-left">Topic Preview</h6>
-                                                        {% if not request.user.role.role_name == 'Agent' %}
-                                                        <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Information</button></span><br />   
-                                                        {% endif %}
-                                                        <div class="clearfix"></div>    
-													</div>
-                                                    <div class="panel-body inbox-body pa-0">
-                                                        <h5 id="knowledge-topic-heading"></h5>
-                                                        <div id="topictext">
-
-                                                        </div>
-                                                    </div>
-												</div>
-											</aside>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-                
-
-
-
-    <!-- sample modal content -->
-    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
-        <div class="modal-dialog modal-lg col-md-offset-3">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Create New Information</h5>
-                </div>
-                <div class="modal-body">
-                    
-					<!-- Row -->
-					<div class="row">
-						<div class="col-md-12">
-							<div class="panel panel-default card-view">
-								<div class="panel-wrapper collapse in">
-									<div class="panel-body">
-                                        <form role="form" method="post" class="form-horizontal">
-                                            {% csrf_token %}
-                                            <div class="form-group">
-                                                <label class="col-lg-6 control-label text-left" for="knowledge_topic"><strong>Topic</strong></label>
-                                                <div class="col-lg-12">
-                                                    <input type="text" placeholder="" name="topic" id="knowledge_topic" class="form-control">
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <label class="col-lg-6 control-label text-left"><strong>Topic Information</strong></label>
-                                                <div class="col-lg-12">
-                                                    <textarea class="textarea_editor form-control" rows="15" placeholder="Enter text ..."></textarea>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <div class="col-lg-10">
-                                                    <div class="fileupload btn btn-info btn-anim mr-10"><i class="fa fa-paperclip"></i><span class="btn-text">attachments</span>
-                                                        <label class="sr-only" for="knowledge_attachment">Attach a file</label>
-                                                        <input type="file" name="flKnowledge" id="knowledge_attachment" class="upload">
-                                                    </div>
-                                                    
-                                                    <button class="btn btn-success" type="submit">Save</button>
-                                                </div>
-                                            </div>
-                                        </form>
-									</div>
-								</div>
-							</div>		
-						</div>
-					</div>
-					<!-- /Row -->
-                </div>
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
-                </div> -->
+<section class="holla-knowledge-page" aria-labelledby="knowledge-page-title">
+    <header class="holla-knowledge-header">
+        <div><h1 id="knowledge-page-title">Knowledge Base</h1><p>Browse topics and reference material for call-center work.</p></div>
+        {% if request.user.role.role_name != 'Agent' %}<button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary holla-knowledge-add" aria-haspopup="dialog"><i class="fa fa-plus" aria-hidden="true"></i><span>New information</span></button>{% endif %}
+    </header>
+    <div class="holla-knowledge-layout">
+        <aside class="holla-knowledge-topics" aria-labelledby="knowledge-topics-title">
+            <div class="holla-knowledge-panel-heading"><div><h2 id="knowledge-topics-title">Topics</h2><p>Select a topic to read its information.</p></div><span class="holla-knowledge-count">{{ knowledges|length }}</span></div>
+            <ul id="topics" class="holla-knowledge-list" aria-label="Knowledge topics">
+                {% for knowledge in knowledges %}
+                <li class="holla-knowledge-item">
+                    <button class="holla-knowledge-topic" type="button" data-id="{{ knowledge.id }}" aria-pressed="false"><span class="holla-knowledge-topic__icon" aria-hidden="true"><i class="zmdi zmdi-file-text"></i></span><span class="holla-knowledge-topic__name">{{ knowledge.topic }}</span><i class="zmdi zmdi-chevron-right holla-knowledge-topic__arrow" aria-hidden="true"></i></button>
+                    {% if knowledge.know_file %}<a class="holla-knowledge-file" href="{% static 'files/' %}{{ knowledge.know_file.new }}" target="_blank" rel="noopener">{{ knowledge.know_file.old }}<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+                    {% if request.user.role.role_name != 'Agent' %}<button class="holla-knowledge-delete kndelete" type="button" data-topic="{{ knowledge.topic }}" data-id="{{ knowledge.id }}" aria-label="Delete {{ knowledge.topic }}"><i class="fa fa-trash" aria-hidden="true"></i></button>{% endif %}
+                </li>
+                {% empty %}
+                <li class="holla-knowledge-empty"><h3>No topics yet</h3><p>{% if request.user.role.role_name != 'Agent' %}Add information to give agents a reliable place to look up answers.{% else %}A supervisor can add reference topics here.{% endif %}</p></li>
+                {% endfor %}
+            </ul>
+        </aside>
+        <section class="holla-knowledge-preview" aria-labelledby="knowledge-preview-title">
+            <div class="holla-knowledge-panel-heading"><div><p class="holla-knowledge-overline">Selected topic</p><h2 id="knowledge-preview-title">Topic preview</h2></div><span id="knowledge-load-status" class="holla-knowledge-status" role="status" aria-live="polite"></span></div>
+            <div class="holla-knowledge-preview-body">
+                <h3 id="knowledge-topic-heading">{% if knowledges %}Choose a topic{% else %}Nothing to display{% endif %}</h3>
+                <div id="topictext" class="holla-knowledge-content">{% if knowledges %}<p>Select an item from the Topics list to read its information and attachments.{% else %}<p>When a topic is added, its information will appear here.{% endif %}</p></div>
             </div>
-            <!-- /.modal-content -->
-        </div>
-        <!-- /.modal-dialog -->
+        </section>
     </div>
-    <!-- /.modal -->
+</section>
+
+{% if request.user.role.role_name != 'Agent' %}
+<div class="modal fade persons-modal holla-knowledge-dialog" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button><h2 class="modal-title" id="persons_modal">Add knowledge</h2><p>Give the topic a clear name and include the information agents need.</p></div>
+        <div class="modal-body">
+            <form id="knowledge-create-form" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group"><label for="knowledge_topic">Topic</label><input type="text" name="topic" id="knowledge_topic" class="form-control" maxlength="200" required placeholder="For example, service eligibility"></div>
+                <div class="form-group"><label for="knowledge_information">Topic information</label><textarea class="textarea_editor form-control" id="knowledge_information" rows="12" placeholder="Write the guidance or procedure"></textarea></div>
+                <div class="form-group"><label for="knowledge_attachment">Attachment <span class="holla-knowledge-optional">(optional)</span></label><input type="file" name="flKnowledge" id="knowledge_attachment" class="form-control" accept=".png,.jpg,.pdf,.xlsx,.docx,.doc,.xls,.pptx,.ppt,.pps,.ppsx,.pptm,.webp"></div>
+                <div class="holla-knowledge-dialog-actions"><button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save information</button></div>
+            </form>
+        </div>
+    </div></div>
+</div>
+{% endif %}
 {%endblock content %}
 {% block scripts %}
 <!-- Data table JavaScript -->
@@ -149,81 +66,89 @@
 <!-- Bootstrap Wysuhtml5 Init JavaScript -->
 <!-- <script src="{% static 'dist/js/bootstrap-wysuhtml5-data.js' %}"></script> -->
 <script>
-    $(document).ready(function () {
-        "use strict";
-        
-        $('.textarea_editor').wysihtml5({
-            toolbar: {
-            fa: true,
-            "link": true,
-            }
+    $(function () {
+        const $topics = $('.holla-knowledge-topic');
+        const $heading = $('#knowledge-topic-heading');
+        const $content = $('#topictext');
+        const $status = $('#knowledge-load-status');
+
+        if ($.fn.wysihtml5 && $('.textarea_editor').length) {
+            $('.textarea_editor').wysihtml5({ toolbar: { fa: true, link: true } });
+        }
+
+        function showMessage(title, message, type) {
+            if (window.Swal && Swal.fire) return Swal.fire({ title: title, text: message, icon: type });
+            window.alert(message);
+            return Promise.resolve();
+        }
+
+        function loadInfo(id, $button) {
+            $topics.attr('aria-pressed', 'false');
+            $button.attr('aria-pressed', 'true');
+            $status.text('Loading topic…');
+            $heading.text('Loading topic');
+            $content.text('Please wait while the information is loaded.');
+
+            $.get(id + '/').done(function (payload) {
+                const knowledge = payload && payload.knowledge;
+                if (!knowledge) {
+                    $heading.text('Could not load this topic');
+                    $content.text('The response did not include topic information. Try selecting it again.');
+                    $status.text('Load failed');
+                    $button.attr('aria-pressed', 'false');
+                    return;
+                }
+                $heading.text(knowledge.topic || 'Untitled topic');
+                // Topic information is authored in the rich-text editor and intentionally includes formatting.
+                $content.html(knowledge.topic_text || '<p>No information has been added to this topic yet.</p>');
+                $status.text('Topic loaded');
+            }).fail(function () {
+                $heading.text('Could not load this topic');
+                $content.text('Try selecting the topic again. If the problem continues, contact a supervisor.');
+                $status.text('Load failed');
+                $button.attr('aria-pressed', 'false');
+            });
+        }
+
+        $topics.on('click', function () { loadInfo($(this).data('id'), $(this)); });
+        if ($topics.length) loadInfo($topics.first().data('id'), $topics.first());
+
+        $('#knowledge-create-form').on('submit', function (event) {
+            event.preventDefault();
+            const form = this;
+            const $form = $(form);
+            const $submit = $form.find('[type="submit"]');
+            const formData = new FormData(form);
+            const editor = $('.textarea_editor').data('wysihtml5');
+            const text = editor && editor.editor ? editor.editor.getValue() : $('.textarea_editor').val();
+            formData.append('topictext', text || '');
+            $submit.prop('disabled', true).text('Saving…');
+
+            $.ajax({ url: window.location.href, method: 'POST', data: formData, processData: false, contentType: false })
+                .done(function (response) {
+                    $('.persons-modal').modal('hide');
+                    showMessage('Information saved', response.message || 'The knowledge topic was saved.', 'success').then(function () { window.location.reload(); });
+                })
+                .fail(function (response) {
+                    const message = response.responseJSON && response.responseJSON.message ? response.responseJSON.message : 'The information could not be saved. Check the fields and try again.';
+                    showMessage('Could not save information', message, 'error');
+                })
+                .always(function () { $submit.prop('disabled', false).text('Save information'); });
         });
-        
+
+        $('.kndelete').on('click', function () {
+            const $button = $(this);
+            const topic = $button.data('topic');
+            if (!window.confirm('Delete “' + topic + '”?')) return;
+            $button.prop('disabled', true);
+            $.ajax({ url: $button.data('id') + '/delete/', method: 'POST', data: { csrfmiddlewaretoken: $('#knowledge-create-form [name="csrfmiddlewaretoken"]').val() || $('input[name="csrfmiddlewaretoken"]').first().val() } })
+                .done(function (response) { showMessage('Information deleted', response.message || 'The topic was deleted.', 'success').then(function () { window.location.reload(); }); })
+                .fail(function (response) {
+                    const message = response.responseJSON && response.responseJSON.message ? response.responseJSON.message : 'The topic could not be deleted. Try again.';
+                    showMessage('Could not delete information', message, 'error');
+                    $button.prop('disabled', false);
+                });
+        });
     });
-    $('form').on('submit',function(e){
-        e.preventDefault()
-        var frmData = new FormData(this)
-        var txt = $('.textarea_editor').val() // window.editor.getData() ///
-        frmData.append('topictext',txt)
-
-        $.ajax({"url":"",method:"POST",data:frmData,processData: false,contentType: false,})
-        .done(function(response){
-            swal({
-					title:"Success",
-					text: response.message,
-					type: 'success'
-				}).then(function(){window.location.reload()});
-            $('.persons-modal').modal('hide')
-        }).fail(function(response){
-            swal({
-					title: "Error",
-					text: response.responseJSON.message,
-					type: 'error',
-				});
-        })
-    })
-    $('#topics>tbody>tr>td>.kntopic').click(function(e){
-        loadinfo($(this).data("id"))
-    })
-
-    function loadinfo(id){
-        $.get(id+"/").then(function(response){
-            var response = response.knowledge
-            
-            $('#knowledge-topic-heading').html("<strong>Topic:</strong>\n\n " + response.topic)
-            $('#topictext').html("<br /><br /><strong>Topic Information:</strong> \n " + response.topic_text)
-        }).fail(function(response){
-            console.log("Data Fai")
-            $('#knowledge-topic-heading').html("Topic: ")
-            $('#topictext').html("Text: ")
-        })
-    }
-    var idd = $('#topics').children('tbody').children('tr:first').children('td:first').children('span:first').data('id')
-    if (idd !== undefined && idd !== null) {
-        loadinfo(idd)
-    } else {
-        $('#knowledge-topic-heading').text('No topic selected')
-        $('#topictext').text('Create a topic to add information to the knowledge base.')
-    }
-
-    $('.kndelete').click(function(e){
-        if(!confirm('Are you sure you want to delete "' + $(this).data('topic') + '"?')) return false
-        var dat = {"csrfmiddlewaretoken":$('input[name="csrfmiddlewaretoken"]').val() }
-
-        $.ajax({"url":$(this).data('id') + "/delete/",method:"POST",data:dat}).then(function(response){
-            Swal.fire({
-					title:"Success",
-					text: response.message,
-					icon: 'success'
-				}).then(function(){window.location.reload()});
-        }).fail(function(response){
-            Swal.fire({
-					title:"Error",
-					text: response.message,
-					icon: 'error'
-				})
-        })
-
-    })
 </script>
 {% endblock scripts %}

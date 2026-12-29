@@ -18,7 +18,7 @@
 {% endblock %}
 {% block content %}
     <!-- Row -->
-    <div class="row holla-calls-page">
+    <div class="row holla-calls-page holla-qa-page holla-qa-page--analyze">
         <div class="col-sm-12">
             <div class="panel panel-default card-view">
                 <!-- Row -->
@@ -27,7 +27,7 @@
                         <div class="panel panel-default card-view holla-filter-panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h6 class="panel-title txt-dark">Analyze Call List</h6>
+                                    <h1 class="panel-title txt-dark">Calls ready for review</h1>
                                     <!-- <button class="btn btn-warning btn-icon-anim btn-circle" title="Analyze" data-toggle="modal" data-target=".bs-qa-modal-lg"><i class="icon-phone"></i></button> -->
                                 </div>
                                 <div class="clearfix"></div>
@@ -39,8 +39,8 @@
                                             <div class="row">
                                                 <div class="col-lg-3 holla-filter-date">
                                                     <div class="form-group mb-0">
-                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
-                                                        <input type="text" class="form-control input-daterange-timepicker" name="daterange" placeholder="Choose a date range" autocomplete="off" aria-label="Call date range" />
+                                                        <label for="qa-analyze-date">Call date range</label>
+                                                        <input id="qa-analyze-date" type="text" class="form-control input-daterange-timepicker" name="daterange" value="{{ request.GET.daterange|default:'' }}" placeholder="Choose a date range" autocomplete="off" />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-3 holla-filter-actions">
@@ -127,7 +127,7 @@
                         if(data.direction == 'OUTBOUND'){
                             phone = data.dst
                         }
-                        return '<button class="btn btn-warning btn-icon-anim btn-circle" data-details="' + phone + ',' + data.agent + ',' + data.user + '" data-direction="' + data.direction +'" data-callid="' + data.id + '" data-caseid="' + data.case__id + '" title="Analyze" data-toggle="modal" data-target=".bs-qa-modal-lg"><i class="icon-phone"></i></button>'
+                        return '<button type="button" class="btn btn-warning btn-icon-anim btn-circle" data-details="' + phone + ',' + data.agent + ',' + data.user + '" data-direction="' + data.direction +'" data-callid="' + data.id + '" data-caseid="' + data.case__id + '" title="Analyze call" aria-label="Analyze call ' + data.id + '" data-toggle="modal" data-target=".bs-qa-modal-lg"><i class="icon-phone" aria-hidden="true"></i></button>'
                     } 
                 }
             ],

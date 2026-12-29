@@ -1,14 +1,14 @@
 {% extends 'main/base.html' %}
 
 {% block content %}
-<section class="row" aria-label="Quality assurance review setup">
+<section class="row holla-qa-page holla-qa-empty-page" aria-labelledby="qa-setup-title">
   <div class="col-xs-12 col-md-8 col-md-offset-2">
     <div class="panel panel-default card-view">
       <div class="panel-body holla-empty-state" role="status">
-        <span class="holla-empty-icon" aria-hidden="true"><i class="fa fa-check-square-o"></i></span>
-        <h2>Quality review is not configured</h2>
+        <span class="holla-empty-icon" aria-hidden="true"><i class="fa fa-list-alt"></i></span>
+        <h1 id="qa-setup-title">Quality review is not configured</h1>
         <p>Required QA forms are not available yet. Ask an administrator to finish the QA form setup, then return here.</p>
-        <a class="btn btn-primary" href="{% url 'home' %}">Back to dashboard</a>
+        <div class="holla-qa-empty-actions"><a class="btn btn-primary" href="{% url 'forms' %}">Open system forms</a><a class="btn btn-default" href="{% url 'home' %}">Back to dashboard</a></div>
       </div>
     </div>
   </div>

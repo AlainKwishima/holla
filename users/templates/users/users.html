@@ -2,6 +2,7 @@
 {% load static %}
 {% load i18n %}
 {% block content %}
+<section class="users-admin-page holla-users-page" aria-labelledby="user-list-title">
     <!-- Row -->
     <div class="row">
         <div class="col-sm-12">
@@ -9,8 +10,9 @@
                 <div class="panel-heading">
                     <div class="pull-left">
                         <h1 class="panel-title" id="user-list-title">Users</h1>
+                        <p class="holla-users-page__summary">Manage user accounts, roles, and call-center extensions.</p>
                     </div>
-                    {% if can_manage_users %}<span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New user</button></span>{% endif %}
+                    {% if can_manage_users %}<span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" aria-haspopup="dialog" class="btn btn-primary btn-sm">New user</button></span>{% endif %}
                     <div class="clearfix"></div>
                 </div>
                 <div class="panel-wrapper collapse in">
@@ -20,14 +22,14 @@
                                 <table id="datable_1" class="table table-hover display  pb-30" >
                                     <thead>
                                         <tr>
-                                            <th>#</th>
-                                            <th>Username</th>
-                                            <th>Email</th>
-                                            <th>Province</th>
-                                            <th>User Type</th>
-                                            <th>Status</th>
-                                            <th>Queue Status</th>
-                                            <th>Action</th>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Username</th>
+                                            <th scope="col">Email</th>
+                                            <th scope="col">Province</th>
+                                            <th scope="col">User Type</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Queue Status</th>
+                                            <th scope="col">Actions</th>
                                         </tr>
                                     </thead>
                                     <tfoot>
@@ -50,11 +52,11 @@
                                             <td>{{usr.email}}</td>
                                             <td>{{usr.province }}</td>
                                             <td>{{usr.role.role_name }}</td>
-                                            <td><span class="label {% if usr.is_active %}label-success{% else %}label-default{% endif %}">{% if usr.is_active %}Active{% else %}Inactive{% endif %}</span></td>
-                                            <td>{{ usr.endpoint.ep_status|default:'No extension' }}</td>
+                                            <td><span class="holla-user-status {% if usr.is_active %}is-active{% else %}is-inactive{% endif %}">{% if usr.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                                            <td><span class="holla-user-queue-status">{{ usr.endpoint.ep_status|default:'No extension' }}</span></td>
                                             <td class="text-center">
                                                 {% if can_manage_users %}
-                                                <div class="holla-row-actions">
+                                                <div class="holla-row-actions" role="group" aria-label="Actions for {{ usr.username }}">
                                                     <button type="button" class="btn holla-icon-action" title="Edit {{usr.username}}" aria-label="Edit {{usr.username}}" data-toggle="modal" data-target=".bs-view-user-lg" data-action="edit" data-userid="{{usr.id}}"><i class="icon-pencil" aria-hidden="true"></i></button>
                                                     <a class="btn holla-icon-action" href="{% url 'viewuser' usr.id %}" title="View {{usr.username}}" aria-label="View {{usr.username}}"><i class="icon-eye" aria-hidden="true"></i></a>
                                                     <button type="button" class="btn holla-icon-action resetpassword" title="Reset password for {{usr.username}}" aria-label="Reset password for {{usr.username}}" data-usrid="{{usr.id}}" data-usr="{{usr.username}}"><i class="zmdi zmdi-refresh" aria-hidden="true"></i></button>
@@ -78,9 +80,9 @@
     </div>
 
     <!-- sample modal content -->
-    {% if can_manage_users %}<div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="createUserModalTitle" aria-hidden="true" style="display: none;">
+    {% if can_manage_users %}<div class="modal fade bs-example-modal-lg holla-user-dialog" tabindex="-1" role="dialog" aria-labelledby="createUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
-            <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
+            <div class="modal-content holla-user-dialog__content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
                     <h5 class="modal-title" id="createUserModalTitle">Create New User</h5>
@@ -202,9 +204,9 @@
         <!-- /.modal-dialog -->
     </div>{% endif %}
     <!-- /.modal -->
-    {% if can_manage_users %}<div class="modal fade bs-view-user-lg" role="dialog" data-backdrop="static" aria-labelledby="editUserModalTitle" aria-hidden="true" style="display: none;">
+    {% if can_manage_users %}<div class="modal fade bs-view-user-lg holla-user-dialog" role="dialog" data-backdrop="static" aria-labelledby="editUserModalTitle" aria-hidden="true" style="display: none;">
         <div class="col-md-8 col-sm-8 col-md-offset-4 modal-dialog-lg pr-0">
-            <div class="modal-content"  style="border-radius: 0px; height: 100vh;">
+            <div class="modal-content holla-user-dialog__content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close dialog">×</button>
                     <h5 class="modal-title" id="editUserModalTitle">Edit User</h5>
@@ -228,6 +230,7 @@
         <!-- /.modal-dialog -->
     </div>{% endif %}
     <!-- /.modal -->
+</section>
 {% endblock content %}
 {% block scripts %}
 {% include 'main/common/datatables.html' %}

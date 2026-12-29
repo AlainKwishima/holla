@@ -1,72 +1,22 @@
 {% extends 'main/base.html' %}
 {% load static %}
 {% load netags %}
-{% block css %}
-<!-- <link href="{% static 'vendors/bootstrap-switch/dist/css/bootstrap3/bootstrap-switch.min.css' %}" rel="stylesheet" type="text/css"/> -->
-<!-- Bootstrap Datetimepicker CSS -->
-<link href="{% static 'vendors/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css' %}" rel="stylesheet" type="text/css"/>
-
-<!-- Bootstrap Daterangepicker CSS -->
-<link href="{% static 'vendors/bootstrap-daterangepicker/daterangepicker.css' %}" rel="stylesheet" type="text/css"/>
-<style>
-    .fa-download:after{
-        color: grey;
-    }
-</style>
-{% endblock %}
 {% block content %}
     <!-- Row -->
-    <div class="row holla-calls-page holla-calls-page--live">
+    <div class="row holla-calls-page holla-calls-page--live holla-qa-page holla-qa-page--live">
         <div class="col-sm-12">
             <div class="panel panel-default card-view">
-                <!-- <div class="panel-heading">
+                <div class="panel-heading">
                     <div class="pull-left">
-                        <h6 class="panel-title txt-dark">Calls</h6>
-                    </div>
-                </div> -->
-                
-                <!-- Row -->
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="panel panel-default card-view holla-filter-panel">
-                            <div class="panel-heading mb-20">
-                                <div class="pull-left">
-                                    <h6 class="panel-title txt-dark">{{title}}</h6>
-                                </div>
-                                <div class="clearfix"></div>
-                            </div>
-                            <div class="panel-wrapper collapse in">
-                                <div class="panel-body">
-                                    <div class="form-wrap mt-10">
-                                        <form class="holla-filter-form">
-                                            <div class="row">
-                                                <div class="col-lg-3 holla-filter-date">
-                                                    <div class="form-group mb-0">
-                                                        <!-- <label class="control-label mb-10 text-left">Date Range </label> -->
-                                                        <input type="text" class="form-control input-daterange-timepicker" name="daterange" placeholder="Choose a date range" autocomplete="off" aria-label="Call date range" />
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-3 holla-filter-actions">
-                                                    <div class="form-group mb-0">
-                                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Apply filters</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <h1 class="panel-title txt-dark">Live calls</h1>
+                        <p class="holla-qa-page__summary">Monitor active calls and use the available supervisor controls.</p>
                     </div>
                 </div>
-                <!-- /Row -->
                 <div class="panel-wrapper collapse in">
-                    <!-- <span class="pull-right mr-20"><audio controls style="height: 20px;" src="" data-fl="{{MEDIA_URL}}recordings/" id="qaaudio"></audio></span> -->
-                    <div class="clearfix"></div>
                     <div class="panel-body">
                         <div class="table-wrap">
-                            <div class="table-responsivex">
-                                <table id="datatable_2" class="table table-hover display  pb-30" >
+                            <div class="table-responsive" role="region" aria-label="Live calls. Scroll horizontally to view all columns." tabindex="0">
+                                <table id="datatable_2" class="table table-hover display pb-30">
                                 </table>
                             </div>
                         </div>
@@ -80,20 +30,16 @@
 {% block scripts %}
 <!-- Data table JavaScript -->
 {% include 'main/common/datatables.html' %}
-<!-- <script src="{% static 'dist/js/form-advance-data.js' %}"></script> -->
-
-<!-- <script src="{% static 'vendors/bootstrap-switch/dist/js/bootstrap-switch.min.js' %}"></script> -->
 
 <script>
-    var qaudio = $('#qaaudio')
     $(document).ready(function(e){
         var None = ""
         var i = 0
         var dataSet = {{calls|safe}}
-        var dispositions = {{'DISPOSITIONS'|choices |safe}}
         
         $('#datatable_2').DataTable({
             data: dataSet,
+            language: { emptyTable: 'No live calls are currently available.', zeroRecords: 'No live calls match this search.' },
             columns: [
                 {   title:"#",
                     data: 'usr',
@@ -119,10 +65,10 @@
                             phone = data.dst
                         }
                             
-                        return '<button class="btn btn-info btn-icon-anim btn-circle listen-' + data.agent + '" onclick="callSupport(' + data.dst + ',\'listen\')" title="Listen"><i class="fa fa-headphones"></i></button>\
-                        <button class="btn btn-info btn-icon-anim btn-circle whisper-' + data.agent + '"  onclick="callSupport(' + data.dst + ',\'whisper\')" title="Whisper"><i class="fa fa-phone"></i> </button>\
-                        <button class="btn btn-info btn-icon-anim btn-circle barge-' + data.agent + '"  onclick="callSupport(' + data.dst + ',\'barge\')" title="Barge"><i class="fa fa-microphone"></i> </button>\
-                        <button class="btn btn-danger hidden btn-icon-anim btn-circle endaction endaction-' + data.agent + '" data-agent="' + data.agent + '" title="End"><i class="icon-times"></i> </button>'
+                        return '<button type="button" class="btn btn-info btn-icon-anim btn-circle listen-' + data.agent + '" onclick="callSupport(' + data.dst + ',\'listen\')" title="Listen" aria-label="Listen to agent ' + data.agent + '\'s live call"><i class="fa fa-headphones" aria-hidden="true"></i></button>\
+                        <button type="button" class="btn btn-info btn-icon-anim btn-circle whisper-' + data.agent + '" onclick="callSupport(' + data.dst + ',\'whisper\')" title="Whisper" aria-label="Whisper to agent ' + data.agent + '\'s live call"><i class="fa fa-phone" aria-hidden="true"></i></button>\
+                        <button type="button" class="btn btn-info btn-icon-anim btn-circle barge-' + data.agent + '" onclick="callSupport(' + data.dst + ',\'barge\')" title="Barge" aria-label="Join agent ' + data.agent + '\'s live call"><i class="fa fa-microphone" aria-hidden="true"></i></button>\
+                        <button type="button" class="btn btn-danger hidden btn-icon-anim btn-circle endaction endaction-' + data.agent + '" data-agent="' + data.agent + '" title="End call" aria-label="End call with agent ' + data.agent + '"><i class="icon-times" aria-hidden="true"></i></button>'
                     } 
                 }
             ],

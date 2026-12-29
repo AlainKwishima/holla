@@ -266,6 +266,7 @@ def qareview(request,qaid=False):
             return render(request, 'calls/qa-not-configured.html', data)
 
         formid = form.id
+        data['selected_form'] = str(formid)
     
         data['calls'] = FormResults.objects.filter(result_shared=True,result_form=formid,result_reviewed=False)
 
@@ -290,12 +291,8 @@ def qareview(request,qaid=False):
         
         data['sections'] = list(form.form_fields.filter(field_type=1).values())
 
-        # if request.user.role.role_name == 'Agent':
-        #     data['calls'] = data['calls'].filter(result_share_date__range=[start_date,end_date],**filter_params)
-        # else:
-        #     data['calls'] = data['calls'].filter(result_date__range=[start_date,end_date],**filter_params)
-        
-        data['calls'] = data['calls'].filter(**filter_params)
+        date_field = 'result_share_date' if request.user.role.role_name == 'Agent' else 'result_date'
+        data['calls'] = data['calls'].filter(**{f'{date_field}__range': [start_date, end_date]}, **filter_params)
     return render(request,'calls/%s.html' % tmpl,data)
 
 @login_required
@@ -417,6 +414,7 @@ def qa(request,action=False,qaid=False):
                 formid = form.id
                 
             data['forms'] = Forms.objects.filter(form_status='ACTIVE')
+            data['selected_form'] = str(formid)
             data['calls'] = FormResults.objects.filter(result_form=formid)
             
             data['res_sections'] = list(form.form_fields.filter(field_type=1).values())

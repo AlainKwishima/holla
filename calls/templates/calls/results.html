@@ -20,48 +20,53 @@
 {% endblock %}
 {% block content %}
     <!-- Row -->
-    <div class="row holla-calls-page">
+    <div class="row holla-calls-page holla-qa-page holla-qa-page--results">
         <div class="col-sm-12">
             <div class="panel panel-default card-view holla-filter-panel">
                 <div class="panel-heading">
-                    <h6 class="panel-title txt-dark">Calls Results</h6>
+                    <h1 class="panel-title txt-dark">QA results</h1>
                 </div>
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
+                        <h2 class="holla-qa-filter-title">Filters</h2>
                         <div class="form-wrap mt-10">
                             <form id="callsfilter" class="holla-filter-form">
                                 <div class="row">
                                     <div class="col-lg-3 holla-filter-date">
                                         <div class="form-group mb-0">
-                                            <input type="text" class="form-control input-daterange-timepicker" name="daterange" placeholder="Choose a date range" autocomplete="off" aria-label="Call date range" />
+                                                <label for="qa-results-date">QA date range</label>
+                                                <input id="qa-results-date" type="text" class="form-control input-daterange-timepicker" name="daterange" value="{{ request.GET.daterange|default:'' }}" placeholder="Choose a date range" autocomplete="off" />
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
                                         <div class="form-group">
-                                            <select class="form-control select2" name="form" aria-label="QA form">
+                                                <label for="qa-results-form">QA form</label>
+                                                <select id="qa-results-form" class="form-control select2" name="form">
                                                 <option value="">-- Select Form --</option>
                                                 {% for dd in forms %}
-                                                <option value="{{dd.id}}">{{dd.form_name}}</option>
+                                                    <option value="{{dd.id}}" {% if selected_form == dd.id|stringformat:'s' %}selected{% endif %}>{{dd.form_name}}</option>
                                                 {% endfor %}
                                             </select>
                                         </div>
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <select class="form-control select2" name="supervisor" aria-label="Supervisor">
+                                                <label for="qa-results-supervisor">Supervisor</label>
+                                                <select id="qa-results-supervisor" class="form-control select2" name="supervisor">
                                                 <option value="">-- Supervisor --</option>
                                                 {% for dd in supervisors %}
-                                                <option value="{{dd}}">{{dd | getuser}}</option>
+                                                    <option value="{{dd}}" {% if request.GET.supervisor == dd|stringformat:'s' %}selected{% endif %}>{{dd | getuser}}</option>
                                                 {% endfor %}
                                             </select>
                                         </div>
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <select class="form-control select2" name="agent" aria-label="Agent">
+                                                <label for="qa-results-agent">Agent</label>
+                                                <select id="qa-results-agent" class="form-control select2" name="agent">
                                                 <option value="">-- Agent --</option>
                                                 {% for dd in agents %}    
-                                                <option value="{{dd}}">{{dd  | getuser}}</option>
+                                                    <option value="{{dd}}" {% if request.GET.agent == dd|stringformat:'s' %}selected{% endif %}>{{dd  | getuser}}</option>
                                                 {% endfor %}
                                             </select>
                                         </div>
@@ -78,7 +83,7 @@
                 </div>
             </div>
                 
-            <div class="panel panel-default card-view">
+            <div class="panel panel-default card-view holla-qa-results-panel">
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body"> 
                         <div class="table-wrap">
@@ -151,10 +156,10 @@
                                             <td>{{call.form_results.total|percent:call.form_results.max}}</td>
                                             <td>{{call.result_date|date:"d-m-Y H:i A"}}</td>
                                             <td>
-                                                <a href="javascript:void(0)" class="btn btn-sm btn-primary result" data-phone="{{call.result_cdr.src}}" data-callid="{{call.result_cdr.id}}" data-clid="{{call.id}}" title="View More"><i class="fa fa-eye"></i></a>
-                                                <button class="btn btn-sm btn-info qaedit" data-results="{{call.form_results}}'  data-details="{{call.result_cdr.clid}}|{{call.result_cdr.agent|getuser}}|{{call.comments}}|{{call.casecomments}}|{{call.id}}" data-callid="{{call.result_cdr.id}}" data-direction="{{call.result_cdr.direction}}" data-clid="{{call.id}}" data-toggle="modal" data-target=".bs-qa-modal-lg" title="Edit"><i class="fa fa-edit"></i> </button>
+                                                <button type="button" class="btn btn-sm btn-primary result" data-phone="{{call.result_cdr.src}}" data-callid="{{call.result_cdr.id}}" data-clid="{{call.id}}" title="View QA details" aria-label="View QA details for call {{call.result_cdr.clid}}"><i class="fa fa-eye" aria-hidden="true"></i></button>
+                                                <button type="button" class="btn btn-sm btn-info qaedit" data-results="{{call.form_results|jsonify}}" data-details="{{call.result_cdr.clid}}|{{call.result_cdr.agent|getuser}}|{{call.comments}}|{{call.casecomments}}|{{call.id}}" data-callid="{{call.result_cdr.id}}" data-direction="{{call.result_cdr.direction}}" data-clid="{{call.id}}" data-toggle="modal" data-target=".bs-qa-modal-lg" title="Edit QA review" aria-label="Edit QA review for call {{call.result_cdr.clid}}"><i class="fa fa-edit" aria-hidden="true"></i></button>
                                                 {% if not call.result_shared %}
-                                                <a href="javascript:void(0)" class="btn btn-sm btn-warning share"  data-callid="{{call.id}}" title="Share with Agent" data-clid="{{call.id}}"><i class="fa fa-share"></i></a>
+                                                <button type="button" class="btn btn-sm btn-warning share" data-callid="{{call.id}}" title="Share with agent" aria-label="Share QA review for call {{call.result_cdr.clid}}" data-clid="{{call.id}}"><i class="fa fa-share" aria-hidden="true"></i></button>
                                                 {% endif %}
                                             </td>
                                         </tr>
@@ -170,7 +175,7 @@
     </div>
     <div class="modal bs-result-modal-lg" role="dialog" data-backdrop="static" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
         <div class="col-md-10 col-sm-10 col-md-offset-2 modal-dialog-lg pr-0">
-            <div class="modal-content pr-0" style="border-radius: 0px;">
+            <div class="modal-content holla-qa-dialog__content pr-0">
                 <div class="modal-header">
                     <h5 class="modal-title col-lg-2  col-sm-12 mb-5" id="myLargeModalLabel">QA Result</h5>
                     <div class="col-lg-3  col-sm-12 ml-50 mb-5">
@@ -241,7 +246,7 @@
 
         $(this).find('form').append('<input type="hidden" name="qaid" value="' + details[4] + '" />')
 
-        var results = JSON.parse($(e.relatedTarget).data('results'))
+        var results = JSON.parse($(e.relatedTarget).attr('data-results') || '{}')
         
         var qaudio = document.getElementById("qaaudio")
         
