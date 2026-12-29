@@ -12,7 +12,7 @@
 {% endblock css %}
 {% block content %}
     <!-- Row -->
-    <div class="row">
+    <div class="row holla-calls-page">
         <div class="col-sm-12">
             <div class="panel panel-default card-view">
                 <div class="panel-heading">
@@ -25,26 +25,28 @@
                 <!-- Row -->
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="panel panel-default card-view">
+                        <div class="panel panel-default card-view holla-filter-panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                    <h6 class="panel-title txt-dark">Filters</h6>
                                 </div>
                                 <div class="clearfix"></div>
                             </div>
                             <div class="panel-wrapper collapse in">
                                 <div class="panel-body">
                                     <div class="form-wrap mt-10">
-                                        <form id="callsfilter">
+                                        <form id="callsfilter" class="holla-calls-filter holla-filter-form">
                                             <div class="row">
-                                                <div class="col-lg-3">
+                                                <div class="col-lg-3 holla-filter-date">
                                                     <div class="form-group mb-0">
-                                                        <input type="text" class="form-control input-daterange-timepicker dt" style="padding: 10px;" name="daterange" value="01/01/2016 - 01/01/2016" aria-label="Call date range" />
+                                                        <label for="calls-date-range">Date range</label>
+                                                        <input id="calls-date-range" type="text" class="form-control input-daterange-timepicker dt" name="daterange" placeholder="Choose a date range" autocomplete="off" />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-3">
                                                     <div class="form-group">
-                                                        <select class="form-control select2" name="direction" aria-label="Call direction">
+                                                        <label for="calls-direction">Direction</label>
+                                                        <select id="calls-direction" class="form-control select2" name="direction" aria-label="Call direction">
                                                             <option value="">-- Direction --</option>
                                                             <option value="INBOUND">INBOUND</option>
                                                             <option value="OUTBOUND">OUTBOUND</option>
@@ -53,7 +55,8 @@
                                                 </div>
                                                 <div class="col-sm-3">
                                                     <div class="form-group">
-                                                        <select class="form-control select2" name="dispose" aria-label="Call disposition">
+                                                        <label for="calls-disposition">Disposition</label>
+                                                        <select id="calls-disposition" class="form-control select2" name="dispose" aria-label="Call disposition">
                                                             <option value="">-- Disposition --</option>
                                                             {% for disp in 'dispositions'|choices %}
                                                             <option value="{{disp}}">{{'dispositions'|choices|getitem:disp}}</option>
@@ -72,9 +75,9 @@
                                                         </select>
                                                     </div>
                                                 </div> -->
-                                                <div class="col-sm-3">
+                                                <div class="col-sm-3 holla-filter-actions">
                                                     <div class="form-group mb-0">
-                                                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                                        <button type="submit" class="btn btn-sm btn-success holla-touch-target">Apply filters</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -90,7 +93,7 @@
                     <div class="panel-body card-view">
                         <div class="table-wrap">
                             <div class="table-responsive">
-                                <table id="datable_1xx" class="table table-hover display  pb-30" >
+                                <table id="datable_1xx" class="table table-hover display pb-30" aria-describedby="calls-table-status">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -108,25 +111,13 @@
                                     </thead>
                                     <tfoot>
                                         <tr>
-                                            <th colspan="11" id="loading">
+                                            <th colspan="11" id="loading" role="status" aria-live="polite">
                                                 
                                             </th>
                                         </tr>
                                     </tfoot>
                                     <tbody id="calls">
-                                        <!-- {% for call in calls %}
-                                        <tr>
-                                            <td>{{forloop.counter }}.</td>
-                                            <td>{{call.dst}}</td>
-                                            <td>{{call.case.cse_number}}</td>
-                                            <td>{{call.src}}</td>
-                                            <td>{{call.duration}}</td>
-                                            <td>{{call.direction}}  </td>
-                                            <td>{{call.case_disposition}}</td>
-                                            <td>{{call.disposition}}</td>
-                                            <td>{{call.calldate | date:'d-m-Y H:i' }}</td>
-                                        </tr>
-                                        {% endfor %} -->
+                                        <tr><td colspan="11"><div class="holla-empty-state" role="status">Loading call records…</div></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -143,71 +134,113 @@
 <!-- Data table JavaScript -->
 {% include 'main/common/datatables.html' %} 
 <script>
-    
-var i = 1
-page = false
-next = false
+(() => {
+    const body = document.getElementById('calls')
+    const status = document.getElementById('loading')
+    const filter = document.getElementById('callsfilter')
+    let page = 1
+    let hasNextPage = false
+    let loading = false
+    let rowNumber = 1
+    let activeRequest = null
 
-$("#callsfilter").submit(function(e){
-    e.preventDefault()
-    page = 1
-    $("#calls").html('')
-    loaddata($(this).serialize())
-})
-
-function loaddata(params=false){
-    if(!page){
-        page = 1
-        $("#calls").html('')
+    const text = (value, fallback='—') => value === null || value === undefined || value === '' ? fallback : String(value)
+    const cell = value => {
+        const td = document.createElement('td')
+        td.textContent = text(value)
+        return td
     }
-    var pars = params ? '&' + params : ""
-    $.get("/api/calls/?page=" + page + pars)
-    .done(function(response){
-        page++
-        if(response.next !== null) next = true; else next = false
-        if(response.results.length == 0 && page == 2){
-            $("#calls").html('<tr><th colspan="11" class="text-center">No calls found matching the filter parameters</th></tr>')
-        }   
-        response.results.forEach(function(item){
-            setTimeout(function(){
-                var case_ = ""
-                
-                if(item.case !== null) case_ = item.case
-                var disp = ['NO ANSWER','MISSED','BUSY'].includes(item.disposition) ? 'ABANDONED' : item.disposition
-                item.agent = item.agent == null ? "" : item.agent
-                $("#calls").append('<tr>\
-                                        <td>' + i + '.</td>\
-                                        <td>' + new Date(item.calldate).toLocaleString()  + '</td>\
-                                        <td>' + item.agent + '</td>\
-                                        <td>' + item.dst + '</td>\
-                                        <td>' + case_ + '</td>\
-                                        <td>' + item.src + '</td>\
-                                        <td>' + item.duration + '</td>\
-                                        <td>' + item.direction + '</td>\
-                                        <td>' + item.case_disposition + '</td>\
-                                        <td>' + disp + '</td>\
-                                        <td><button class="btn btn-xs btn-info clickDial" data-phone="' + item.src + '"><i class="fa fa-phone text-success"></i> Call</button></td>\
-                                    </tr>')
-                i++
-            ,10000})
-        })
-    }).fail(function(response){
-
-    })
-}
-loaddata()
-$(window).scroll(function(){
-    if ($(window).scrollTop() == $(document).height()-$(window).height()){
-        if(next){
-            $("#loading").html("Loading more..")
-            
-            loaddata($("#callsfilter").serialize())
-        }else{
-            $("#loading").html("End")
+    const showState = (heading, detail, error=false) => {
+        document.getElementById('datable_1xx').classList.add('holla-calls-table--empty')
+        const row = document.createElement('tr')
+        const td = document.createElement('td')
+        td.colSpan = 11
+        const state = document.createElement('div')
+        state.className = 'holla-empty-state'
+        state.setAttribute('role', error ? 'alert' : 'status')
+        const title = document.createElement('strong')
+        title.textContent = heading
+        const copy = document.createElement('p')
+        copy.textContent = detail
+        state.append(title, copy)
+        if(error) {
+            const retry = document.createElement('button')
+            retry.type = 'button'
+            retry.className = 'btn btn-primary holla-touch-target'
+            retry.textContent = 'Try again'
+            retry.addEventListener('click', () => loadCalls(true), {once: true})
+            state.append(retry)
         }
+        td.append(state)
+        row.append(td)
+        body.replaceChildren(row)
     }
-});
+    const appendCall = item => {
+        document.getElementById('datable_1xx').classList.remove('holla-calls-table--empty')
+        const statusText = ['NO ANSWER', 'MISSED', 'BUSY'].includes(item.disposition) ? 'ABANDONED' : item.disposition
+        const callDate = item.calldate ? new Date(item.calldate) : null
+        const displayDate = callDate && !Number.isNaN(callDate.getTime()) ? callDate.toLocaleString() : '—'
+        const dialNumber = item.direction === 'OUTBOUND' ? item.dst : item.src
+        const row = document.createElement('tr')
+        row.append(cell(`${rowNumber++}.`), cell(displayDate), cell(item.agent), cell(item.dst), cell(item.case), cell(item.src), cell(item.duration), cell(item.direction), cell(item.case_disposition), cell(statusText))
+        const actionCell = document.createElement('td')
+        const dial = document.createElement('button')
+        dial.type = 'button'
+        dial.className = 'btn btn-sm btn-info clickDial holla-touch-target'
+        dial.dataset.phone = text(dialNumber, '')
+        dial.setAttribute('aria-label', `Call ${text(dialNumber, 'caller')}`)
+        dial.textContent = 'Call'
+        actionCell.append(dial)
+        row.append(actionCell)
+        body.append(row)
+    }
+    function loadCalls(reset=false) {
+        if(reset && activeRequest) {
+            const pending = activeRequest
+            activeRequest = null
+            loading = false
+            pending.abort()
+        }
+        if(loading) return
+        if(reset) {
+            page = 1
+            rowNumber = 1
+            hasNextPage = false
+            body.replaceChildren()
+            showState('Loading call records', 'Matching calls will appear here.')
+        }
+        loading = true
+        status.textContent = rowNumber > 1 ? 'Loading more calls…' : ''
+        const params = new URLSearchParams(filter ? new FormData(filter) : {})
+        params.set('page', page)
+        activeRequest = $.get(`/api/calls/?${params.toString()}`)
+        const request = activeRequest
+        request.done(response => {
+            const results = Array.isArray(response.results) ? response.results : []
+            hasNextPage = Boolean(response.next)
+            page += 1
+            if(!results.length && rowNumber === 1) showState('No matching calls', 'Try a different date range or clear one or more filters.')
+            else {
+                if(results.length && rowNumber === 1) body.replaceChildren()
+                results.forEach(appendCall)
+            }
+            status.textContent = hasNextPage ? '' : (rowNumber > 1 ? 'All matching calls loaded.' : '')
+        }).fail((xhr, reason) => {
+            if(reason === 'abort') return
+            if(rowNumber === 1) showState('Calls could not be loaded', 'Check your connection and try again.', true)
+            else status.textContent = 'Could not load more calls. Scroll to retry.'
+        }).always(() => {
+            if(activeRequest !== request) return
+            activeRequest = null
+            loading = false
+        })
+    }
 
-
+    filter.addEventListener('submit', event => { event.preventDefault(); loadCalls(true) })
+    window.addEventListener('scroll', () => {
+        if(hasNextPage && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140) loadCalls()
+    }, {passive: true})
+    loadCalls()
+})()
 </script>
 {% endblock %}

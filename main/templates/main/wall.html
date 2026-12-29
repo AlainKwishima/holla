@@ -1,439 +1,169 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<script>try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}</script>
-	<title>Holla - Wallboard</title>
-	<meta name="description" content="Live call center status showing calls, cases and agents" />
-	<meta name="keywords" content="Contact Center, Call Center, Multichannel" />
-	<meta name="author" content="kemboicheru | Nenyon Consult Limited"/>
-
-	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-	<meta http-equiv="Pragma" content="no-cache">
-	<meta http-equiv="Expires" content="0">
-		
-	<!-- Favicon -->
-	<link rel="shortcut icon" href="favicon.ico">
-	<link rel="icon" href="favicon.ico" type="image/x-icon">
-	
-	<!-- Morris Charts CSS --
-    <link href="{% static 'vendors/morris.js/morris.css' %}" rel="stylesheet" type="text/css"/>
-	
-	<!-- vector map CSS --
-	<link href="{% static 'vendors/vectormap/jquery-jvectormap-2.0.2.css' %}" rel="stylesheet" type="text/css"/>
-	
-	<!-- Calendar CSS -->
-	<link href="{% static 'vendors/fullcalendar/dist/fullcalendar.css' %}" rel="stylesheet" type="text/css"/>
-	
-	<!-- bootstrap-select CSS -->
-	<link href="{% static 'vendors/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" type="text/css"/>	
-	
-	<!-- switchery CSS -->
-	<link href="{% static 'vendors/switchery/switchery.css' %}" rel="stylesheet" type="text/css"/>
-		
-	<!-- Data table CSS -->
-	<link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}" rel="stylesheet" type="text/css"/>
-	
-	<!-- Custom CSS -->
-	<link href="{% static 'dist/css/style.css' %}" rel="stylesheet" type="text/css">
-	<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
-	<style>
-
-	</style>
-</head>
-
-<body style="background-color: #f0f4f5">
-	<!--Preloader--
-	<div class="preloader-it">
-		<div class="la-anim-1"></div>
-	</div>
-	<!--/Preloader-->
-    <div class="wrapper theme-1-active pimary-color-red">
-        <!-- Main Content -->
-		<div class="page-wrapper ml-0 pt-10">
-			<div class="container-fluid">
-				<!-- Row -->
-				<div class="row">
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view sm-data-box-3">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Call SLA</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div class="col-sm-12 pa-0">
-										<span id="call_sla" class="easypiechart" data-percent="0">
-											<span class="percent block txt-dark weight-500"></span>
-											<!--span class="block txt-success text-center">
-												<i class="zmdi zmdi-caret-up pr-5 font-20"></i><span class="weight-500">+33%</span>
-											</span-->
-										</span>
-									</div>	
-								</div>	
-							</div>
-						</div>
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Call Stats</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div id="data_calls">
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											Total Calls
-										</span>
-										<span class="label label-default pull-right totalcalls">0</span>
-										<div class="clearfix"></div>
-										<hr class="light-grey-hr row mt-10 mb-10"/>
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											Abandoned Calls
-										</span>
-										<span class="label label-danger pull-right abandonedcalls">0</span>
-										<div class="clearfix"></div>
-										<hr class="light-grey-hr row mt-10 mb-10"/>
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											Answered Calls
-										</span>
-										<span class="label label-success pull-right answeredcalls">0</span>
-										<div class="clearfix"></div>
-										<hr class="light-grey-hr row mt-10 mb-10"/>
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											Outbound Calls
-										</span>
-										<span class="label label-primary pull-right outboundcalls">0</span>
-										<div class="clearfix"></div>
-										<hr class="light-grey-hr row mt-10 mb-10"/>
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											Out of Office Calls
-										</span>
-										<span class="label label-warning pull-right ooocalls">0</span>
-										<div class="clearfix"></div> 
-									</div>
-								</div>	
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view sm-data-box-3">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Abandon Rate</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div class="col-sm-12 pa-0">
-										<span id="abandone_rate" class="easypiechart" data-percent="0">
-											<span class="percent block txt-dark weight-500"></span>
-											<!--span class="block txt-success text-center">
-												<i class="zmdi zmdi-caret-up pr-5 font-20"></i><span class="weight-500">+33%</span>
-											</span-->
-										</span>
-									</div>		
-								</div>	
-							</div>
-						</div>
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Case Stats</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div id="case_status">
-									</div>
-								</div>	
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view panel-refresh">
-							<div class="refresh-container">
-								<div class="la-anim-1"></div>
-							</div>
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Agents Per Status</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body row">
-									<div class="col-sm-6 pa-0" id="_agent_status">
-										<canvas id="agent_status" height="164"></canvas>
-									</div>
-									<div class="col-sm-6 pr-0 pt-25">
-										<div class="label-chatrs" id="agent_labels">					
-										</div>
-									</div>										
-								</div>	
-							</div>
-						</div>
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Agents {{agenttimes}}</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body row pa-0">
-									<div class="table-wrap">
-										<div class="table-responsive">
-											<table class="table display product-overview border-none" id="wall_agent_status_table">
-												<thead>
-													<tr>
-														<th>Agent</th>
-														<th>Status</th>
-														<th>Av. Dialtime</th>
-														<th>Talktime</th>
-													</tr>
-												</thead>
-												<tbody id="users">
-												</tbody>
-											</table>
-										</div>
-									</div>	
-								</div>	
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view panel-refresh">
-							<div class="refresh-container">
-								<div class="la-anim-1"></div>
-							</div>
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Calls by Direction</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body row">
-									<div class="col-sm-6 pa-0" id="_call_status">
-										<canvas id="call_status" height="164"></canvas>
-									</div>
-									<div class="col-sm-6 pr-0 pt-25">
-										<div class="label-chatrs">
-											<div class="mb-5">
-												<span class="clabels inline-block bg-yellow mr-5"></span>
-												<span class="clabels-text font-12 inline-block txt-dark capitalize-font">Inbound</span>
-											</div>
-											<div class="mb-5">
-												<span class="clabels inline-block bg-pink mr-5"></span>
-												<span class="clabels-text font-12 inline-block txt-dark capitalize-font">Outbound</span>
-											</div>
-											<!--div class="mb-5">
-												<span class="clabels inline-block bg-blue mr-5"></span>
-												<span class="clabels-text font-12 inline-block txt-dark capitalize-font">Pocket Squares</span>
-											</div>
-											<div class="mb-5">
-												<span class="clabels inline-block bg-red mr-5"></span>
-												<span class="clabels-text font-12 inline-block txt-dark capitalize-font">Wood Sunglasses</span>
-											</div>	
-											<div class="">
-												<span class="clabels inline-block bg-green mr-5"></span>
-												<span class="clabels-text font-12 inline-block txt-dark capitalize-font">Leggings</span>
-											</div-->												
-										</div>
-									</div>										
-								</div>	
-							</div>
-						</div>
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Queue Calls </h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body row pa-0">
-									<div class="table-wrap">
-										<div class="table-responsive">
-											<table class="table display product-overview border-none" id="wall_queue_calls_table">
-												<thead>
-													<tr>
-														<th>Phone</th>
-														<th>Status</th>
-														<th>Date</th>
-													</tr>
-												</thead>
-												<tbody id="calls">
-												</tbody>
-											</table>
-										</div>
-									</div>	
-								</div>	
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-xs-12">
-						<div class="panel panel-default card-view pt-0" style="border-radius: 10px;">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-white">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-left pl-0 pr-0 data-wrap-left">
-													<span class="txt-primary block counter"><span class="counter-anim queuecalls">0</span></span>
-													<span class="block"><span class="weight-500 uppercase-font txt-grey font-13">Call in Queue</span><i class="zmdi zmdi-caret-down txt-danger font-21 ml-5 vertical-align-middle"></i></span>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="panel panel-default card-view pt-0" style="border-radius: 10px;">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-white">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-left pl-0 pr-0 data-wrap-left">
-													<span class="txt-primary block counter"><span class="counter-anim maxwaitcalls">00:00</span></span>
-													<span class="block"><span class="weight-500 uppercase-font txt-grey font-13">Longest Wait</span><i class="zmdi zmdi-caret-down txt-danger font-21 ml-5 vertical-align-middle"></i></span>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="panel panel-default card-view pt-0" style="border-radius: 10px;">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-white">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-23 text-left pl-0 pr-0 data-wrap-left">
-													<span class="txt-primary block counter"><span class="counter-anim avgwaitcalls">00:00</span></span>
-													<span class="block"><span class="weight-500 uppercase-font txt-grey font-13">Average Wait time</span><i class="zmdi zmdi-caret-up txt-success font-21 ml-5 vertical-align-middle"></i></span>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="panel panel-default card-view pt-0" style="border-radius: 10px;">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-white">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-23 text-left pl-0 pr-0 data-wrap-left">
-													<span class="txt-primary block counter"><span class="counter-anim">00:00</span></span>
-													<span class="block"><span class="weight-500 uppercase-font txt-grey font-13">Logenst Idle</span><i class="zmdi zmdi-caret-up txt-success font-21 ml-5 vertical-align-middle"></i></span>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="panel panel-default card-view pt-0" style="border-radius: 10px;">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-white">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-23 text-left pl-0 pr-0 data-wrap-left">
-													<span class="txt-primary block counter"><span class="counter-anim avgtalkcalls">00:00</span></span>
-													<span class="block"><span class="weight-500 uppercase-font txt-grey font-13">Average Talk Time</span><i class="zmdi zmdi-caret-up txt-success font-21 ml-5 vertical-align-middle"></i></span>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Live call center status showing calls, cases and agents">
+		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+		<meta http-equiv="Pragma" content="no-cache">
+		<meta http-equiv="Expires" content="0">
+		<title>Holla | Wallboard</title>
+		<script>
+			try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
+		</script>
+		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
+		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
+		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+		<link href="{% static 'src/css/holla-filvista-surfaces.css' %}" rel="stylesheet">
+	</head>
+	<body class="holla-wallboard">
+		<header class="holla-wallboard__header">
+			<div class="holla-wallboard__identity">
+				<img class="holla-wallboard__logo" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
+				<div class="holla-wallboard__title">
+					<h1>Wallboard</h1>
+					<p>Live calls, queue, cases, and agent status</p>
 				</div>
-				<!-- /Row -->
 			</div>
-		</div>
-        <!-- /Main Content -->
+			<div class="holla-wallboard__utilities">
+				<span id="wallboard-connection" class="holla-wallboard__connection" role="status">Connecting</span>
+				<time id="wallboard-clock" class="holla-wallboard__clock" aria-label="Current local time"></time>
+				<button class="theme-switch auth-theme-toggle holla-login__theme holla-wallboard__theme" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+					<i class="fa fa-adjust" aria-hidden="true"></i>
+				</button>
+			</div>
+		</header>
 
-    </div>
-    <!-- /#wrapper -->
-	
-	<!-- JavaScript -->
-	
-    <!-- jQuery -->
-    <script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
+		<main class="holla-wallboard__main">
+			<section class="holla-wallboard__metrics" aria-label="Today’s call center metrics">
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Total calls</span>
+					<strong class="holla-wallboard__metric-value totalcalls">0</strong>
+					<span class="holla-wallboard__metric-note">Inbound and outbound today</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Answered</span>
+					<strong class="holla-wallboard__metric-value answeredcalls">0</strong>
+					<span class="holla-wallboard__metric-note">Inbound calls answered</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Abandoned</span>
+					<strong class="holla-wallboard__metric-value abandonedcalls">0</strong>
+					<span class="holla-wallboard__metric-note">Busy, abandoned, or no answer</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Calls in queue</span>
+					<strong class="holla-wallboard__metric-value queuecalls">0</strong>
+					<span class="holla-wallboard__metric-note">Currently waiting</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Service level</span>
+					<strong id="call_sla" class="holla-wallboard__metric-value">0%</strong>
+					<span class="holla-wallboard__metric-note">Answered within 20 seconds</span>
+				</article>
+			</section>
 
-    <!-- Bootstrap Core JavaScript -->
-    <script src="{% static 'vendors/bootstrap/dist/js/bootstrap.min.js' %}"></script>
-    
-	<!-- Vector Maps JavaScript --
-    <script src="{% static 'vendors/vectormap/jquery-jvectormap-2.0.2.min.js' %}"></script>
-    <script src="{% static 'vendors/vectormap/jquery-jvectormap-world-mill-en.js' %}"></script>
-	<script src="{% static 'dist/js/vectormap-data.js' %}"></script>
-	
-	<!-- Calender JavaScripts --
-	<script src="{% static 'vendors/moment/min/moment.min.js' %}"></script>
-	<script src="{% static 'vendors/jquery-ui.min.js' %}"></script>
-	<script src="{% static 'vendors/fullcalendar/dist/fullcalendar.min.js' %}"></script>
-	<script src="{% static 'dist/js/fullcalendar-data.js' %}"></script>
-	
-	<!-- Progressbar Animation JavaScript ->
-	<script src="{% static 'vendors/waypoints/lib/jquery.waypoints.min.js' %}"></script>
-	<script src="{% static 'vendors/jquery.counterup/jquery.counterup.min.js' %}"></script>
-	
-	<!-- Data table JavaScript -->
-	<script src="{% static 'vendors/datatables/media/js/jquery.dataTables.min.js' %}"></script>
-	
-	<!-- Slimscroll JavaScript -->
-	<script src="{% static 'dist/js/jquery.slimscroll.js' %}"></script>
-	
-	<!-- ChartJS JavaScript -->
-	<script src="{% static 'vendors/chart.js/dist/Chart.min.js' %}"></script>
-	
-	<!-- Fancy Dropdown JS -->
-	<script src="{% static 'dist/js/dropdown-bootstrap-extended.js' %}"></script>
-	
-	<!-- Sparkline JavaScript -->
-	<script src="{% static 'vendors/jquery-sparkline/jquery.sparkline.min.js' %}"></script>
-	
-	<script src="{% static 'dist/js/jquery.easypiechart.min.js' %}"></script>
-	
-	<!-- Morris Charts JavaScript --
-    <script src="{% static 'vendors/raphael/raphael.min.js' %}"></script>
-    <script src="{% static 'vendors/morris.js/morris.min.js' %}"></script>
-    <script src="{% static 'dist/js/morris-data.js' %}"></script>
-	
-	<!-- Owl JavaScript -->
-	<script src="{% static 'vendors/owl.carousel/dist/owl.carousel.min.js' %}"></script>
-	
-	<!-- Bootstrap Select JavaScript -->
-	<script src="{% static 'vendors/bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+			<section class="holla-wallboard__grid" aria-label="Call center overview">
+				<article class="holla-wallboard__panel">
+					<header class="holla-wallboard__panel-heading">
+						<div><h2>Calls by direction</h2><p>Inbound and outbound calls today</p></div>
+					</header>
+					<div class="holla-wallboard__chart-layout">
+						<div class="holla-wallboard__chart"><canvas id="call_status" role="img" aria-label="Calls split by inbound and outbound direction"></canvas></div>
+						<ul id="call_labels" class="holla-wallboard__legend" aria-label="Call direction totals">
+							<li><span class="holla-wallboard__legend-label"><span class="holla-wallboard__swatch" style="--swatch:#4165b7"></span>Inbound</span><strong class="inboundcalls">0</strong></li>
+							<li><span class="holla-wallboard__legend-label"><span class="holla-wallboard__swatch" style="--swatch:#1b9b6c"></span>Outbound</span><strong class="outboundcalls">0</strong></li>
+						</ul>
+					</div>
+				</article>
 
-	<!-- Switchery JavaScript --
-	<script src="{% static 'vendors/switchery/switchery.js' %}"></script>
-	
-	<!-- Init JavaScript -->
-	 <script>
-		var old = false
-	 </script>
-	<script src="{% static 'dist/js/wall-data.js' %}"></script>
-	<!-- <script src="{% static 'dist/js/widgets-data.js' %}"></script> -->
-	
-	
-	<script src="{% static 'dist/js/holla-theme.js' %}"></script>
-</body>
+				<article class="holla-wallboard__panel">
+					<header class="holla-wallboard__panel-heading">
+						<div><h2>Agents by status</h2><p>Current reported agent availability</p></div>
+					</header>
+					<div class="holla-wallboard__chart-layout">
+						<div class="holla-wallboard__chart"><canvas id="agent_status" role="img" aria-label="Agents grouped by current status"></canvas></div>
+						<ul id="agent_labels" class="holla-wallboard__legend" aria-label="Agent status totals">
+							<li><span>No agent status reported yet</span><strong>0</strong></li>
+						</ul>
+					</div>
+				</article>
 
+				<article class="holla-wallboard__panel">
+					<header class="holla-wallboard__panel-heading">
+						<div><h2>Case status</h2><p>Cases opened today</p></div>
+					</header>
+					<ul id="case_status" class="holla-wallboard__status-list" aria-label="Case counts by status">
+						<li><span>Waiting for live data</span><strong>—</strong></li>
+					</ul>
+				</article>
+			</section>
+
+			<section class="holla-wallboard__metrics" aria-label="Additional service metrics">
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Abandon rate</span>
+					<strong id="abandone_rate" class="holla-wallboard__metric-value">0%</strong>
+					<span class="holla-wallboard__metric-note">Calls abandoned today</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Out of office</span>
+					<strong class="holla-wallboard__metric-value ooocalls">0</strong>
+					<span class="holla-wallboard__metric-note">Inbound calls marked OoO</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Average wait</span>
+					<strong class="holla-wallboard__metric-value avgwaitcalls">00:00</strong>
+					<span class="holla-wallboard__metric-note">Inbound calls today</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Longest wait</span>
+					<strong class="holla-wallboard__metric-value maxwaitcalls">00:00</strong>
+					<span class="holla-wallboard__metric-note">Inbound calls today</span>
+				</article>
+				<article class="holla-wallboard__metric">
+					<span class="holla-wallboard__metric-label">Average talk time</span>
+					<strong class="holla-wallboard__metric-value avgtalkcalls">00:00</strong>
+					<span class="holla-wallboard__metric-note">Answered inbound calls today</span>
+				</article>
+			</section>
+
+			<section class="holla-wallboard__tables" aria-label="Current call center activity">
+				<article class="holla-wallboard__panel">
+					<header class="holla-wallboard__panel-heading">
+						<div><h2>Agents on shift</h2><p>Agents currently reported as logged in</p></div>
+						<strong id="loggedagents" class="holla-wallboard__metric-label">0 agents</strong>
+					</header>
+					<div class="holla-wallboard__table-wrap">
+						<table class="holla-wallboard__table">
+							<thead><tr><th scope="col">Agent</th><th scope="col">Extension</th><th scope="col">Status</th><th scope="col">Last activity</th></tr></thead>
+							<tbody id="users"><tr><td class="holla-wallboard__empty" colspan="4">Waiting for agent data…</td></tr></tbody>
+						</table>
+					</div>
+				</article>
+
+				<article class="holla-wallboard__panel">
+					<header class="holla-wallboard__panel-heading">
+						<div><h2>Live call activity</h2><p>Queued, dialing, and out-of-office calls</p></div>
+						<span class="holla-wallboard__metric-label"><span class="queuecalls">0</span> in queue</span>
+					</header>
+					<div class="holla-wallboard__table-wrap">
+						<table class="holla-wallboard__table">
+							<thead><tr><th scope="col">Phone</th><th scope="col">Direction</th><th scope="col">Activity</th><th scope="col">Time</th></tr></thead>
+							<tbody id="calls"><tr><td class="holla-wallboard__empty" colspan="4">Waiting for call data…</td></tr></tbody>
+						</table>
+					</div>
+				</article>
+			</section>
+
+			<footer class="holla-wallboard__footer">Last update <time id="wallboard-last-updated">Waiting for live data</time></footer>
+		</main>
+		<script src="{% static 'vendors/jquery/dist/jquery.min.js' %}"></script>
+		<script src="{% static 'vendors/chart.js/dist/Chart.min.js' %}"></script>
+		<script src="{% static 'dist/js/wallboard-live.js' %}?v=wallboard-1"></script>
+		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
+	</body>
 </html>

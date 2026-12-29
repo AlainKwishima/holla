@@ -2,6 +2,10 @@
  
 "use strict"; 
 
+var d = window.dashboardProvinceData || window.d || {};
+var dc = window.dashboardCategoryData || window.dc || {};
+var linedata = window.dashboardHourlyData || window.linedata || [];
+
 /*****Ready function start*****/
 $(document).ready(function(){
 	
@@ -17,13 +21,13 @@ $(document).ready(function(){
 				data : linedata,
 				xkey: 'period',
 				ykeys: ls,
-				labels: ls,
-				barColors:['#0f4fa8', '#b10058', '#f2b701'],
+				labels: ls.map(function(label) { return label.replace(/_/g, ' ').replace(/\b\w/g, function(letter) { return letter.toUpperCase(); }); }),
+				barColors:['#4165b7', '#5eb7c3', '#3ecf8e', '#f5a623', '#f16a6a'],
 				hideHover: 'auto',
-				gridLineColor: '#878787',
+				gridLineColor: getComputedStyle(document.documentElement).getPropertyValue('--h-border').trim() || '#878787',
 				resize: true,
-				gridTextColor:'#878787',
-				gridTextFamily:"Roboto"
+				gridTextColor: getComputedStyle(document.documentElement).getPropertyValue('--h-text-subtle').trim() || '#71717a',
+				gridTextFamily:"DM Sans"
 			});
 
 				// var lineChart = Morris.Bar({
@@ -80,16 +84,19 @@ $(document).ready(function(){
 	
 	if( $('#flot_pie_chart').length > 0 ){
 		
-		var colors = ["#09a275","#b10058","#0f4fa8","#dc0030","#FF6B8B","#4ECDC4","#FFE66D","#1A535C","#FF9F1C","#7209B7","#38B000","#FF0054","#4361EE","#F72585"]
+		var colors = ["#4165b7","#5eb7c3","#3ecf8e","#f5a623","#f16a6a","#a78bfa","#f472b6","#14b8a6","#eab308","#6366f1"]
 		var pieData =  Array()
 		Object.keys(d).filter((da,i) => {
-			pieData.push({label:da.toUpperCase() +": " + d[da],data:d[da],color:colors[i]}) 
+			pieData.push({label:da.toUpperCase() +": " + d[da],data:d[da],color:colors[i % colors.length]})
 		})
 
 		var pie_data = pieData;
 		var pie_op = {
 			series: {
 				pie: {
+					label: {
+						show: false,
+					},
 					innerRadius: 0.5,
 					show: true,
 					stroke: {
@@ -98,6 +105,7 @@ $(document).ready(function(){
 				}
 			},
 			legend : {
+				show: false,
 				backgroundColor: 'transparent',
 			},
 			grid: {
@@ -123,14 +131,10 @@ $(document).ready(function(){
 	
 	if( $('#flot_pie_chart_c').length > 0 ){
 		
-		var colors = ["#09a275","#b10058","#0f4fa8","#dc0030","#FF6B8B","#4ECDC4","#FFE66D","#1A535C","#FF9F1C","#7209B7","#38B000","#FF0054","#4361EE","#F72585"]
+		var colors = ["#4165b7","#5eb7c3","#3ecf8e","#f5a623","#f16a6a","#a78bfa","#f472b6","#14b8a6","#eab308","#6366f1"]
 		var pieData =  Array()
-		var labels =  Array()
-		var labels_total = 0
 		Object.keys(dc).filter((da,i) => {
-			pieData.push({label:da.toUpperCase() +": " + dc[da],data:dc[da],color:colors[i]}) 
-			labels.push({label:da,data:dc[da],color:colors[i]})
-			labels_total += dc[da]
+			pieData.push({label:da.toUpperCase() +": " + dc[da],data:dc[da],color:colors[i % colors.length]})
 		})
 
 		var pie_data = pieData;
@@ -168,21 +172,11 @@ $(document).ready(function(){
 
 		if(pie_data.length > 0){
 			$.plot($("#flot_pie_chart_c"), pie_data, pie_op);
-			labels.sort((a, b) => b.data - a.data).forEach(function(entry,index) {
-				$('#product_type_legend').append(
-				`<span class="pull-left inline-block capitalize-font txt-dark">
-						${entry.label}
-				</span>
-				<span class="label pull-right" style="background-color:${entry.color}">${(entry.data/labels_total*100).toFixed(2)} %</span>
-				<div class="clearfix"></div>
-				<hr class="light-grey-hr row mt-10 mb-10"/>
-				`)
-			})
 		}
 	}
 	// END customer type
 
-	$(".dashcalls").click(function(){
+	$(".dashcalls:not(a):not(button)").click(function(){
 		var ln = $(this).data('calls')
 		ln = ln == "" ? ln : ln + "/"
 		window.location.href = '/calls/' + ln

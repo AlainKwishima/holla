@@ -15,14 +15,14 @@
     <a class="btn btn-default" href="{% url 'reports' %}">All reports</a>
   </header>
 
-  <section class="holla-card" aria-labelledby="metric-filter-title">
+  <section class="holla-card holla-filter-panel" aria-labelledby="metric-filter-title">
     <h2 class="holla-section-title" id="metric-filter-title">Date range</h2>
-    <form method="get" class="row holla-form-row">
-      <div class="col-sm-6 col-md-4">
+    <form method="get" class="row holla-form-row holla-filter-form">
+      <div class="col-sm-6 col-md-4 holla-filter-date">
         <label for="metric-daterange">From and to</label>
         <input id="metric-daterange" class="form-control input-daterange-timepicker" name="daterange" value="{{ fldate }}" autocomplete="off">
       </div>
-      <div class="col-sm-3 col-md-2 holla-form-actions">
+      <div class="col-sm-3 col-md-2 holla-form-actions holla-filter-actions">
         <button class="btn btn-primary" type="submit">Apply</button>
       </div>
     </form>

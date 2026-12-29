@@ -1,64 +1,49 @@
+{% extends 'registration/auth_base.html' %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<meta name="description" content="Sign in to Holla Call Center Management System">
-		<title>Sign in | Holla</title>
-		<script>
-			try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
-		</script>
-		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
-		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
-		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
-		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
-	</head>
-	<body class="min-h-screen bg-background font-sans text-foreground">
-		<main class="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
-			<button class="theme-switch auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-				<i class="fa fa-adjust" aria-hidden="true"></i>
-			</button>
-			<section class="box-border w-full max-w-lg rounded-feature border border-border bg-surface p-6 shadow-lg sm:p-8" aria-labelledby="signin-title">
-				<div class="mb-7 flex justify-center">
-					<img class="h-auto w-40" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
-				</div>
-				<div class="mb-6">
-					<p class="mb-1 text-sm font-semibold text-brand">Holla Contact Center</p>
-					<h1 id="signin-title" class="m-0 text-2xl font-bold text-foreground">Sign in</h1>
-					<p class="mt-2 text-sm text-muted-foreground">Enter your account details to continue.</p>
-				</div>
-				{% if form.non_field_errors %}
-					<div class="mb-5 rounded-control border border-danger bg-surface p-3 text-sm text-danger" role="alert">
-						{% for error in form.non_field_errors %}<p class="m-0">{{ error }}</p>{% endfor %}
-					</div>
-				{% endif %}
-				<form method="POST" class="space-y-5">
-					{% csrf_token %}
-					<div>
-						<label class="mb-2 block text-sm font-semibold text-foreground" for="id_username">Username</label>
-						<input class="form-control min-h-11 w-full text-base" type="text" name="username" required autocomplete="username" id="id_username" placeholder="Enter username" aria-describedby="username-error">
-						{% if form.username.errors %}<p id="username-error" class="mt-1 text-sm text-danger" role="alert">{{ form.username.errors|striptags }}</p>{% endif %}
-					</div>
-					<div>
-						<div class="mb-2 flex items-center justify-between gap-3">
-							<label class="text-sm font-semibold text-foreground" for="id_password">Password</label>
-							<a class="text-sm font-semibold text-brand underline-offset-2 hover:underline" href="{% url 'resetpass' %}">Forgot password?</a>
-						</div>
-						<input class="form-control min-h-11 w-full text-base" type="password" autocomplete="current-password" required name="password" id="id_password" placeholder="Enter password" aria-describedby="password-error">
-						{% if form.password.errors %}<p id="password-error" class="mt-1 text-sm text-danger" role="alert">{{ form.password.errors|striptags }}</p>{% endif %}
-					</div>
-					<button class="btn btn-info min-h-11 w-full justify-center" type="submit">Sign in</button>
-				</form>
-				<div class="mt-7 border-t border-border pt-5 text-center">
-					<img class="mx-auto h-10 w-auto" src="{% static 'dist/img/holla_logo.png' %}" alt="Holla">
-					<p class="mt-2 text-sm font-semibold text-muted-foreground">Intelligent Contact Center Solution</p>
-				</div>
-			</section>
-		</main>
-		<footer class="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
-			2022–{% now "Y" %} &copy; Holla | Call Center Management System
+
+{% block title %}Sign in | Holla{% endblock %}
+
+{% block auth_content %}
+	<section class="holla-login__card" aria-labelledby="signin-title">
+		<header class="holla-login__header">
+			<img class="holla-login__nla-logo" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
+			<div class="holla-login__intro">
+				<p class="holla-login__eyebrow">HOLLA CONTACT CENTER</p>
+				<h1 id="signin-title">Welcome back</h1>
+				<p>Sign in to continue to your workspace.</p>
+			</div>
+		</header>
+
+		{% if messages %}
+			<div class="holla-login__messages" aria-live="polite">
+				{% for message in messages %}
+					<div class="holla-login__message {% if 'error' in message.tags %}holla-login__message--error{% else %}holla-login__message--success{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		{% if form.non_field_errors %}
+			<div class="holla-login__alert" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+		{% endif %}
+
+		<form method="POST" class="holla-login__form">
+			{% csrf_token %}
+			<div class="holla-login__field">
+				<label for="id_username">Username</label>
+				<input type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" placeholder="Enter username" autocomplete="username" autocapitalize="none" required {% if form.username.errors %}aria-invalid="true" aria-describedby="username-error"{% endif %}>
+				{% if form.username.errors %}<p id="username-error" class="holla-login__field-error" role="alert">{{ form.username.errors|striptags }}</p>{% endif %}
+			</div>
+			<div class="holla-login__field">
+				<div class="holla-login__field-heading"><label for="id_password">Password</label><a href="{% url 'resetpass' %}">Forgot password?</a></div>
+				<input type="password" name="password" id="id_password" placeholder="Enter password" autocomplete="current-password" required {% if form.password.errors %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+				{% if form.password.errors %}<p id="password-error" class="holla-login__field-error" role="alert">{{ form.password.errors|striptags }}</p>{% endif %}
+			</div>
+			<button class="holla-login__submit" type="submit">Sign in</button>
+		</form>
+
+		<footer class="holla-login__brand-footer">
+			<img src="{% static 'dist/img/holla_logo.png' %}" alt="Holla">
+			<p>Intelligent Contact Center Solution</p>
 		</footer>
-		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
-	</body>
-</html>
+	</section>
+{% endblock %}

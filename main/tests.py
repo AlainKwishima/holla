@@ -2,8 +2,9 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.test import Client, RequestFactory, TestCase
+from django.utils import timezone
 
-from calls.models import Aors, Auths, Endpoints
+from calls.models import Aors, Auths, CDR, Endpoints
 from main.models import Agents, Categories, Locations
 from main.views import locations
 from users.models import Roles
@@ -258,12 +259,12 @@ class WhitelistManagementTests(TestCase):
 class MissingRecordJsonViewsTests(TestCase):
     def setUp(self):
         role, _ = Roles.objects.get_or_create(pk=1, defaults={'role_name': 'Administrator'})
-        user = get_user_model().objects.create_user(
+        self.user = get_user_model().objects.create_user(
             email='missing-record@example.invalid', username='missing-record',
             password='test-only-password', firstname='Missing', lastname='Record',
             province='Kigali', role=role,
         )
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
     def test_missing_survey_and_comment_return_not_found(self):
         self.assertEqual(self.client.get('/surveys/999999/').status_code, 404)
@@ -276,3 +277,37 @@ class MissingRecordJsonViewsTests(TestCase):
     def test_dashboard_runs_with_empty_case_and_call_data(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['dashboard_date'], timezone.now().date())
+        self.assertEqual(response.context['practice_t']['tot'], 0)
+        self.assertEqual(response.context['hourlyt'], 0)
+        self.assertEqual(
+            [outcome['route'] for outcome in response.context['call_outcomes']],
+            ['answered', 'abandoned', 'ooo'],
+        )
+        self.assertEqual(
+            [row['period'] for row in response.context['hourly']],
+            [f'{hour:02d}:00' for hour in range(6, 19)],
+        )
+        self.assertContains(response, 'Inbound call outcomes')
+        self.assertContains(response, 'Out of office')
+        self.assertContains(response, 'No calls in the displayed hours')
+
+    def test_dashboard_hour_buckets_cover_0600_through_1859(self):
+        local_now = timezone.now()
+        for hour, suffix in ((6, 'early'), (18, 'late'), (19, 'outside')):
+            call_time = local_now.replace(hour=hour, minute=10, second=0, microsecond=0)
+            CDR.objects.create(
+                calldate=call_time, clid='Dashboard test', clid_un='Dashboard test',
+                src='250700000001', dst='100', dcontext='from-internal',
+                channel='PJSIP/100', dstchannel='', lastapp='HANGUP', duration=20,
+                start=call_time.isoformat(), end=call_time.isoformat(), disposition='ANSWERED',
+                amaflags=0, uniqueid=f'dashboard-{suffix}', direction='INBOUND',
+                waittime=10, deviationtime=10, usr=self.user,
+            )
+
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['hourlyt'], 2)
+        self.assertEqual(response.context['hourly'][0]['answered'], 1)
+        self.assertEqual(response.context['hourly'][-1]['answered'], 1)

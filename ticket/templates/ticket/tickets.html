@@ -3,7 +3,7 @@
 
 {% block content %}
 <section class="ticket-page" aria-labelledby="ticket-list-title">
-  <header class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+  <header class="ticket-page-header mb-3">
     <div>
       <h1 id="ticket-list-title" class="h2 mb-1">Tickets</h1>
       <p class="text-muted mb-0">Review, filter, and manage support requests.</p>
@@ -11,12 +11,14 @@
     <a class="btn btn-primary" href="{% url 'ticket_create' %}">Create ticket</a>
   </header>
 
-  <section class="panel panel-default card-view" aria-label="Ticket filters">
-    <div class="panel-body">
-      <form method="get" class="row" role="search">
+  <section class="panel panel-default card-view ticket-filter-panel holla-filter-panel" aria-labelledby="ticket-filter-title">
+    <div class="panel-heading"><h2 id="ticket-filter-title" class="panel-title">Filters</h2></div>
+    <div class="panel-wrapper collapse in"><div class="panel-body">
+      <form method="get" class="holla-filter-form" role="search">
+        <div class="row">
         <div class="col-xs-12 col-sm-6 col-lg-3 form-group">
           <label for="ticket-search">Search</label>
-          <input class="form-control" id="ticket-search" type="search" name="search" value="{{ search_query }}" placeholder="Subject, customer, or email">
+          <input class="form-control" id="ticket-search" type="search" name="search" value="{{ search_query }}" placeholder="Search tickets">
         </div>
         <div class="col-xs-12 col-sm-6 col-lg-2 form-group">
           <label for="ticket-number">Ticket number</label>
@@ -43,12 +45,13 @@
             {% for value,label in sla_choices %}<option value="{{ value }}" {% if sla_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
           </select>
         </div>
-        <div class="col-xs-12 col-sm-6 col-lg-1 form-group d-flex align-items-end">
-          <button class="btn btn-primary btn-block" type="submit">Filter</button>
+        <div class="col-xs-12 col-sm-6 col-lg-1 form-group holla-filter-actions">
+          <button class="btn btn-primary btn-block" type="submit">Apply filters</button>
         </div>
         {% if request.GET %}<div class="col-xs-12"><a href="{% url 'ticket_list' %}">Clear filters</a></div>{% endif %}
+        </div>
       </form>
-    </div>
+    </div></div>
   </section>
 
   <section class="panel panel-default card-view" aria-labelledby="ticket-results-title">

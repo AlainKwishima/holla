@@ -68,6 +68,10 @@
 	<link href="{% static 'dist/css/phone.css' %}" rel="stylesheet" type="text/css">
 	<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet" type="text/css">
 	<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet" type="text/css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link href="{% static 'src/css/holla-filvista-surfaces.css' %}" rel="stylesheet" type="text/css">
 	<style>
 		.styled-fieldset {
 			border: 1px solid rgba(30, 115, 185,0.4);
@@ -126,7 +130,7 @@
 		<div class="la-anim-1"></div>
 	</div>
 	<!-- /Preloader -->
-    <div class="wrapper theme-1-active pimary-color-red font-sans text-foreground">
+    <div class="wrapper holla-shell{% if title == 'Dashboard' %} holla-shell--dashboard{% endif %} theme-1-active pimary-color-red font-sans text-foreground">
 		
 		{% include 'main/common/nav.html' %}
 

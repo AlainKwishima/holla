@@ -1,62 +1,56 @@
+{% extends 'registration/auth_base.html' %}
 {% load static %}
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Verification | Holla</title>
-		<script>try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}</script>
-		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
-		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
-		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
-		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
-	</head>
-	<body class="min-h-screen bg-background font-sans text-foreground">
-		<main class="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
-			<button class="theme-switch auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme"></button>
-			<section class="box-border w-full max-w-lg rounded-feature border border-border bg-surface p-6 shadow-lg sm:p-8" aria-labelledby="verification-title">
-				<div class="mb-7 flex justify-center"><img class="h-auto w-40" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"></div>
-				<div class="mb-6">
-					<p class="mb-1 text-sm font-semibold text-brand">Secure sign in</p>
-					<h1 id="verification-title" class="m-0 text-2xl font-bold text-foreground">Verify your identity</h1>
-					<p class="mt-2 text-sm text-muted-foreground">{% if sent %}Enter the six-digit code we sent you.{% else %}Choose where to receive your one-time code.{% endif %}</p>
+
+{% block title %}Verification | Holla{% endblock %}
+
+{% block auth_content %}
+	<section class="holla-login__card" aria-labelledby="verification-title">
+		<header class="holla-login__header">
+			<img class="holla-login__nla-logo" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority">
+			<div class="holla-login__intro">
+				<p class="holla-login__eyebrow">SECURE SIGN IN</p>
+				<h1 id="verification-title">Verify your identity</h1>
+				<p>{% if sent %}Enter the six-digit code sent to your selected contact method.{% else %}Choose where you would like to receive your one-time code.{% endif %}</p>
+			</div>
+		</header>
+
+		{% if messages %}
+			<div class="holla-login__messages" aria-live="polite">
+				{% for message in messages %}
+					<div class="holla-login__message {% if 'error' in message.tags %}holla-login__message--error{% else %}holla-login__message--success{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		<form method="POST" class="holla-login__form">
+			{% csrf_token %}
+			{% if not sent %}
+				<fieldset class="holla-login__choices">
+					<legend>Delivery method</legend>
+					<label class="holla-login__choice" for="chEmail">
+						<input type="radio" name="chMethod" id="chEmail" value="email" required>
+						<span>Email</span>
+					</label>
+					<label class="holla-login__choice" for="chSMS">
+						<input type="radio" name="chMethod" id="chSMS" value="sms">
+						<span>SMS</span>
+					</label>
+				</fieldset>
+				<input type="hidden" name="chOTP_send" value="1">
+				<button type="submit" class="holla-login__submit">Send code</button>
+			{% else %}
+				<div class="holla-login__field">
+					<label for="id_otp">Six-digit code</label>
+					<input type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" name="verify_otp" id="id_otp" placeholder="Enter code" required>
+					<p class="holla-login__help">The code expires after five minutes.</p>
 				</div>
-				{% if messages %}
-					<div class="mb-5 space-y-2" aria-live="polite">
-						{% for message in messages %}
-							<div class="rounded-control border p-3 text-sm {% if 'error' in message.tags %}border-danger bg-surface text-danger{% else %}border-border bg-muted-surface text-foreground{% endif %}" role="status">{{ message }}</div>
-						{% endfor %}
-					</div>
-				{% endif %}
-				<form method="POST" class="space-y-5">
-					{% csrf_token %}
-					{% if not sent %}
-						<fieldset class="m-0 space-y-3 border-0 p-0">
-							<legend class="mb-2 text-sm font-semibold text-foreground">Delivery method</legend>
-							<label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border bg-surface px-3 py-2 text-sm text-foreground hover:bg-muted-surface">
-								<input type="radio" name="chMethod" id="chEmail" value="email" required class="h-4 w-4 accent-brand">
-								<span>Email</span>
-							</label>
-							<label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border bg-surface px-3 py-2 text-sm text-foreground hover:bg-muted-surface">
-								<input type="radio" name="chMethod" id="chSMS" value="sms" class="h-4 w-4 accent-brand">
-								<span>SMS</span>
-							</label>
-						</fieldset>
-						<input type="hidden" name="chOTP_send" value="1">
-						<button type="submit" class="btn btn-info min-h-11 w-full justify-center">Send code</button>
-					{% else %}
-						<div>
-							<label class="mb-2 block text-sm font-semibold text-foreground" for="id_otp">Six-digit code</label>
-							<input type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="form-control min-h-11 w-full text-base" required name="verify_otp" id="id_otp" placeholder="Enter code">
-							<p class="mt-2 text-xs text-muted-foreground">The code expires after five minutes.</p>
-						</div>
-						<button type="submit" class="btn btn-info min-h-11 w-full justify-center">Verify and sign in</button>
-					{% endif %}
-				</form>
-				<div class="mt-7 border-t border-border pt-5 text-center"><img class="mx-auto h-10 w-auto" src="{% static 'dist/img/holla_logo.png' %}" alt="Holla"><p class="mt-2 text-sm font-semibold text-muted-foreground">Intelligent Contact Center Solution</p></div>
-			</section>
-		</main>
-		<footer class="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">2022–{% now "Y" %} &copy; Holla | Call Center Management System</footer>
-		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
-	</body>
-</html>
+				<button type="submit" class="holla-login__submit">Verify and sign in</button>
+			{% endif %}
+		</form>
+
+		<footer class="holla-login__brand-footer">
+			<img src="{% static 'dist/img/holla_logo.png' %}" alt="Holla">
+			<p>Intelligent Contact Center Solution</p>
+		</footer>
+	</section>
+{% endblock %}

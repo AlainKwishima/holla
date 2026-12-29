@@ -8,13 +8,14 @@
 {% endblock css %}
 {% block content %}  
 <section class="workforce-page" aria-labelledby="schedule-title">
+<header class="workforce-page-header"><h1 id="schedule-title">Weekly schedule</h1><p class="text-muted">Review agent shifts and days off across the current schedule.</p></header>
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h1 id="schedule-title" class="panel-title">Weekly schedule</h1>
+                    <h2 class="panel-title">Agent assignments</h2>
                 </div>
                 <div class="clearfix"></div>
             </div>
@@ -63,7 +64,7 @@
                                     {% endfor %}
                                 </tbody>
                             </table>
-                        </div>{% else %}<p class="text-muted">No active agents have been added yet.</p>{% endif %}
+                        </div>{% else %}<div class="holla-empty-state"><h3>No active agents to schedule</h3><p class="text-muted">Add or activate an agent to see their shifts and days off here.</p><a class="btn btn-primary" href="{% url 'users' %}">Manage users</a></div>{% endif %}
                     </div>	
                 </div>	
             </div>	
@@ -71,8 +72,5 @@
     </div>
 </div>
 <!-- /Row -->
-</div>
-
-
 </section>
 {%endblock content %}

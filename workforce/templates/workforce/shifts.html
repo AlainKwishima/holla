@@ -10,31 +10,32 @@
 {% endblock css %}
 {% block content %}  
 <section class="workforce-page" aria-labelledby="shifts-title">
+<header class="workforce-page-header"><h1 id="shifts-title">Shift templates</h1><p class="text-muted">Set the recurring days and hours used in the weekly agent schedule.</p></header>
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h1 id="shifts-title" class="panel-title">Shift templates</h1>
+                    <h2 class="panel-title">Configured shifts</h2>
                 </div>
                 <span class="pull-right"><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary btn-sm">New Shift</button></span>
-                <div class="clearfix"></div>
             </div>
             <div class="panel-wrapper collapse in">
                 <div class="panel-body">
                     <div class="table-wrap">
-                        <div class="table-responsive">
-                            <table id="datable_1" class="table table-hover display  pb-30" >
+                        {% if shifts %}
+                        <div class="table-responsive workforce-table-scroll" tabindex="0" role="region" aria-label="Configured shifts and actions. Scroll horizontally to see all columns.">
+                            <table id="datable_1" class="table table-hover display pb-30">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Days of Week</th>
-                                        <th>Start</th>
-                                        <th>End</th>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Days of week</th>
+                                        <th scope="col">Start</th>
+                                        <th scope="col">End</th>
                                         <!-- <th>Duration</th> -->
-                                        <th>Status</th>
-                                        <th>Action</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Actions</th>
                                     </tr>
                                 </thead>
                                 <tfoot>
@@ -68,6 +69,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {% else %}<div class="holla-empty-state"><h3>No shifts configured</h3><p class="text-muted">Add a shift template to make recurring hours available to the weekly schedule.</p><button type="button" data-toggle="modal" data-target=".bs-example-modal-lg" class="btn btn-primary">Create a shift</button></div>{% endif %}
                     </div>	
                 </div>	
             </div>	

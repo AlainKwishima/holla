@@ -2,7 +2,7 @@
 {% load ticket_filters %}
 {% block content %}
 <section class="ticket-page" aria-labelledby="ticket-dashboard-title">
-  <header class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+  <header class="ticket-page-header mb-3">
     <div><h1 id="ticket-dashboard-title" class="h2 mb-1">Ticket dashboard</h1><p class="text-muted mb-0">A current view of support requests and activity.</p></div>
     <div><a class="btn btn-default" href="{% url 'ticket_list' %}">All tickets</a> <a class="btn btn-primary" href="{% url 'ticket_create' %}">Create ticket</a></div>
   </header>

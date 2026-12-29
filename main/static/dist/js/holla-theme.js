@@ -133,6 +133,29 @@
         if (mobileSidebar.matches && link && link.getAttribute("href") !== "#" && !link.hasAttribute("data-toggle") && !link.hasAttribute("aria-controls")) setSidebarOpen(false, false);
       });
     }
+
+    var callDial = document.getElementById("pigaSimu");
+    var callDialInput = document.getElementById("phoneNumber");
+    var callDialToggle = document.getElementById("toggle_mobile_search");
+    var callDialClose = document.getElementById("close_mobile_search");
+    if (callDial && callDialInput && callDialToggle && window.jQuery) {
+      var dialBreakpoint = window.matchMedia("(max-width: 1023px)");
+      window.jQuery(callDial).on("shown.bs.collapse", function () {
+        callDialToggle.setAttribute("aria-expanded", "true");
+        if (callDialClose) callDialClose.setAttribute("aria-expanded", "true");
+        if (dialBreakpoint.matches) callDialInput.focus({ preventScroll: true });
+      }).on("hidden.bs.collapse", function () {
+        callDialToggle.setAttribute("aria-expanded", "false");
+        if (callDialClose) callDialClose.setAttribute("aria-expanded", "false");
+        if (dialBreakpoint.matches) callDialToggle.focus({ preventScroll: true });
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && dialBreakpoint.matches && callDial.classList.contains("in")) {
+          event.preventDefault();
+          window.jQuery(callDial).collapse("hide");
+        }
+      });
+    }
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
     if (!document.documentElement.hasAttribute("data-theme")) label();

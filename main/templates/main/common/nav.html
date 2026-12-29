@@ -3,24 +3,26 @@
 {% load netags %}
 {% get_current_language as LANGUAGE_CODE %}
 		<!-- Top Menu Items -->
-		<nav class="navbar navbar-inverse navbar-fixed-top">
+		<nav class="navbar navbar-inverse navbar-fixed-top holla-topbar" aria-label="Top navigation">
 			<div class="mobile-only-brand pull-left">
 				<div class="nav-header pull-left">
 					<div class="logo-wrap">
 						<a href="{% url 'home' %}" aria-label="Holla home">
-							<img class="brand-img" src="{% static 'dist/img/NLA_Logo.png' %}" style="max-height: 100px; height: 45px; margin-left:-10px;  margin-top:-10px;" alt="Holla"/>
+							<img class="brand-img" src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"/>
 							<!-- <span class="brand-text">Holla</span> -->
 						</a>
 					</div>
 				</div>	
-				<button id="toggle_nav_btn" class="toggle-left-nav-btn inline-block ml-20 pull-left" type="button" aria-label="Toggle sidebar" aria-controls="holla-sidebar" aria-expanded="false"><i class="zmdi zmdi-menu" aria-hidden="true"></i></button>
-				<a id="toggle_mobile_search" data-toggle="collapse" data-target="#pigaSimu" class="mobile-only-view" href="javascript:void(0);" aria-label="Open call dial"><i class="zmdi zmdi-phone" aria-hidden="true"></i></a>
+				<span class="holla-topbar-page-title">{{ title|default:"Dashboard" }}</span>
+				<button id="toggle_nav_btn" class="toggle-left-nav-btn inline-block ml-20 pull-left" type="button" aria-label="Open navigation" aria-controls="holla-sidebar" aria-expanded="false"><i class="zmdi zmdi-menu" aria-hidden="true"></i></button>
+				<a id="toggle_mobile_search" data-toggle="collapse" data-target="#pigaSimu" class="mobile-only-view" href="javascript:void(0);" aria-controls="pigaSimu" aria-expanded="false" aria-label="Open call dial"><i class="zmdi zmdi-phone" aria-hidden="true"></i></a>
 				<a id="toggle_mobile_nav" class="mobile-only-view" href="javascript:void(0);" aria-label="Open account actions" aria-controls="mobile_only_nav" aria-expanded="false"><i class="zmdi zmdi-more" aria-hidden="true"></i></a>
-				<form id="pigaSimu" method="POST" role="search" class="top-nav-search collapse pull-left">
+				<form id="pigaSimu" method="POST" role="group" class="top-nav-search collapse pull-left" aria-label="Call dial">
 					<div class="input-group">
-						<input type="tel" name="phoneNumber" id="phoneNumber" class="form-control" placeholder="Call Dial" aria-label="Call dial number">
+						<input type="tel" name="phoneNumber" id="phoneNumber" class="form-control" inputmode="tel" autocomplete="off" placeholder="Phone number or extension" aria-label="Phone number or extension">
 						<span class="input-group-btn">
-							<button type="button" class="btn  btn-default"  data-target="#pigaSimu" data-toggle="collapse" aria-label="Close" aria-expanded="true"><i class="zmdi zmdi-phone"></i></button>
+							<button type="submit" class="btn btn-default holla-dial-submit" aria-label="Place call"><i class="zmdi zmdi-phone" aria-hidden="true"></i></button>
+							<button type="button" id="close_mobile_search" class="btn btn-default holla-dial-close" data-target="#pigaSimu" data-toggle="collapse" aria-controls="pigaSimu" aria-expanded="false" aria-label="Close call dial"><i class="zmdi zmdi-close" aria-hidden="true"></i></button>
 						</span>
                         <audio id="neAudio" class="d-none hidden"  controls loop autoplay></audio>
 					</div>
@@ -101,46 +103,18 @@
 						<a href="javascript:void(0)">{{request.user.username}} ({{request.user.endpoint.id}}) </a>
 					</li>
 					<li class="dropdown alert-drp ms-hover">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-label="Notifications, 0 unread"><i class="zmdi zmdi-notifications top-nav-icon" aria-hidden="true"></i><span class="top-nav-icon-badge" aria-hidden="true">0</span></a>
+						<a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-label="Notifications, 0 unread" aria-haspopup="true" aria-expanded="false"><i class="zmdi zmdi-notifications top-nav-icon" aria-hidden="true"></i><span class="top-nav-icon-badge" aria-hidden="true">0</span></a>
 						<ul class="dropdown-menu alert-dropdown" data-dropdown-in="bounceIn" data-dropdown-out="bounceOut">
 							<li>
 								<div class="notification-box-head-wrap">
 									<span class="notification-box-head pull-left inline-block">Comment notifications</span>
-									<a class="txt-danger pull-right clear-notifications inline-block" href="javascript:void(0)"> clear all </a>
 									<div class="clearfix"></div>
 									<hr class="light-grey-hr ma-0">
 								</div>
 							</li>
 							<li>
-								<div id="case_comments" class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 229px;"><div class="streamline message-nicescroll-bar" style="overflow: hidden; width: auto; height: 229px;">
-									<div class="sl-item">
-										<a href="javascript:void(0)">
-											<div class="icon bg-green">
-												<i class="zmdi zmdi-flag"></i>
-											</div>
-											<div class="sl-content">
-												<span class="inline-block capitalize-font  pull-left truncate head-notifications">
-												New subscription created</span>
-												<span class="inline-block font-11  pull-right notifications-time">2pm</span>
-												<div class="clearfix"></div>
-												<p class="truncate">Your customer subscribed for the basic plan. The customer will pay $25 per month.</p>
-											</div>
-										</a>	
-									</div>
-									<hr class="light-grey-hr ma-0">
-									<div class="sl-item">
-										<a href="javascript:void(0)">
-											<div class="icon bg-yellow">
-												<i class="zmdi zmdi-trending-down"></i>
-											</div>
-											<div class="sl-content">
-												<span class="inline-block capitalize-font  pull-left truncate head-notifications txt-warning">Server #2 not responding</span>
-												<span class="inline-block font-11 pull-right notifications-time">1pm</span>
-												<div class="clearfix"></div>
-												<p class="truncate">Some technical error occurred needs to be resolved.</p>
-											</div>
-										</a>	
-									</div>
+								<div id="case_comments" class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 229px;"><div class="streamline message-nicescroll-bar" style="overflow: hidden; width: auto; height: 229px;" role="status">
+									<p class="notification-empty-state text-center text-muted">You’re all caught up. New comment notifications will appear here.</p>
 									<!--<hr class="light-grey-hr ma-0">
 									<div class="sl-item">
 										<a href="javascript:void(0)">
@@ -183,19 +157,18 @@
 											</div>
 										</a>	
 									</div-->
-								</div><div class="slimScrollBar" style="background: rgb(135, 135, 135); width: 4px; position: absolute; top: 0px; opacity: 0.4; display: block; border-radius: 0px; z-index: 99; right: 1px;"></div><div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; background: rgb(51, 51, 51); opacity: 0.2; z-index: 90; right: 1px;"></div></div>
+								</div></div>
 							</li>
 							<li>
 								<div class="notification-box-bottom-wrap">
 									<hr class="light-grey-hr ma-0">
-									<a class="block text-center read-all" href="javascript:void(0)"> read all </a>
-									<div class="clearfix"></div>
+								<div class="clearfix"></div>
 								</div>
 							</li>
 						</ul>
 					</li>
 					<li class="dropdown auth-drp">
-						<a href="#" class="dropdown-toggle pr-0" data-toggle="dropdown"><img src="{% static 'dist/img/user1.png' %}" alt="user_auth" class="user-auth-img img-circle"/><span class="user-online-status"></span></a>
+						<a href="#" class="dropdown-toggle pr-0" data-toggle="dropdown" aria-label="Account menu for {{ request.user.username }}" aria-haspopup="true" aria-expanded="false"><img src="{% static 'dist/img/user1.png' %}" alt="" class="user-auth-img img-circle"/><span class="user-online-status" aria-hidden="true"></span></a>
 						<ul class="dropdown-menu user-auth-dropdown" data-dropdown-in="flipInX" data-dropdown-out="flipOutX">
 							<li>
 								<a href="{% url 'viewuser' request.user.id %}"><i class="zmdi zmdi-account"></i><span>Profile</span></a>
@@ -217,8 +190,9 @@
 		<!-- /Top Menu Items -->
 		
 		<!-- Left Sidebar Menu -->
-		<nav class="fixed-sidebar-left" id="holla-sidebar" aria-label="Primary navigation" tabindex="-1">
+		<nav class="fixed-sidebar-left holla-sidebar" id="holla-sidebar" aria-label="Primary navigation" tabindex="-1">
 			<ul class="nav navbar-nav side-nav nicescroll-bar">
+				<li class="holla-sidebar-brand"><a href="{% url 'home' %}" aria-label="Holla dashboard"><img src="{% static 'dist/img/NLA_Logo.png' %}" alt="National Land Authority"><span>Contact Center</span></a></li>
 				<li class="navigation-header">
 					<span>Main</span> 
 					<i class="zmdi zmdi-more"></i>
@@ -473,7 +447,7 @@
 				</li>
 				
 				<li>
-					<a href="javascript:void(0);" aria-label="{% translate 'Settings' %}" aria-controls="dr_settings" aria-expanded="false" data-toggle="collapse" class="{% active_route 'configure' 'configureitems' 'configureitem' 'categories' 'roles' 'knowledge' 'twitter' %}" data-target="#dr_settings"><div class="pull-left"><i class="icon-settings mr-20" aria-hidden="true"></i><span class="right-nav-text">{% translate "Settings" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down" aria-hidden="true"></i></div><div class="clearfix"></div></a>
+					<a href="javascript:void(0);" aria-label="{% translate 'Settings' %}" aria-controls="dr_settings" aria-expanded="false" data-toggle="collapse" class="{% active_route 'configure' 'configureitems' 'configureitem' 'categories' 'roles' 'knowledge' %}" data-target="#dr_settings"><div class="pull-left"><i class="icon-settings mr-20" aria-hidden="true"></i><span class="right-nav-text">{% translate "Settings" %}</span></div><div class="pull-right"><i class="zmdi zmdi-caret-down" aria-hidden="true"></i></div><div class="clearfix"></div></a>
 					<ul id="dr_settings" class="collapse collapse-level-1">
 						
 						<li>
@@ -524,34 +498,31 @@
 		<button class="holla-sidebar-backdrop" type="button" data-sidebar-close aria-label="Close navigation"></button>
 		
 		<!-- Right Setting Menu -->
-		<div class="setting-panel mt-80">
-			<div class="panel panel-default card-view ml-0">
-				<form method="POST" id="passwd">
+		<div class="setting-panel holla-password-panel" aria-hidden="true" inert>
+			<section class="panel panel-default card-view ml-0 holla-password-panel__surface" aria-labelledby="password-panel-title">
+				<header class="holla-password-panel__header">
+					<h2 id="password-panel-title">Change password</h2>
+					<p>Set a new password for your Holla account.</p>
+				</header>
+				<form method="POST" id="passwd" class="holla-password-panel__form">
 					{% csrf_token %}
-					<div class="form-wrap">
-						<div class="form-group">
-							<div class="input-group">
-								<div class="input-group-addon"><i class="icon-lock"></i></div>
-								<input id="password-2" type="password" class="form-control required" name="passwd" placeholder="New password" aria-label="New password">
-							</div>
-						</div>
-						<div class="form-group">
-							<div class="input-group">
-								<div class="input-group-addon"><i class="icon-lock"></i></div>
-								<input type="password" class="form-control required"  id="confirm-2" name="confirm"  placeholder="Confirm password" aria-label="Confirm password">
-							</div>
-						</div> 
-						 
-						<div class="form-group mb-10">
-								<button type="reset" class="btn btn-default btn-xs">Cancel</button>
-								<button type="submit" class="btn btn-success btn-xs pull-right">Submit</button>
-						</div>          
+					<div class="holla-password-panel__field">
+						<label for="password-2">New password</label>
+						<input id="password-2" type="password" class="form-control required" name="passwd" placeholder="Enter new password" autocomplete="new-password" required>
+					</div>
+					<div class="holla-password-panel__field">
+						<label for="confirm-2">Confirm new password</label>
+						<input type="password" class="form-control required" id="confirm-2" name="confirm" placeholder="Re-enter new password" autocomplete="new-password" required>
+					</div>
+					<div class="holla-password-panel__actions">
+						<button type="reset" class="holla-password-panel__clear">Clear</button>
+						<button type="submit" class="holla-password-panel__submit">Update password</button>
 					</div>
 				</form>
-			</div>
+			</section>
 		</div>
 		<!-- ->
-		<div class="phone-panel setting-panel">
+		<div class="phone-panel setting-panel" aria-hidden="true" inert>
 			<div id="simu" class="panel panel-default card-view">
 				<audio id="neAudio" class="hidden" controls ></audio>
 				<div>

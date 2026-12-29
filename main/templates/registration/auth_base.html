@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Holla Call Center Management System account access">
+		<title>{% block title %}Holla account access{% endblock %}</title>
+		<script>
+			try { var hollaTheme = localStorage.getItem('holla-theme'); if (hollaTheme === 'light' || hollaTheme === 'dark') document.documentElement.setAttribute('data-theme', hollaTheme); } catch (e) {}
+		</script>
+		<link rel="shortcut icon" href="{% static 'dist/img/favicon.ico' %}">
+		<link href="{% static 'dist/css/style.css' %}" rel="stylesheet">
+		<link href="{% static 'src/css/holla-design-system.css' %}" rel="stylesheet">
+		<link href="{% static 'dist/css/tailwind.css' %}" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+		<link href="{% static 'src/css/holla-filvista-surfaces.css' %}" rel="stylesheet">
+	</head>
+	<body class="holla-login">
+		<button class="theme-switch auth-theme-toggle holla-login__theme" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+			<i class="fa fa-adjust" aria-hidden="true"></i>
+		</button>
+		<main class="holla-login__main">
+			{% block auth_content %}{% endblock %}
+		</main>
+		<footer class="holla-login__copyright">2022–{% now "Y" %} &copy; Holla | Call Center Management System</footer>
+		<script src="{% static 'dist/js/holla-theme.js' %}"></script>
+	</body>
+</html>

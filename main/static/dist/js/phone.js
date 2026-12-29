@@ -14,10 +14,14 @@ $("#simu .pad li").on("click",function(e){
 
 $('#pigaSimu').submit(function(e){
     e.preventDefault()
-    var exten = this.phoneNumber.value
-    if(exten)
-        screen.val(exten + "\nCalling..")
-        makeCall(exten)
+    var exten = String(this.phoneNumber.value || '').trim()
+    if(!exten) {
+        this.phoneNumber.focus()
+        return
+    }
+    this.phoneNumber.value = exten
+    screen.val(exten + "\nCalling..")
+    makeCall(exten)
 })
 
 $('#kata').on('click',function(e){

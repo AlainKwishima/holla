@@ -523,6 +523,14 @@ var setHeightWidth = function () {
 
 /***** Magilla function start *****/
 var $wrapper = $(".wrapper");
+function syncSettingPanelAccessibility() {
+	var isOpen = $wrapper.hasClass('open-setting-panel');
+	$('.setting-panel').each(function () {
+		this.inert = !isOpen;
+		$(this).attr('aria-hidden', isOpen ? 'false' : 'true');
+	});
+}
+syncSettingPanelAccessibility();
 var Magilla = function(){
 	
 	/*Tooltip*/
@@ -551,11 +559,13 @@ var Magilla = function(){
 	});
 	$(document).on('click', '#toggle_nav_btn', function (e) {
 		$wrapper.removeClass('open-right-sidebar open-setting-panel').toggleClass('slide-nav-toggle');
+		syncSettingPanelAccessibility();
 		return false;
 	});
 	
 	$(document).on('click', '#open_right_sidebar', function (e) {
 		$wrapper.toggleClass('open-right-sidebar').removeClass('open-setting-panel');
+		syncSettingPanelAccessibility();
 		return false;
 	
 	});
@@ -569,30 +579,38 @@ var Magilla = function(){
 			return;
 		}
 		$('body > .wrapper').removeClass('open-right-sidebar open-setting-panel');
+		syncSettingPanelAccessibility();
 		return;
 	});
 	
 	$(document).on('show.bs.dropdown', '.nav.navbar-right.top-nav .dropdown', function (e) {
 		$wrapper.removeClass('open-right-sidebar open-setting-panel');
+		syncSettingPanelAccessibility();
 		return;
 	});
 	
 	$(document).on('click', '#password_panel', function (e) {
 		$wrapper.toggleClass('open-setting-panel').removeClass('open-right-sidebar');
+		syncSettingPanelAccessibility();
 		return false;
 	});
 	$(document).on('click', '#toggle_mobile_nav', function (e) {
 		$wrapper.toggleClass('mobile-nav-open').removeClass('open-right-sidebar');
+		var isOpen = $wrapper.hasClass('mobile-nav-open');
+		$(this).attr('aria-expanded', isOpen ? 'true' : 'false');
+		$(this).attr('aria-label', isOpen ? 'Close account actions' : 'Open account actions');
 		return;
 	});
 	
 	$(document).on('click', '#setting_panel_btn', function (e) {
 		$wrapper.toggleClass('open-setting-panel').removeClass('open-right-sidebar');
+		syncSettingPanelAccessibility();
 		return false;
 	});
 	
 	$(document).on('click', '#phone_panel_btn', function (e) {
 		$wrapper.toggleClass('open-setting-panel').removeClass('open-right-sidebar');
+		syncSettingPanelAccessibility();
 		return false;
 	});
 	$(document).on("mouseenter mouseleave",".wrapper > .fixed-sidebar-left", function(e) {

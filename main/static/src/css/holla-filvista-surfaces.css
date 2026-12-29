@@ -1,0 +1,724 @@
+/* Filvista visual language adapted to Holla's Django screens and workflows. */
+:root {
+  --h-brand: #4165b7;
+  --h-brand-hover: #34569f;
+  --h-ring: #4165b7;
+  --h-font: "DM Sans", "Avenir Next", Avenir, sans-serif;
+  --h-radius-sm: 8px;
+  --h-radius: 12px;
+  --h-radius-lg: 16px;
+}
+
+:root[data-theme="dark"] {
+  --h-brand: #78a4ef;
+  --h-brand-hover: #9bbcff;
+  --h-ring: #91b4f4;
+  --h-bg: #080c14;
+  --h-surface: #0e1420;
+  --h-surface-muted: #141c2e;
+  --h-surface-hover: #1b2540;
+  --h-text: #dde4f0;
+  --h-text-muted: #a8b3c5;
+  --h-text-subtle: #8793a8;
+  --h-border: rgb(255 255 255 / 10%);
+  --h-input: rgb(255 255 255 / 18%);
+  --h-sidebar: #0e1420;
+  --h-sidebar-text: #c7d0de;
+  --h-header: #0e1420;
+  --h-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+  --h-shadow-pop: 0 14px 36px rgb(0 0 0 / 40%);
+  --h-info: #78a4ef;
+  --h-info-bg: rgb(91 156 246 / 12%);
+  --h-success: #3ecf8e;
+  --h-success-bg: rgb(62 207 142 / 10%);
+  --h-warning: #f5a623;
+  --h-warning-bg: rgb(245 166 35 / 10%);
+  --h-danger: #f16a6a;
+  --h-danger-bg: rgb(241 106 106 / 10%);
+}
+
+.holla-shell,
+.holla-login,
+.holla-wallboard {
+  --h-brand: #4165b7;
+  --h-brand-hover: #34569f;
+  --h-ring: #4165b7;
+  --h-font: "DM Sans", "Avenir Next", Avenir, sans-serif;
+  color: var(--h-text);
+  font-family: var(--h-font);
+}
+
+:root[data-theme="dark"] .holla-shell,
+:root[data-theme="dark"] .holla-login,
+:root[data-theme="dark"] .holla-wallboard {
+  --h-brand: #78a4ef;
+  --h-brand-hover: #9bbcff;
+  --h-ring: #91b4f4;
+  --h-bg: #080c14;
+  --h-surface: #0e1420;
+  --h-surface-muted: #141c2e;
+  --h-surface-hover: #1b2540;
+  --h-text: #dde4f0;
+  --h-text-muted: #a8b3c5;
+  --h-text-subtle: #8793a8;
+  --h-border: rgb(255 255 255 / 10%);
+  --h-input: rgb(255 255 255 / 18%);
+  --h-sidebar: #0e1420;
+  --h-sidebar-text: #c7d0de;
+  --h-header: #0e1420;
+  --h-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+  --h-shadow-pop: 0 14px 36px rgb(0 0 0 / 40%);
+  --h-info: #78a4ef;
+  --h-info-bg: rgb(91 156 246 / 12%);
+  --h-success: #3ecf8e;
+  --h-success-bg: rgb(62 207 142 / 10%);
+  --h-warning: #f5a623;
+  --h-warning-bg: rgb(245 166 35 / 10%);
+  --h-danger: #f16a6a;
+  --h-danger-bg: rgb(241 106 106 / 10%);
+}
+
+.holla-shell { min-height: 100vh; background: var(--h-bg); }
+.holla-shell .page-wrapper { min-height: 100vh; margin-left: 248px; padding: 112px 32px 34px; background: var(--h-bg) !important; }
+.holla-shell .page-wrapper > .container-fluid { width: 100%; max-width: 1724px; margin: 0 auto; padding: 0; }
+.holla-shell .page-wrapper > .container-fluid > .row.heading-bg { margin: 0 0 22px; padding: 18px 22px; border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-shell .heading-bg h5 { margin: 0; color: var(--h-text); font-size: 20px; font-weight: 700; }
+.holla-shell .breadcrumb { margin: 0; padding: 0; background: transparent; color: var(--h-text-subtle); font-size: 13px; }
+.holla-shell .breadcrumb a { color: var(--h-brand); }
+.holla-shell .footer { position: static; width: auto; height: auto; padding: 24px 0 0; border-top: 1px solid var(--h-border); background: transparent !important; }
+.holla-shell .footer p { margin: 0; color: var(--h-text-subtle); font-size: 12px; }
+
+/* 80px workspace header, with Holla's call dial and existing role utilities. */
+.holla-topbar.navbar.navbar-fixed-top { display: flex; min-height: 80px; height: 80px; align-items: center; justify-content: space-between; padding: 0 28px; border: 0; border-bottom: 1px solid var(--h-border); background: var(--h-header) !important; box-shadow: 0 1px 10px rgb(16 24 40 / 5%); }
+.holla-topbar .mobile-only-brand { display: flex; min-width: 0; height: 80px; flex: 1 1 auto; align-items: center; gap: 18px; padding: 0; background: transparent !important; }
+.holla-topbar .nav-header { display: none; }
+.holla-topbar-page-title { order: 2; margin-right: 14px; color: var(--h-text); font-size: 20px; font-weight: 700; white-space: nowrap; }
+.holla-shell--dashboard .holla-topbar-page-title { display: none; }
+.holla-topbar .toggle-left-nav-btn { order: 1; width: 44px; height: 44px; margin: 0 !important; color: var(--h-text-muted); }
+.holla-topbar .toggle-left-nav-btn:hover { color: var(--h-brand); }
+.holla-topbar .toggle-left-nav-btn:focus-visible,
+.holla-topbar #toggle_mobile_search:focus-visible,
+.holla-topbar #toggle_mobile_nav:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-topbar #pigaSimu { order: 3; width: min(420px, 34vw); flex: 0 1 420px; margin: 0 0 0 10px; }
+.holla-topbar #pigaSimu .input-group { display: flex; width: 100%; align-items: center; }
+.holla-topbar #pigaSimu .form-control { width: auto; min-width: 0; height: 46px; min-height: 46px; flex: 1 1 auto; padding: 0 14px; border-radius: 10px 0 0 10px !important; font-size: 15px; }
+.holla-topbar #pigaSimu .input-group-btn { display: flex; flex: 0 0 auto; pointer-events: auto !important; }
+.holla-topbar #pigaSimu .input-group-btn .btn { display: grid; width: 48px; height: 46px; min-height: 46px; place-items: center; border-radius: 0; }
+.holla-topbar #pigaSimu .holla-dial-submit { border-radius: 0 10px 10px 0 !important; }
+.holla-topbar #pigaSimu .holla-dial-close { display: none; }
+.holla-topbar #pigaSimu .form-control:focus-visible { position: relative; z-index: 1; border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 24%, transparent); outline-offset: 1px; }
+.holla-topbar #pigaSimu button:focus-visible { position: relative; z-index: 2; outline: 3px solid var(--h-ring); outline-offset: 2px; }
+.holla-topbar .mobile-only-nav { display: block; flex: 0 0 auto; float: none !important; }
+.holla-topbar .mobile-only-nav > .top-nav { display: flex; float: none !important; align-items: center; gap: 10px; margin: 0; padding: 0; }
+.holla-topbar .top-nav > li { float: none; display: flex; align-items: center; margin: 0; }
+.holla-topbar .top-nav > li > a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: var(--h-text-muted) !important; font-size: 14px; }
+.holla-topbar .top-nav > li > a:hover, .holla-topbar .top-nav > li > a:focus-visible { color: var(--h-brand) !important; background: var(--h-surface-hover); }
+.holla-topbar #Nairobi_z029 { color: var(--h-text-muted); font-size: 14px !important; font-variant-numeric: tabular-nums; }
+.holla-topbar .theme-switch { width: 44px; height: 44px; margin: 0; border-radius: 50%; }
+.holla-topbar .user-auth-img { width: 40px; height: 40px; border: 2px solid var(--h-border); }
+.holla-topbar .top-nav-icon { font-size: 19px; }
+.holla-topbar .top-nav-icon-badge { top: 2px; right: 1px; border-radius: 999px; background: #4165b7; color: #fff; }
+.holla-topbar .top-nav .dropdown-menu { top: calc(100% + 10px); min-width: 220px; padding: 8px; border: 1px solid var(--h-border); border-radius: 14px; background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+.holla-topbar .top-nav .dropdown-menu > li > a { min-height: 40px; color: var(--h-text) !important; }
+.holla-topbar #queue_switch_select { min-width: 142px; height: 42px; border-radius: 10px !important; }
+
+@media (min-width: 1024px) {
+  .holla-topbar .toggle-left-nav-btn, .holla-topbar #toggle_mobile_search, .holla-topbar #toggle_mobile_nav { display: none !important; }
+  .holla-topbar #pigaSimu { position: static; display: block !important; width: clamp(240px, 30vw, 420px); max-width: 420px; flex: 0 1 420px; margin: 0 0 0 10px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+}
+
+/* Persistent 248px navigation rail. */
+.holla-sidebar.fixed-sidebar-left { top: 80px; bottom: 0; left: 0; width: 248px !important; overflow-x: hidden; overflow-y: auto; border-right: 1px solid var(--h-border); background: var(--h-sidebar) !important; box-shadow: none; }
+.holla-sidebar .side-nav { width: 100%; margin: 0; padding: 14px 14px 24px; background: var(--h-sidebar) !important; }
+.holla-sidebar .side-nav > li { width: 100%; }
+.holla-sidebar .holla-sidebar-brand { display: block; margin: 2px 2px 18px; padding: 0 10px 18px; border-bottom: 1px solid var(--h-border); }
+.holla-sidebar .holla-sidebar-brand > a { display: flex; min-height: 54px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; color: var(--h-text-muted) !important; text-decoration: none; }
+.holla-sidebar .holla-sidebar-brand img { display: block; width: 160px; height: 68px; object-fit: contain; object-position: left center; }
+.holla-sidebar .holla-sidebar-brand span { padding-left: 2px; color: var(--h-text-subtle); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.holla-sidebar .side-nav li.navigation-header { margin: 14px 2px 6px; padding: 8px 12px 5px; color: var(--h-text-subtle); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.holla-sidebar .side-nav li.navigation-header > a { display: flex; min-height: 44px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 10px; color: var(--h-sidebar-text) !important; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.holla-sidebar .side-nav > li > a { display: flex; min-height: 44px; align-items: center; justify-content: space-between; margin: 3px 0; padding: 10px 12px; border: 1px solid transparent; border-radius: 11px; color: var(--h-sidebar-text) !important; font-size: 14px; font-weight: 600; transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
+.holla-sidebar .side-nav > li > a .pull-left { display: flex; min-width: 0; align-items: center; float: none !important; }
+.holla-sidebar .side-nav > li > a .pull-left > i { width: 22px; margin: 0 13px 0 0 !important; color: currentColor !important; font-size: 17px; text-align: center; }
+.holla-sidebar .side-nav > li > a .pull-right { float: none !important; color: var(--h-text-subtle); }
+.holla-sidebar .side-nav > li > a:hover, .holla-sidebar .side-nav > li > a:focus-visible { border-color: transparent; color: var(--h-brand) !important; background: var(--h-surface-hover) !important; }
+.holla-sidebar .side-nav > li > a.active, .holla-sidebar .side-nav > li > a.active-page { border-color: rgb(65 101 183 / 12%); color: var(--h-brand) !important; background: #edf3ff !important; box-shadow: inset 4px 0 #4165b7; }
+:root[data-theme="dark"] .holla-sidebar .side-nav > li > a.active, :root[data-theme="dark"] .holla-sidebar .side-nav > li > a.active-page { border-color: rgb(120 164 239 / 18%); background: rgb(91 156 246 / 13%) !important; }
+.holla-sidebar .side-nav .collapse-level-1 { margin: 0 0 5px 19px; padding: 2px 0 4px 14px; border-left: 1px solid var(--h-border); background: transparent; }
+.holla-sidebar .side-nav .collapse-level-1 > li > a { display: block; min-height: 38px; padding: 9px 10px; border-radius: 8px; color: var(--h-text-muted) !important; font-size: 13px; }
+.holla-sidebar .side-nav .collapse-level-1 > li > a:hover, .holla-sidebar .side-nav .collapse-level-1 > li > a:focus-visible, .holla-sidebar .side-nav .collapse-level-1 > li > a.active { color: var(--h-brand) !important; background: var(--h-surface-hover); }
+.holla-sidebar .side-nav hr, .holla-sidebar .side-nav > hr { margin: 12px 8px; border-color: var(--h-border) !important; }
+.holla-sidebar .side-nav > li.clearfix { display: none; }
+.holla-sidebar-backdrop { z-index: 1040; }
+
+/* Sign in: one branded panel, clear form hierarchy, and an inline footer. */
+.holla-login { display: flex; min-height: 100vh; min-height: 100svh; flex-direction: column; background: #f1f5fb; }
+.holla-login__main { display: grid; width: 100%; flex: 1 0 auto; place-items: center; padding: 56px 24px 38px; background: radial-gradient(ellipse at 50% 0%, rgb(65 101 183 / 8%), transparent 44%), #f1f5fb; }
+.holla-login__card { width: min(100%, 470px); padding: 36px 40px 28px; border: 1px solid #dfe6f0; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(28 45 82 / 9%); }
+.holla-login__header { margin-bottom: 28px; }
+.holla-login__nla-logo { display: block; width: 176px; height: 86px; margin: 0 auto 24px; object-fit: contain; }
+.holla-login__intro { text-align: left; }
+.holla-login__eyebrow { margin: 0 0 8px; color: #4165b7; font-size: 12px; font-weight: 700; letter-spacing: .09em; }
+.holla-login__intro h1 { margin: 0; color: #152033; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.holla-login__intro > p:last-child { margin: 8px 0 0; color: #637087; font-size: 14px; line-height: 1.5; }
+.holla-login__form { display: grid; gap: 19px; }
+.holla-login__field { display: grid; gap: 8px; }
+.holla-login__field label { margin: 0; color: #27364b; font-size: 14px; font-weight: 600; }
+.holla-login__field-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.holla-login__field-heading a { color: #4165b7; font-size: 13px; font-weight: 600; text-decoration: none; }
+.holla-login__field-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.holla-login__field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px; outline: 0; color: #152033; background: #fff; box-shadow: inset 0 1px 2px rgb(16 24 40 / 3%); font: inherit; font-size: 15px; }
+.holla-login__field input::placeholder { color: #8490a3; }
+.holla-login__field input:hover { border-color: #9eacc0; }
+.holla-login__field input:focus-visible { border-color: #4165b7; outline: 3px solid rgb(65 101 183 / 18%); outline-offset: 1px; }
+.holla-login__field input[aria-invalid="true"] { border-color: #c43e46; }
+.holla-login__field-error { margin: 0; color: #b4232c; font-size: 13px; line-height: 1.4; }
+.holla-login__alert { margin: 0 0 20px; padding: 12px 14px; border: 1px solid #efb6b9; border-radius: 10px; color: #9a2630; background: #fff4f4; font-size: 14px; }
+.holla-login__alert p { margin: 0; }
+.holla-login__messages { display: grid; gap: 10px; margin: 0 0 20px; }
+.holla-login__message { padding: 12px 14px; border: 1px solid #c9d7f0; border-radius: 10px; color: #263f73; background: #edf3ff; font-size: 14px; line-height: 1.5; }
+.holla-login__message--error { border-color: #efb6b9; color: #9a2630; background: #fff4f4; }
+.holla-login__message--success { border-color: #a9dcc6; color: #17634b; background: #effaf5; }
+.holla-login__choices { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.holla-login__choices legend { margin-bottom: 2px; color: #27364b; font-size: 14px; font-weight: 600; }
+.holla-login__choice { display: flex; min-height: 48px; align-items: center; gap: 12px; margin: 0; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px; color: #27364b; background: #fff; cursor: pointer; }
+.holla-login__choice:has(input:checked) { border-color: #4165b7; background: #f0f5ff; }
+.holla-login__choice input { width: 18px; height: 18px; margin: 0; accent-color: #4165b7; }
+.holla-login__choice:focus-within { outline: 3px solid rgb(65 101 183 / 20%); outline-offset: 2px; }
+.holla-login__help { margin: 0; color: #637087; font-size: 13px; line-height: 1.45; }
+.holla-login__submit { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; margin-top: 2px; padding: 0 18px; border: 1px solid #4165b7; border-radius: 10px; color: #fff; background: #4165b7; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.holla-login__submit:hover { border-color: #34569f; background: #34569f; box-shadow: 0 5px 12px rgb(65 101 183 / 20%); }
+.holla-login__submit:active { transform: translateY(1px); }
+.holla-login__submit:focus-visible, .holla-login__theme:focus-visible, .holla-login__field-heading a:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+.holla-login__brand-footer { position: static; display: grid; width: auto; height: auto; justify-items: center; gap: 8px; margin-top: 28px; padding: 20px 0 0; border-top: 1px solid #e6ebf2; background: transparent; }
+.holla-login__brand-footer img { width: 112px; height: 34px; object-fit: contain; }
+.holla-login__brand-footer p { margin: 0; color: #68768d; font-size: 12px; font-weight: 600; }
+.holla-login__copyright { position: static; width: auto; height: auto; flex: 0 0 auto; padding: 16px 20px; color: #7c8799; background: transparent; font-size: 12px; text-align: center; }
+.holla-login__theme { position: fixed; top: 20px; right: 22px; z-index: 1060; width: 44px; height: 44px; margin: 0; border: 1px solid #d5deeb; border-radius: 50%; color: #34445e; background: #fff; }
+.holla-login__theme:hover { border-color: #4165b7; color: #4165b7; }
+
+:root[data-theme="dark"] .holla-login { background: #080c14; }
+:root[data-theme="dark"] .holla-login__main { background: radial-gradient(ellipse at 50% 0%, rgb(91 156 246 / 12%), transparent 46%), #080c14; }
+:root[data-theme="dark"] .holla-login__card { border-color: rgb(255 255 255 / 10%); background: #0e1420; box-shadow: 0 14px 36px rgb(0 0 0 / 34%); }
+:root[data-theme="dark"] .holla-login__intro h1, :root[data-theme="dark"] .holla-login__field label { color: #dde4f0; }
+:root[data-theme="dark"] .holla-login__intro > p:last-child, :root[data-theme="dark"] .holla-login__brand-footer p { color: #a8b3c5; }
+:root[data-theme="dark"] .holla-login__field input { border-color: rgb(255 255 255 / 18%); color: #dde4f0; background: #141c2e; }
+:root[data-theme="dark"] .holla-login__choices legend, :root[data-theme="dark"] .holla-login__choice { color: #dde4f0; }
+:root[data-theme="dark"] .holla-login__choice { border-color: rgb(255 255 255 / 18%); background: #141c2e; }
+:root[data-theme="dark"] .holla-login__choice:has(input:checked) { border-color: #78a4ef; background: #1b2540; }
+:root[data-theme="dark"] .holla-login__message { border-color: rgb(120 164 239 / 26%); color: #c7d7f5; background: #141c2e; }
+:root[data-theme="dark"] .holla-login__message--error { border-color: rgb(241 106 106 / 35%); color: #ffb5b5; background: #2a171e; }
+:root[data-theme="dark"] .holla-login__message--success { border-color: rgb(62 207 142 / 35%); color: #a4e8c8; background: #10251f; }
+:root[data-theme="dark"] .holla-login__help { color: #a8b3c5; }
+:root[data-theme="dark"] .holla-login__brand-footer { border-color: rgb(255 255 255 / 10%); }
+:root[data-theme="dark"] .holla-login__copyright { color: #8793a8; }
+:root[data-theme="dark"] .holla-login__theme { border-color: rgb(255 255 255 / 16%); color: #dde4f0; background: #141c2e; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .holla-shell,
+  :root:not([data-theme="light"]) .holla-login,
+  :root:not([data-theme="light"]) .holla-wallboard {
+    --h-brand: #78a4ef;
+    --h-brand-hover: #9bbcff;
+    --h-ring: #91b4f4;
+    --h-bg: #080c14;
+    --h-surface: #0e1420;
+    --h-surface-muted: #141c2e;
+    --h-surface-hover: #1b2540;
+    --h-text: #dde4f0;
+    --h-text-muted: #a8b3c5;
+    --h-text-subtle: #8793a8;
+    --h-border: rgb(255 255 255 / 10%);
+    --h-input: rgb(255 255 255 / 18%);
+    --h-sidebar: #0e1420;
+    --h-sidebar-text: #c7d0de;
+    --h-header: #0e1420;
+    --h-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+    --h-shadow-pop: 0 14px 36px rgb(0 0 0 / 40%);
+    --h-info: #78a4ef;
+    --h-info-bg: rgb(91 156 246 / 12%);
+    --h-success: #3ecf8e;
+    --h-success-bg: rgb(62 207 142 / 10%);
+    --h-warning: #f5a623;
+    --h-warning-bg: rgb(245 166 35 / 10%);
+    --h-danger: #f16a6a;
+    --h-danger-bg: rgb(241 106 106 / 10%);
+  }
+  :root:not([data-theme="light"]) .holla-login { background: #080c14; }
+  :root:not([data-theme="light"]) .holla-login__main { background: radial-gradient(ellipse at 50% 0%, rgb(91 156 246 / 12%), transparent 46%), #080c14; }
+  :root:not([data-theme="light"]) .holla-login__card { border-color: rgb(255 255 255 / 10%); background: #0e1420; box-shadow: 0 14px 36px rgb(0 0 0 / 34%); }
+  :root:not([data-theme="light"]) .holla-login__intro h1, :root:not([data-theme="light"]) .holla-login__field label { color: #dde4f0; }
+  :root:not([data-theme="light"]) .holla-login__intro > p:last-child, :root:not([data-theme="light"]) .holla-login__brand-footer p { color: #a8b3c5; }
+  :root:not([data-theme="light"]) .holla-login__field input { border-color: rgb(255 255 255 / 18%); color: #dde4f0; background: #141c2e; }
+  :root:not([data-theme="light"]) .holla-login__choices legend, :root:not([data-theme="light"]) .holla-login__choice { color: #dde4f0; }
+  :root:not([data-theme="light"]) .holla-login__choice { border-color: rgb(255 255 255 / 18%); background: #141c2e; }
+  :root:not([data-theme="light"]) .holla-login__choice:has(input:checked) { border-color: #78a4ef; background: #1b2540; }
+  :root:not([data-theme="light"]) .holla-login__message { border-color: rgb(120 164 239 / 26%); color: #c7d7f5; background: #141c2e; }
+  :root:not([data-theme="light"]) .holla-login__message--error { border-color: rgb(241 106 106 / 35%); color: #ffb5b5; background: #2a171e; }
+  :root:not([data-theme="light"]) .holla-login__message--success { border-color: rgb(62 207 142 / 35%); color: #a4e8c8; background: #10251f; }
+  :root:not([data-theme="light"]) .holla-login__help { color: #a8b3c5; }
+  :root:not([data-theme="light"]) .holla-login__brand-footer { border-color: rgb(255 255 255 / 10%); }
+  :root:not([data-theme="light"]) .holla-login__copyright { color: #8793a8; }
+  :root:not([data-theme="light"]) .holla-login__theme { border-color: rgb(255 255 255 / 16%); color: #dde4f0; background: #141c2e; }
+}
+
+/* Dashboard hierarchy follows the reference while using Holla call and case data. */
+.holla-dashboard { width: min(100%, 1660px); min-width: 0; margin: 0 auto; padding: 2px 0 30px; color: var(--h-text); }
+.holla-dashboard-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 24px; }
+.holla-dashboard-heading { min-width: 0; }
+.holla-dashboard-eyebrow { margin: 0 0 7px; color: var(--h-brand); font-size: 11px; font-weight: 700; letter-spacing: .11em; }
+.holla-dashboard-header h1 { margin: 0; color: var(--h-text); font-size: 30px; font-weight: 700; line-height: 1.18; letter-spacing: -.025em; }
+.holla-dashboard-description { margin: 8px 0 0; color: var(--h-text-subtle); font-size: 14px; line-height: 1.5; }
+.holla-dashboard-period { display: grid; gap: 4px; margin: 0; color: var(--h-text-subtle); font-size: 12px; text-align: right; }
+.holla-dashboard-period strong { color: var(--h-text); font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.holla-dashboard-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin: 0 0 26px; }
+.holla-dashboard-kpi { position: relative; display: flex; min-width: 0; min-height: 158px; flex-direction: column; align-items: flex-start; overflow: hidden; padding: 19px 18px 16px 20px; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: linear-gradient(180deg, rgb(65 101 183 / 8%), transparent 44%), var(--h-surface); box-shadow: var(--h-shadow); text-decoration: none; transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease; }
+.holla-dashboard-kpi:hover { border-color: rgb(65 101 183 / 34%); color: var(--h-text); box-shadow: var(--h-shadow-pop); text-decoration: none; transform: translateY(-2px); }
+.holla-dashboard-kpi:focus-visible, .holla-dashboard-empty__action:focus-visible, .holla-dashboard-data summary:focus-visible, .holla-dashboard-panel-link:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+.holla-dashboard-kpi__label { color: var(--h-text-muted); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.holla-dashboard-kpi__value { margin: 10px 0 4px; color: var(--h-text); font-size: clamp(26px, 2.1vw, 34px); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.1; }
+.holla-dashboard-kpi__context { min-height: 34px; color: var(--h-text-subtle); font-size: 12px; line-height: 1.45; }
+.holla-dashboard-kpi__action { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; color: var(--h-brand); font-size: 12px; font-weight: 700; line-height: 1.35; }
+.holla-dashboard-kpi__action .fa { font-size: 11px; }
+.holla-dashboard-insights { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(220px, 1fr) minmax(220px, 1fr); align-items: stretch; gap: 18px; margin-bottom: 20px; }
+.holla-dashboard-case-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
+.holla-dashboard-panel { min-width: 0; padding: 14px; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-dashboard-insights > .holla-dashboard-panel { min-height: 346px; }
+.holla-dashboard-panel--analytics { min-height: 385px !important; }
+.holla-dashboard-panel--analytics.is-empty { min-height: 0 !important; }
+.holla-dashboard-panel__header { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 8px 12px 8px 20px; border-radius: 12px; background: var(--h-surface-muted); }
+.holla-dashboard-panel__header > div { position: relative; min-width: 0; }
+.holla-dashboard-panel__header h2 { margin: 0; color: var(--h-text); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.holla-dashboard-panel__header p { margin: 3px 0 0; color: var(--h-text-subtle); font-size: 12px; line-height: 1.4; }
+.holla-dashboard-chart-summary { margin: 0 8px 4px; color: var(--h-text-subtle); font-size: 12px; line-height: 1.5; }
+.holla-dashboard-hourly-chart { min-height: 245px; }
+.holla-dashboard-pie { width: min(100%, 330px); height: 220px; margin: 4px auto 0; }
+.holla-dashboard-outcome-list, .holla-dashboard-status-list { display: grid; gap: 0; }
+.holla-dashboard-outcome, .holla-dashboard-status-row { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 7px; border-bottom: 1px solid var(--h-border); color: var(--h-text); font-size: 13px; line-height: 1.4; }
+.holla-dashboard-outcome { border-radius: 8px; text-decoration: none; }
+.holla-dashboard-outcome:hover, .holla-dashboard-outcome:focus-visible { color: var(--h-brand); background: var(--h-surface-hover); text-decoration: none; }
+.holla-dashboard-outcome:last-child, .holla-dashboard-status-row:last-child { border-bottom: 0; }
+.holla-dashboard-outcome strong, .holla-dashboard-status-row strong { flex: 0 0 auto; color: var(--h-text); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700; }
+.holla-dashboard-status-row strong span { color: var(--h-text-subtle); font-weight: 500; }
+.holla-dashboard-panel-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin: 8px 5px 0; color: var(--h-brand); font-size: 13px; font-weight: 700; text-decoration: none; }
+.holla-dashboard-panel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.holla-dashboard-empty { display: grid; min-height: 170px; align-content: center; justify-items: start; gap: 8px; padding: 18px 8px 12px; }
+.holla-dashboard-empty--compact { min-height: 190px; }
+.holla-dashboard-empty h3 { margin: 0; color: var(--h-text); font-size: 15px; font-weight: 700; line-height: 1.4; }
+.holla-dashboard-empty p { margin: 0; color: var(--h-text-subtle); font-size: 13px; line-height: 1.5; }
+.holla-dashboard-empty__action { display: inline-flex; min-height: 42px; align-items: center; margin-top: 4px; padding: 0 13px; border: 1px solid var(--h-border); border-radius: 9px; color: var(--h-brand); background: var(--h-surface); font-size: 13px; font-weight: 700; text-decoration: none; }
+.holla-dashboard-empty__action:hover { color: var(--h-brand-hover); background: var(--h-surface-hover); text-decoration: none; }
+.holla-dashboard-data { margin: 10px 8px 0; border-top: 1px solid var(--h-border); }
+.holla-dashboard-data summary { display: flex; min-height: 44px; align-items: center; color: var(--h-brand); cursor: pointer; font-size: 13px; font-weight: 700; }
+.holla-dashboard-data__scroll { max-width: 100%; overflow: auto; }
+.holla-dashboard-data__scroll:focus-visible { outline: 2px solid var(--h-ring); outline-offset: 2px; }
+.holla-dashboard-table { width: 100%; margin: 4px 0 8px; border-collapse: collapse; color: var(--h-text); font-size: 12px; }
+.holla-dashboard-table th, .holla-dashboard-table td { padding: 9px 10px; border-bottom: 1px solid var(--h-border); text-align: left; }
+.holla-dashboard-table thead th { color: var(--h-text-muted); background: var(--h-surface-muted); font-weight: 700; white-space: nowrap; }
+.holla-dashboard-table tbody th { font-weight: 600; }
+.holla-dashboard-table td { font-variant-numeric: tabular-nums; }
+.holla-dashboard-table tr:last-child > * { border-bottom: 0; }
+
+@media (min-width: 1024px) {
+  .holla-shell .page-wrapper { margin-left: 248px !important; }
+  .holla-topbar #pigaSimu { display: block !important; }
+  .holla-shell.slide-nav-toggle .page-wrapper { margin-left: 72px !important; }
+  .holla-shell.slide-nav-toggle .holla-sidebar.fixed-sidebar-left { width: 72px !important; }
+  .holla-shell.slide-nav-toggle .holla-sidebar .holla-sidebar-brand { overflow: hidden; padding-inline: 0; }
+  .holla-shell.slide-nav-toggle .holla-sidebar .holla-sidebar-brand img { width: 46px; height: 40px; object-position: left; }
+  .holla-shell.slide-nav-toggle .holla-sidebar .holla-sidebar-brand span,
+  .holla-shell.slide-nav-toggle .holla-sidebar .right-nav-text,
+  .holla-shell.slide-nav-toggle .holla-sidebar .navigation-header > span,
+  .holla-shell.slide-nav-toggle .holla-sidebar .navigation-header > a .right-nav-text,
+  .holla-shell.slide-nav-toggle .holla-sidebar .pull-right { display: none !important; }
+  .holla-shell.slide-nav-toggle .holla-sidebar .side-nav > li > a { justify-content: center; padding-inline: 0; }
+  .holla-shell.slide-nav-toggle .holla-sidebar .side-nav > li > a .pull-left > i { margin: 0 !important; }
+}
+
+@media (max-width: 1279px) {
+  .holla-dashboard-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .holla-dashboard-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holla-dashboard-panel--analytics { grid-column: 1 / -1; }
+  .holla-dashboard-insights > .holla-dashboard-panel { min-height: 0; }
+}
+
+@media (max-width: 1023px) {
+  .holla-shell .page-wrapper, .holla-shell.slide-nav-toggle .page-wrapper { margin-left: 0 !important; padding: 104px 24px 30px; }
+  .holla-topbar.navbar.navbar-fixed-top { padding-inline: 20px; }
+  .holla-topbar .mobile-only-brand { width: auto; flex: 1 1 auto; gap: 8px; }
+  .holla-topbar .nav-header { display: block; flex: 0 0 auto; }
+  .holla-topbar .brand-img { display: block; width: min(29vw, 150px); height: 54px !important; max-height: 54px !important; margin: 0 !important; object-fit: contain; }
+  .holla-topbar-page-title { display: none; }
+  .holla-topbar .toggle-left-nav-btn { order: 2; }
+  .holla-topbar #toggle_mobile_search { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; order: 3; border-radius: 10px; color: var(--h-text-muted); font-size: 20px; }
+  .holla-topbar #toggle_mobile_nav { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; order: 4; border-radius: 10px; color: var(--h-text-muted); font-size: 20px; }
+  .holla-topbar .toggle-left-nav-btn { display: inline-flex !important; }
+  .holla-topbar #pigaSimu { position: absolute; z-index: 1055; top: 88px; left: 12px; width: calc(100vw - 24px); max-width: 520px; margin: 0; padding: 12px; border: 1px solid var(--h-border); border-radius: 12px; background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+  .holla-topbar #pigaSimu.in { display: block !important; }
+  .holla-topbar #pigaSimu .holla-dial-submit { border-radius: 9px !important; }
+  .holla-topbar #pigaSimu .holla-dial-close { display: grid; margin-left: 6px; border: 1px solid var(--h-border); border-radius: 9px !important; color: var(--h-text-muted); background: var(--h-surface-muted); }
+  .holla-topbar .mobile-only-nav { display: none; }
+  .holla-shell.mobile-nav-open .holla-topbar .mobile-only-nav { position: absolute; z-index: 1055; top: 80px; right: 0; left: 0; display: block; width: 100%; padding: 12px 18px; border-bottom: 1px solid var(--h-border); background: var(--h-surface); box-shadow: var(--h-shadow-pop); }
+  .holla-topbar .mobile-only-nav > .top-nav { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .holla-topbar .top-nav > li.visible-md.visible-lg.mr-10 { display: flex !important; }
+  .holla-sidebar.fixed-sidebar-left { top: 80px; width: min(288px, calc(100vw - 48px)) !important; visibility: hidden; transform: translateX(-102%); transition: transform .2s ease, visibility 0s linear .2s; }
+  .holla-shell.sidebar-open .holla-sidebar.fixed-sidebar-left { visibility: visible; transform: translateX(0); transition: transform .2s ease, visibility 0s; }
+  .holla-sidebar .holla-sidebar-brand { display: none; }
+  .holla-sidebar-backdrop { inset: 80px 0 0; height: calc(100% - 80px); }
+  .holla-shell.sidebar-open .holla-sidebar-backdrop { opacity: 1; visibility: visible; }
+}
+
+@media (max-width: 767px) {
+  .holla-shell .page-wrapper, .holla-shell.slide-nav-toggle .page-wrapper { padding: 100px 16px 24px; }
+  .holla-topbar.navbar.navbar-fixed-top { padding-inline: 12px; }
+  .holla-topbar .mobile-only-brand { gap: 4px; }
+  .holla-topbar .brand-img { width: min(34vw, 132px); height: 48px !important; max-height: 48px !important; }
+  .holla-topbar .toggle-left-nav-btn, .holla-topbar #toggle_mobile_search, .holla-topbar #toggle_mobile_nav { width: 40px; height: 42px; }
+  .holla-topbar .mobile-only-nav { padding-inline: 12px !important; }
+  .holla-shell .page-wrapper > .container-fluid > .row.heading-bg { padding: 14px; }
+  .holla-dashboard { padding-bottom: 22px; }
+  .holla-dashboard-header { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+  .holla-dashboard-header h1 { font-size: 26px; }
+  .holla-dashboard-period { text-align: left; }
+  .holla-dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .holla-dashboard-kpi { min-height: 150px; padding: 16px 13px 13px 16px; }
+  .holla-dashboard-kpi:last-child { grid-column: 1 / -1; }
+  .holla-dashboard-kpi__label { font-size: 13px; }
+  .holla-dashboard-kpi__value { font-size: 27px; }
+  .holla-dashboard-kpi__context { font-size: 11px; }
+  .holla-dashboard-kpi__action { font-size: 11px; }
+  .holla-dashboard-insights, .holla-dashboard-case-insights { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .holla-dashboard-panel { padding: 12px; }
+  .holla-dashboard-panel--analytics { grid-column: auto; }
+  .holla-dashboard-insights > .holla-dashboard-panel { min-height: 0; }
+  .holla-dashboard-panel--analytics { min-height: 0 !important; }
+  .holla-dashboard-hourly-chart { min-height: 220px; }
+  .holla-dashboard-pie { height: 190px; }
+  .holla-login__main { padding: 68px 16px 22px; }
+  .holla-login__card { padding: 28px 24px 22px; }
+  .holla-login__nla-logo { width: 154px; height: 76px; margin-bottom: 20px; }
+  .holla-login__intro h1 { font-size: 25px; }
+  .holla-login__theme { top: 12px; right: 12px; }
+}
+
+@media (max-width: 359px) {
+  .holla-shell .page-wrapper { padding-inline: 12px; }
+  .holla-login__card { padding-inline: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holla-dashboard-kpi, .holla-login__submit, .holla-sidebar.fixed-sidebar-left { transition: none; }
+}
+
+/* Wallboard: glanceable call-center status for desk and display screens. */
+.holla-wallboard {
+  --wall-bg: #f1f5fb;
+  --wall-surface: #fff;
+  --wall-muted: #f5f7fb;
+  --wall-text: #152033;
+  --wall-subtle: #637087;
+  --wall-border: #dfe6f0;
+  min-height: 100vh;
+  color: var(--wall-text);
+  background: var(--wall-bg);
+  font-family: var(--h-font);
+}
+.holla-wallboard__header { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 24px; padding: 10px clamp(16px, 3vw, 44px); border-bottom: 1px solid var(--wall-border); background: var(--wall-surface); }
+.holla-wallboard__identity { display: flex; min-width: 0; align-items: center; gap: 20px; }
+.holla-wallboard__logo { width: 148px; height: 52px; object-fit: contain; }
+.holla-wallboard__title { padding-left: 20px; border-left: 1px solid var(--wall-border); }
+.holla-wallboard__title h1 { margin: 0; color: var(--wall-text); font-size: 20px; font-weight: 700; line-height: 1.25; }
+.holla-wallboard__title p { margin: 3px 0 0; color: var(--wall-subtle); font-size: 12px; }
+.holla-wallboard__utilities { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
+.holla-wallboard__connection { display: inline-flex; align-items: center; gap: 8px; color: var(--wall-subtle); font-size: 13px; font-weight: 600; }
+.holla-wallboard__connection::before { width: 8px; height: 8px; border-radius: 50%; background: #8b95a5; content: ""; }
+.holla-wallboard__connection.is-live { color: #17634b; }
+.holla-wallboard__connection.is-live::before { background: #1b9b6c; }
+.holla-wallboard__connection.is-reconnecting { color: #87560a; }
+.holla-wallboard__connection.is-reconnecting::before { background: #d79212; }
+.holla-wallboard__clock { min-width: 96px; color: var(--wall-text); font-size: 18px; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.holla-wallboard__theme { position: static; flex: 0 0 44px; }
+.holla-wallboard__main { width: min(100%, 1800px); margin: 0 auto; padding: 24px clamp(16px, 3vw, 44px) 36px; }
+.holla-wallboard__metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.holla-wallboard__metric, .holla-wallboard__panel { min-width: 0; border: 1px solid var(--wall-border); border-radius: 16px; background: var(--wall-surface); box-shadow: 0 8px 24px rgb(28 45 82 / 6%); }
+.holla-wallboard__metric { min-height: 128px; padding: 18px 20px; background: linear-gradient(180deg, rgb(65 101 183 / 7%), transparent 52%), var(--wall-surface); }
+.holla-wallboard__metric-label { display: block; color: var(--wall-subtle); font-size: 13px; font-weight: 600; }
+.holla-wallboard__metric-value { display: block; margin-top: 9px; color: var(--wall-text); font-size: clamp(26px, 2.2vw, 36px); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.1; }
+.holla-wallboard__metric-note { display: block; margin-top: 7px; color: var(--wall-subtle); font-size: 12px; }
+.holla-wallboard__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.holla-wallboard__panel { padding: 18px; }
+.holla-wallboard__panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.holla-wallboard__panel-heading h2 { margin: 0; color: var(--wall-text); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.holla-wallboard__panel-heading p { margin: 4px 0 0; color: var(--wall-subtle); font-size: 12px; line-height: 1.45; }
+.holla-wallboard__chart-layout { display: grid; min-height: 210px; grid-template-columns: minmax(130px, .85fr) minmax(130px, 1fr); align-items: center; gap: 14px; }
+.holla-wallboard__chart { position: relative; width: 100%; height: 210px; }
+.holla-wallboard__legend { display: grid; align-content: center; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.holla-wallboard__legend li { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--wall-subtle); font-size: 12px; }
+.holla-wallboard__legend strong { color: var(--wall-text); font-variant-numeric: tabular-nums; }
+.holla-wallboard__legend-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.holla-wallboard__legend-empty { color: var(--wall-subtle); font-size: 12px; line-height: 1.5; }
+.holla-wallboard__swatch { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--swatch); }
+.holla-wallboard__status-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.holla-wallboard__status-list li { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--wall-border); color: var(--wall-subtle); font-size: 13px; }
+.holla-wallboard__status-list li:last-child { border-bottom: 0; }
+.holla-wallboard__status-list strong { color: var(--wall-text); font-variant-numeric: tabular-nums; }
+.holla-wallboard__tables { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; }
+.holla-wallboard__table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+.holla-wallboard__table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.holla-wallboard__table th, .holla-wallboard__table td { padding: 12px 10px; border-bottom: 1px solid var(--wall-border); vertical-align: middle; }
+.holla-wallboard__table th { color: var(--wall-subtle); background: var(--wall-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.holla-wallboard__table td { color: var(--wall-text); }
+.holla-wallboard__table tbody tr:last-child td { border-bottom: 0; }
+.holla-wallboard__empty { padding: 24px 10px !important; color: var(--wall-subtle) !important; text-align: center; }
+.holla-wallboard__pill { display: inline-flex; min-height: 26px; align-items: center; padding: 3px 9px; border-radius: 999px; color: #17634b; background: #eaf8f1; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.holla-wallboard__pill[data-status="AVAILABLE"], .holla-wallboard__pill[data-status="ONCALL"] { color: #17634b; background: #eaf8f1; }
+.holla-wallboard__pill[data-status="DIALLING"], .holla-wallboard__pill[data-status="QUEUE"] { color: #34569f; background: #edf3ff; }
+.holla-wallboard__pill[data-status="OFFLINE"], .holla-wallboard__pill[data-status="UNAVAILABLE"] { color: #9a2630; background: #fff0f0; }
+.holla-wallboard__pill[data-status="OOO"] { color: #87560a; background: #fff7e7; }
+.holla-wallboard__footer { position: static; width: auto; height: auto; margin-top: 18px; padding: 0; border: 0; color: var(--wall-subtle); background: transparent; font-size: 11px; line-height: 1.5; text-align: right; }
+.holla-wallboard button:focus-visible, .holla-wallboard a:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+:root[data-theme="dark"] .holla-wallboard { --wall-bg: #080c14; --wall-surface: #0e1420; --wall-muted: #141c2e; --wall-text: #dde4f0; --wall-subtle: #a8b3c5; --wall-border: rgb(255 255 255 / 10%); }
+:root[data-theme="dark"] .holla-wallboard__metric { background: linear-gradient(180deg, rgb(91 156 246 / 10%), transparent 52%), var(--wall-surface); }
+:root[data-theme="dark"] .holla-wallboard__connection.is-live { color: #a4e8c8; }
+:root[data-theme="dark"] .holla-wallboard__connection.is-reconnecting { color: #ffd58a; }
+:root[data-theme="dark"] .holla-wallboard__metric, :root[data-theme="dark"] .holla-wallboard__panel { box-shadow: 0 8px 24px rgb(0 0 0 / 22%); }
+:root[data-theme="dark"] .holla-wallboard__pill[data-status="AVAILABLE"], :root[data-theme="dark"] .holla-wallboard__pill[data-status="ONCALL"] { color: #a4e8c8; background: #10251f; }
+:root[data-theme="dark"] .holla-wallboard__pill[data-status="DIALLING"], :root[data-theme="dark"] .holla-wallboard__pill[data-status="QUEUE"] { color: #c7d7f5; background: #1b2540; }
+:root[data-theme="dark"] .holla-wallboard__pill[data-status="OFFLINE"], :root[data-theme="dark"] .holla-wallboard__pill[data-status="UNAVAILABLE"] { color: #ffb5b5; background: #2a171e; }
+:root[data-theme="dark"] .holla-wallboard__pill[data-status="OOO"] { color: #ffd58a; background: #302718; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .holla-wallboard { --wall-bg: #080c14; --wall-surface: #0e1420; --wall-muted: #141c2e; --wall-text: #dde4f0; --wall-subtle: #a8b3c5; --wall-border: rgb(255 255 255 / 10%); }
+  :root:not([data-theme="light"]) .holla-wallboard__metric { background: linear-gradient(180deg, rgb(91 156 246 / 10%), transparent 52%), var(--wall-surface); }
+  :root:not([data-theme="light"]) .holla-wallboard__connection.is-live { color: #a4e8c8; }
+  :root:not([data-theme="light"]) .holla-wallboard__connection.is-reconnecting { color: #ffd58a; }
+  :root:not([data-theme="light"]) .holla-wallboard__metric, :root:not([data-theme="light"]) .holla-wallboard__panel { box-shadow: 0 8px 24px rgb(0 0 0 / 22%); }
+}
+@media (max-width: 1100px) {
+  .holla-wallboard__metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .holla-wallboard__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holla-wallboard__grid > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .holla-wallboard__header { align-items: flex-start; gap: 12px; padding: 12px 16px; }
+  .holla-wallboard__identity { gap: 12px; }
+  .holla-wallboard__logo { width: 112px; height: 44px; }
+  .holla-wallboard__title { padding-left: 12px; }
+  .holla-wallboard__title h1 { font-size: 16px; }
+  .holla-wallboard__title p { max-width: 20ch; font-size: 11px; }
+  .holla-wallboard__utilities { gap: 10px; }
+  .holla-wallboard__connection { width: 18px; overflow: hidden; font-size: 0; }
+  .holla-wallboard__connection::before { width: 10px; height: 10px; }
+  .holla-wallboard__clock { display: none; }
+  .holla-wallboard__main { padding: 16px 12px 24px; }
+  .holla-wallboard__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .holla-wallboard__metrics > .holla-wallboard__metric:nth-child(5) { grid-column: 1 / -1; }
+  .holla-wallboard__metric { min-height: 112px; padding: 14px; }
+  .holla-wallboard__metric-value { font-size: 27px; }
+  .holla-wallboard__grid, .holla-wallboard__tables { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .holla-wallboard__grid > :last-child { grid-column: auto; }
+  .holla-wallboard__panel { padding: 14px; }
+  .holla-wallboard__chart-layout { min-height: 180px; grid-template-columns: minmax(110px, .9fr) minmax(110px, 1fr); gap: 8px; }
+  .holla-wallboard__chart { height: 180px; }
+}
+@media (max-width: 390px) {
+  .holla-wallboard__title p { display: none; }
+  .holla-wallboard__logo { width: 96px; }
+  .holla-wallboard__metrics { gap: 8px; }
+  .holla-wallboard__metric { padding: 12px; }
+  .holla-wallboard__metric-label { font-size: 12px; }
+}
+
+/* Account password panel uses the same form controls as sign-in and recovery. */
+.holla-shell .holla-password-panel { top: 80px; bottom: 0; width: min(360px, 100vw); margin-right: -360px; padding: 0; background: var(--h-bg); box-shadow: -12px 0 30px rgb(28 45 82 / 10%); }
+.holla-shell.open-setting-panel .holla-password-panel { padding: 16px; }
+.holla-shell.open-setting-panel .holla-password-panel .holla-password-panel__surface { width: 100%; margin: 0; padding: 22px; border: 1px solid var(--h-border); border-radius: 16px; color: var(--h-text); background: var(--h-surface); box-shadow: var(--h-shadow); }
+.holla-password-panel__header { margin-bottom: 22px; }
+.holla-password-panel__header h2 { margin: 0; color: var(--h-text); font-size: 20px; font-weight: 700; }
+.holla-password-panel__header p { margin: 7px 0 0; color: var(--h-text-subtle); font-size: 13px; line-height: 1.5; }
+.holla-password-panel__form { display: grid; gap: 16px; }
+.holla-password-panel__field { display: grid; gap: 7px; }
+.holla-password-panel__field label { margin: 0; color: var(--h-text); font-size: 13px; font-weight: 600; }
+.holla-password-panel__field input { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--h-input); border-radius: 9px; color: var(--h-text); background: var(--h-surface); font: inherit; font-size: 14px; }
+.holla-password-panel__field input:focus-visible { border-color: var(--h-brand); outline: 3px solid var(--h-ring); outline-offset: 1px; }
+.holla-password-panel__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.holla-password-panel__clear, .holla-password-panel__submit { min-height: 42px; padding: 0 14px; border: 1px solid var(--h-border); border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.holla-password-panel__clear { color: var(--h-text); background: var(--h-surface); }
+.holla-password-panel__submit { border-color: #4165b7; color: #fff; background: #4165b7; }
+.holla-password-panel__clear:focus-visible, .holla-password-panel__submit:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+@media (max-width: 359px) {
+  .holla-shell .holla-password-panel { margin-right: -100vw; }
+  .holla-shell.open-setting-panel .holla-password-panel { margin-right: 0; }
+}
+
+/* Calls and Cases workspaces: calm filter panels, readable data tables, and
+   consistent controls that retain the existing Django and API interactions. */
+.holla-shell .holla-calls-page,
+.holla-shell .holla-case-list { min-width: 0; }
+.holla-shell .holla-calls-page > .col-sm-12 > .panel,
+.holla-shell .holla-case-list > .col-sm-12 > .panel { overflow: hidden; border: 1px solid var(--h-border, #e1e7ef); border-radius: var(--h-radius-lg); background: var(--h-surface, #fff); box-shadow: var(--h-shadow, 0 8px 24px rgb(28 45 82 / 6%)); }
+.holla-shell .holla-calls-page .panel-heading,
+.holla-shell .holla-case-list .panel-heading { min-height: 58px; margin: 0; padding: 17px 20px; border-bottom: 1px solid var(--h-border, #e1e7ef); background: var(--h-surface, #fff); }
+.holla-shell .holla-calls-page .panel-title,
+.holla-shell .holla-case-list .panel-title { color: var(--h-text, #17243a) !important; font-family: var(--h-font); font-size: 18px; font-weight: 700; line-height: 1.35; }
+.holla-shell .holla-calls-page .panel-body,
+.holla-shell .holla-case-list .panel-body { padding: 18px 20px; }
+.holla-shell .holla-calls-page .panel-wrapper,
+.holla-shell .holla-case-list .panel-wrapper { background: transparent; }
+.holla-shell .holla-calls-page .holla-calls-filter,
+.holla-shell .holla-case-list form#casefilter,
+.holla-shell .holla-case-list form:not(#case-form-edit) { display: block; }
+.holla-shell .holla-calls-page label,
+.holla-shell .holla-case-list label { display: block; margin: 0 0 7px; color: var(--h-text-muted, #526078); font-size: 13px; font-weight: 600; }
+.holla-shell .holla-calls-page .form-control,
+.holla-shell .holla-case-list .form-control { min-height: 42px; border: 1px solid var(--h-input, #cbd5e1); border-radius: 9px; color: var(--h-text, #17243a); background: var(--h-surface, #fff); box-shadow: none; font-family: var(--h-font); font-size: 14px; }
+.holla-shell .holla-calls-page .form-control:focus,
+.holla-shell .holla-case-list .form-control:focus { border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 22%, transparent); outline-offset: 1px; }
+.holla-shell .holla-calls-page .input-daterange-timepicker,
+.holla-shell .holla-case-list .input-daterange-timepicker { padding-right: 8px; padding-left: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.holla-shell .holla-calls-page .btn-success,
+.holla-shell .holla-case-list .btn-success { min-height: 42px; padding: 9px 16px; border: 1px solid var(--h-brand); border-radius: 9px; color: #fff; background: var(--h-brand); font-family: var(--h-font); font-size: 13px; font-weight: 700; }
+.holla-shell .holla-calls-page .btn-success:hover,
+.holla-shell .holla-case-list .btn-success:hover { border-color: var(--h-brand-hover); background: var(--h-brand-hover); }
+.holla-shell .holla-calls-page button:focus-visible,
+.holla-shell .holla-case-list button:focus-visible,
+.holla-shell .holla-calls-page a:focus-visible,
+.holla-shell .holla-case-list a:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+.holla-shell .holla-calls-page .table-responsive,
+.holla-shell .holla-case-list .table-responsive { border: 1px solid var(--h-border, #e1e7ef); border-radius: 11px; background: var(--h-surface, #fff); }
+.holla-shell .holla-calls-page .table,
+.holla-shell .holla-case-list .table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; color: var(--h-text, #17243a); font-family: var(--h-font); font-size: 13px; }
+.holla-shell .holla-calls-page .table > thead > tr > th,
+.holla-shell .holla-case-list .table > thead > tr > th { padding: 12px 11px !important; border-bottom: 1px solid var(--h-border, #e1e7ef); color: var(--h-text-muted, #526078); background: var(--h-surface-muted, #f5f7fb); font-size: 11px !important; font-weight: 700 !important; letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; }
+.holla-shell .holla-calls-page .table > tbody > tr > td,
+.holla-shell .holla-case-list .table > tbody > tr > td { padding: 12px 11px !important; border-top: 0; border-bottom: 1px solid var(--h-border, #e1e7ef); color: var(--h-text, #17243a); vertical-align: middle; line-height: 1.45; }
+.holla-shell .holla-calls-page .table > tbody > tr:last-child > td,
+.holla-shell .holla-case-list .table > tbody > tr:last-child > td { border-bottom: 0; }
+.holla-shell .holla-calls-page .table > tbody > tr:hover > td,
+.holla-shell .holla-case-list .table > tbody > tr:hover > td { background: var(--h-surface-hover, #f7f9fc); }
+.holla-shell .holla-calls-page .table .btn,
+.holla-shell .holla-case-list .table .btn { min-height: 34px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.holla-shell .holla-calls-page .holla-empty-state,
+.holla-shell .holla-case-list .holla-empty-state,
+.holla-shell .holla-case-list .holla-case-table-state { display: grid; justify-items: center; gap: 5px; min-height: 112px; align-content: center; padding: 22px; color: var(--h-text-muted, #526078); text-align: center; }
+.holla-shell .holla-calls-page .holla-empty-state strong,
+.holla-shell .holla-case-list .holla-empty-state h3,
+.holla-shell .holla-case-list .holla-case-table-state h3 { margin: 0; color: var(--h-text, #17243a); font-size: 15px; font-weight: 700; }
+.holla-shell .holla-calls-page .holla-empty-state p,
+.holla-shell .holla-case-list .holla-empty-state p,
+.holla-shell .holla-case-list .holla-case-table-state p { margin: 0 0 8px; color: var(--h-text-subtle, #68768d); font-size: 13px; line-height: 1.5; }
+.holla-shell .holla-case-list .holla-case-list__filters { margin: 14px 14px 0; border: 1px solid var(--h-border, #e1e7ef); border-radius: 12px; box-shadow: none; }
+.holla-shell .holla-case-list .holla-case-list__filters .panel-heading { min-height: 48px; padding: 14px 16px; }
+.holla-shell .holla-case-list .holla-case-list__surface > .panel-body { padding-top: 14px; }
+.holla-shell .holla-case-list .holla-table-scroll-hint[hidden] { display: none !important; }
+.holla-shell .holla-case-list .holla-case-dialog .modal-content { overflow: hidden; border: 1px solid var(--h-border, #e1e7ef) !important; border-radius: 16px !important; background: var(--h-surface, #fff); box-shadow: var(--h-shadow-pop, 0 16px 40px rgb(28 45 82 / 18%)); }
+.holla-shell .holla-case-list .holla-case-dialog .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--h-border, #e1e7ef); background: var(--h-surface, #fff); }
+.holla-shell .holla-case-list .holla-case-dialog .modal-title { color: var(--h-text, #17243a); font-size: 18px; font-weight: 700; }
+.holla-shell .holla-case-form { color: var(--h-text, #17243a); background: var(--h-surface, #fff) !important; }
+.holla-shell .holla-case-form .modal-header { padding: 16px 22px; border-bottom: 1px solid var(--h-border, #e1e7ef); background: var(--h-surface, #fff); }
+.holla-shell .holla-case-form .modal-title { color: var(--h-text, #17243a); font-size: 20px; font-weight: 700; }
+.holla-shell .holla-case-form .styled-fieldset { min-width: 0; margin: 10px 0 18px; padding: 18px; border: 1px solid var(--h-border, #e1e7ef); border-radius: 12px; background: var(--h-surface, #fff); }
+.holla-shell .holla-case-form .styled-fieldset legend { width: auto; margin: 0; padding: 0 8px; border: 0; color: var(--h-text, #17243a); font-size: 15px; font-weight: 700; }
+.holla-shell .holla-case-form .form-box { min-width: 0; }
+.holla-shell .holla-case-detail .panel { overflow: hidden; border: 1px solid var(--h-border, #e1e7ef); border-radius: 12px; background: var(--h-surface, #fff); box-shadow: var(--h-shadow, 0 8px 24px rgb(28 45 82 / 6%)); }
+.holla-shell .holla-case-detail .panel-body { padding: 20px; }
+.holla-shell .holla-case-detail th { color: var(--h-text-muted, #526078); }
+:root[data-theme="dark"] .holla-shell .holla-calls-page .table-responsive,
+:root[data-theme="dark"] .holla-shell .holla-case-list .table-responsive { background: var(--h-surface); }
+:root[data-theme="dark"] .holla-shell .holla-calls-page .table > thead > tr > th,
+:root[data-theme="dark"] .holla-shell .holla-case-list .table > thead > tr > th { color: var(--h-text-muted); background: var(--h-surface-muted); }
+:root[data-theme="dark"] .holla-shell .holla-calls-page .table > tbody > tr > td,
+:root[data-theme="dark"] .holla-shell .holla-case-list .table > tbody > tr > td { color: var(--h-text); }
+:root[data-theme="dark"] .holla-shell .holla-calls-page .table > tbody > tr:hover > td,
+:root[data-theme="dark"] .holla-shell .holla-case-list .table > tbody > tr:hover > td { background: var(--h-surface-hover); }
+:root[data-theme="dark"] .holla-shell .holla-case-form .modal-header,
+:root[data-theme="dark"] .holla-shell .holla-case-list .holla-case-dialog .modal-header { background: var(--h-surface); }
+@media (max-width: 767px) {
+  .holla-shell .page-wrapper .holla-calls-page > .col-sm-12 > .panel,
+  .holla-shell .page-wrapper .holla-case-list > .col-sm-12 > .panel { border-radius: 12px; }
+  .holla-shell .holla-calls-page .panel-heading,
+  .holla-shell .holla-case-list .panel-heading { padding: 14px 15px; }
+  .holla-shell .holla-calls-page .panel-body,
+  .holla-shell .holla-case-list .panel-body { padding: 14px 12px; }
+  .holla-shell .holla-case-list .holla-case-list__filters { margin: 10px 10px 0; }
+  .holla-shell .holla-calls-page .table,
+  .holla-shell .holla-case-list .table { min-width: 760px; }
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty,
+  .holla-shell .holla-case-list .table.holla-case-table--empty { display: block; width: 100%; min-width: 0; }
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty > thead,
+  .holla-shell .holla-case-list .table.holla-case-table--empty > thead { display: none; }
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty > tbody,
+  .holla-shell .holla-case-list .table.holla-case-table--empty > tbody { display: block; width: 100%; }
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty > tbody > tr,
+  .holla-shell .holla-case-list .table.holla-case-table--empty > tbody > tr,
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty > tbody > tr > td,
+  .holla-shell .holla-case-list .table.holla-case-table--empty > tbody > tr > td { display: block; width: 100%; min-width: 0; }
+  .holla-shell .holla-calls-page .table.holla-calls-table--empty > tfoot,
+  .holla-shell .holla-case-list .table.holla-case-table--empty > tfoot { display: none; }
+  .holla-shell .holla-calls-page .holla-empty-state p,
+  .holla-shell .holla-case-list .holla-case-table-state p { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .holla-shell .holla-case-detail .panel-body { padding: 15px; }
+}
+
+/* Shared filter card for Calls, Cases, and report screens. */
+.holla-shell .holla-filter-panel { overflow: visible; margin-bottom: 16px; border: 1px solid var(--h-border, #e1e7ef) !important; border-radius: 14px; background: var(--h-surface, #fff) !important; box-shadow: none !important; }
+.holla-shell .holla-filter-panel > .panel-heading { display: flex; min-height: 52px; align-items: center; margin: 0; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--h-border, #e1e7ef); border-radius: 14px 14px 0 0; background: var(--h-surface-muted, #f8fafd) !important; }
+.holla-shell .holla-filter-panel > .panel-heading .pull-left { float: none !important; }
+.holla-shell .holla-filter-panel > .panel-heading .panel-title { margin: 0; color: var(--h-text, #17243a) !important; font-family: var(--h-font); font-size: 15px; font-weight: 700; line-height: 1.4; }
+.holla-shell .holla-filter-panel > .panel-wrapper > .panel-body { padding: 18px; }
+.holla-shell .holla-filter-panel .form-wrap { margin-top: 0 !important; }
+.holla-shell .holla-filter-form > .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-right: 0; margin-left: 0; }
+.holla-shell .holla-filter-form > .row::before, .holla-shell .holla-filter-form > .row::after { display: none; }
+.holla-shell .holla-filter-form > .row > [class*="col-"] { display: flex; min-width: 0; flex: 1 1 185px; flex-direction: column; justify-content: flex-end; width: auto; max-width: none; padding-right: 0; padding-left: 0; }
+.holla-shell .holla-filter-form > .row > .holla-filter-date { flex: 1.35 1 245px; }
+.holla-shell .holla-filter-form > .row > .holla-filter-actions { min-width: 140px; flex: 0 0 auto; }
+.holla-shell .holla-filter-form .form-group { width: 100%; margin-bottom: 0; }
+.holla-shell .holla-filter-form label { display: block; margin: 0 0 7px; color: var(--h-text-muted, #526078); font-family: var(--h-font); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.holla-shell .holla-filter-form .form-control { width: 100%; min-height: 44px; padding: 0 12px !important; border: 1px solid var(--h-input, #cbd5e1); border-radius: 9px; color: var(--h-text, #17243a); background: var(--h-surface, #fff); box-shadow: none; font-family: var(--h-font); font-size: 13px; line-height: 1.4; }
+.holla-shell .holla-filter-form .form-control::placeholder { color: var(--h-text-subtle, #68768d); opacity: 1; }
+.holla-shell .holla-filter-form .form-control:hover { border-color: color-mix(in srgb, var(--h-brand) 40%, var(--h-input, #cbd5e1)); }
+.holla-shell .holla-filter-form .form-control:focus,
+.holla-shell .holla-filter-form .form-control:focus-visible { border-color: var(--h-brand); outline: 3px solid color-mix(in srgb, var(--h-brand) 20%, transparent); outline-offset: 1px; }
+.holla-shell .holla-filter-form .select2-container { width: 100% !important; }
+.holla-shell .holla-filter-form .select2-container--default .select2-selection--single { display: flex; min-height: 44px; align-items: center; padding: 0 10px; border: 1px solid var(--h-input, #cbd5e1); border-radius: 9px; color: var(--h-text, #17243a); background: var(--h-surface, #fff); }
+.holla-shell .holla-filter-form .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0 20px 0 0; color: var(--h-text, #17243a); font-family: var(--h-font); font-size: 13px; line-height: 1.4; }
+.holla-shell .holla-filter-form .select2-container--default .select2-selection--single .select2-selection__rendered { border: 0; background: transparent; }
+.holla-shell .holla-filter-form .select2-container--default .select2-selection--single .select2-selection__arrow { top: 9px; right: 8px; }
+.holla-shell .holla-filter-form .btn { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; margin: 0; padding: 0 17px !important; border: 1px solid var(--h-brand) !important; border-radius: 9px; color: #fff !important; background: var(--h-brand) !important; box-shadow: none; font-family: var(--h-font); font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.holla-shell .holla-filter-form .btn:hover { border-color: var(--h-brand-hover) !important; background: var(--h-brand-hover) !important; }
+.holla-shell .holla-filter-form button:focus-visible,
+.holla-shell .holla-filter-form a:focus-visible,
+.holla-shell .holla-filter-form .select2-selection:focus-visible { outline: 3px solid var(--h-ring); outline-offset: 3px; }
+:root[data-theme="dark"] .holla-shell .holla-filter-panel > .panel-heading { background: var(--h-surface-muted) !important; }
+:root[data-theme="dark"] .holla-shell .holla-filter-form .form-control,
+:root[data-theme="dark"] .holla-shell .holla-filter-form .select2-container--default .select2-selection--single { border-color: var(--h-input); color: var(--h-text); background: var(--h-surface); }
+:root[data-theme="dark"] .holla-shell .holla-filter-form .select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--h-text); }
+@media (max-width: 767px) {
+  .holla-shell .holla-filter-panel { margin-bottom: 12px; border-radius: 12px; }
+  .holla-shell .holla-filter-panel > .panel-heading { min-height: 48px; padding: 12px 14px; border-radius: 12px 12px 0 0; }
+  .holla-shell .holla-filter-panel > .panel-wrapper > .panel-body { padding: 14px; }
+  .holla-shell .holla-filter-form > .row { gap: 12px; }
+  .holla-shell .holla-filter-form > .row > [class*="col-"] { width: 100%; flex: 1 1 100%; }
+  .holla-shell .holla-filter-form .btn { width: 100%; }
+}
+
+/* Report filters sit within their report surface, so keep them section-like rather than nested cards. */
+.holla-shell .holla-report-legacy .holla-filter-panel { margin: 0 0 18px; border: 0 !important; border-top: 1px solid var(--h-border) !important; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading { min-height: 46px; padding: 12px 0; border: 0; border-radius: 0; background: transparent !important; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading { justify-content: flex-start !important; text-align: left; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading .panel-title { text-align: left !important; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading .pull-left { display: block !important; width: 100% !important; margin: 0 !important; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading .panel-title { display: block; width: 100%; text-align: left !important; }
+.holla-shell .holla-report-legacy .holla-filter-panel > .panel-wrapper > .panel-body { padding: 12px 0 0; }
+:root[data-theme="dark"] .holla-shell .holla-report-legacy .holla-filter-panel > .panel-heading { background: transparent !important; }
+.holla-shell .workforce-page .fc-toolbar .fc-button,
+.holla-shell .workforce-page .fc-toolbar a.fc-button,
+.holla-shell .workforce-page .fc-toolbar .fc-state-default { border-color: var(--h-brand) !important; color: #fff !important; background: var(--h-brand) !important; text-shadow: none !important; box-shadow: none !important; }
+.holla-shell .workforce-page .fc-toolbar .fc-button:hover,
+.holla-shell .workforce-page .fc-toolbar .fc-state-hover { border-color: var(--h-brand-hover) !important; color: #fff !important; background: var(--h-brand-hover) !important; }
+.holla-shell .workforce-page .fc-toolbar .fc-button,
+.holla-shell .workforce-page .fc-toolbar .fc-state-default { border-radius: 8px !important; }
+.holla-shell .holla-report-legacy .table > tfoot { display: none; }
+.holla-shell .holla-report-legacy .dt-buttons .dt-button,
+.holla-shell .holla-report-legacy .dataTables_wrapper .dt-buttons button { min-height: 36px; margin-right: 7px; padding: 7px 12px; border: 1px solid var(--h-brand) !important; border-radius: 8px; color: #fff !important; background: var(--h-brand) !important; font: 600 12px/1.3 var(--h-font); text-shadow: none; box-shadow: none; }
+.holla-shell .holla-report-legacy .dt-buttons .dt-button:hover,
+.holla-shell .holla-report-legacy .dataTables_wrapper .dt-buttons button:hover { border-color: var(--h-brand-hover) !important; background: var(--h-brand-hover) !important; }

@@ -33,7 +33,8 @@ def sources(request,source=False):
     data['sms'] = SMS.objects.all().order_by('-id')
     data['emails'] = Emails.objects.all().order_by('-id')
     data['facebook'] = Facebook.objects.all().order_by('-id')
-    # data['twitter'] = Twitter.objects.all().order_by('-id')
+    data['twitter'] = Twitter.objects.all().order_by('-id')
+    data['telegram'] = Telegram.objects.all().order_by('-id')
     return render(request, 'sources/sources.html',data)
 
 @login_required
@@ -307,7 +308,8 @@ def twitter(request):
     except Exception as e:
         print("Could not get tweets: %s " % e.args[0])
 
-    return render(request,'sources/sms.html',data)
+    data['tweets'] = Twitter.objects.all().order_by('-id')
+    return render(request,'sources/twitter.html',data)
 
 @login_required
 def whatsapp(request,wamid=False):

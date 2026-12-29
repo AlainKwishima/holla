@@ -49,6 +49,9 @@ def view_500(request):
 @login_required
 def home(request):
     data = {"title":"Dashboard"}
+    # This project stores naive datetimes (USE_TZ=False), so keep the
+    # dashboard day aligned with its existing call and case date filters.
+    dashboard_date = timezone.now().date()
     """"
     Get dashboard statistics on tickets/cases and calls
     """
@@ -57,7 +60,7 @@ def home(request):
     agent = True if request.user.role.role_name.lower() == 'agent' else False
 
     calls = {"tcalls":0,"busy":0} # {"answered":0,"missed":0,"abandoned":0,"office":0}
-    call_filter = {'calldate__date': timezone.now().date(), 'direction': 'INBOUND'}
+    call_filter = {'calldate__date': dashboard_date, 'direction': 'INBOUND'}
     if agent:
         call_filter['agent'] = request.user.id
     rows = CDR.objects.filter(**call_filter).exclude(
@@ -79,7 +82,7 @@ def home(request):
     params['disposition'] = u'ANSWERED'
     params['direction'] = u'INBOUND'
     params['waittime__lte'] = 20
-    params['calldate__date']=timezone.now().date()
+    params['calldate__date']=dashboard_date
 
     if request.user.role.role_name.lower() == 'agent':
         params['usr__id'] = u'%s' % request.user.id
@@ -102,9 +105,20 @@ def home(request):
         filter_params['usr'] = request.user
     
     filter_params[u'direction']=u'OUTBOUND'
-    filter_params[u'calldate__date'] = datetime.date(datetime.today())
+    filter_params[u'calldate__date'] = dashboard_date
 
     data['outbound'] = CDR.objects.filter(**filter_params).count()
+    answer_count = int(calls.get('answered', 0))
+    abandoned_count = int(calls.get('abandoned', 0))
+    office_count = int(calls.get('ooo', 0))
+    other_count = max(int(calls['tcalls']) - answer_count - abandoned_count - office_count, 0)
+    data['call_outcomes'] = [
+        {'label': 'Answered', 'count': answer_count, 'route': 'answered'},
+        {'label': 'Abandoned, busy, or no answer', 'count': abandoned_count, 'route': 'abandoned'},
+        {'label': 'Out of office', 'count': office_count, 'route': 'ooo'},
+    ]
+    if other_count:
+        data['call_outcomes'].append({'label': 'Other inbound dispositions', 'count': other_count, 'route': 'total'})
 
     # get 4 leading categories for the year - line chart
     # dcats = rows
@@ -123,7 +137,7 @@ def home(request):
     # services = services.category_text
     # services = {x:0 for x in services}
 
-    today_cases = Cases.objects.filter(case_createdon__date=timezone.now().date())
+    today_cases = Cases.objects.filter(case_createdon__date=dashboard_date)
     if agent:
         today_cases = today_cases.filter(case_createdby=request.user)
     rows = dict(today_cases.values_list('case_reporter__reporter_district').annotate(ct=Count('id')).order_by('-ct')[:4])
@@ -152,14 +166,27 @@ def home(request):
 
     data["practice"] = practice
 
-    practice_t = Cases.objects.filter(case_createdon__date=datetime.date(datetime.today())).aggregate(tot=Count('*'))
-    data["practice_t"] = practice_t
+    data["practice_t"] = {'tot': today_cases.count()}
 
     # today's case data per product type
-    data["product_type"] = dict(today_cases.values_list('case_reporter__reporter_province').annotate(total=Count('id')))
+    product_type = dict(
+        today_cases.exclude(case_reporter__reporter_province__isnull=True)
+        .exclude(case_reporter__reporter_province='')
+        .values_list('case_reporter__reporter_province').annotate(total=Count('id'))
+        .order_by('case_reporter__reporter_province')
+    )
+    data["product_type"] = product_type
+    data['province_case_total'] = sum(product_type.values())
 
     # today's case data per customer type
-    data["customer_type"] = dict(today_cases.values_list('case_category__category_name').annotate(total=Count('id')))
+    customer_type = dict(
+        today_cases.exclude(case_category__category_name__isnull=True)
+        .exclude(case_category__category_name='')
+        .values_list('case_category__category_name').annotate(total=Count('id'))
+        .order_by('case_category__category_name')
+    )
+    data["customer_type"] = customer_type
+    data['category_case_total'] = sum(customer_type.values())
     # end data 
 
     # color options
@@ -169,37 +196,30 @@ def home(request):
     # periodic data
     months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
-    hours = range(6,19)
-    disposition_list = CDR.objects.filter(calldate__date=datetime.date(datetime.today())).values('disposition').distinct()
-    disposition_list = {str(c.get('disposition').lower().replace(" ","_")):0 for c in disposition_list}
-
-    hourly_data = []
-    for item in hours:
-        v = copy.deepcopy(disposition_list)
-        v.update({"period":str(item) + ' Hrs'})
-        hourly_data.append(v)
-    
+    hours = range(6, 19)
     hour_rows = list(
-        CDR.objects.filter(calldate__date=datetime.date(datetime.today()))
-        .filter(Q(calldate__hour__gte=6) | Q(calldate__hour__lt=18))
+        CDR.objects.filter(calldate__date=dashboard_date, calldate__hour__range=(6, 18))
         .filter(**({'usr_id': request.user.id} if agent else {}))
         .annotate(hr=ExtractHour('calldate'))
         .values('hr', 'disposition')
         .annotate(cnt=Count('id'))
         .order_by('hr', 'disposition')
     )
-    
-    
+    disposition_keys = sorted({
+        str(row['disposition'] or 'unknown').lower().replace(' ', '_')
+        for row in hour_rows
+    })
+    hourly_data = [
+        {'period': f'{hour:02d}:00', **{key: 0 for key in disposition_keys}}
+        for hour in hours
+    ]
     hourlytotal = 0
-    if hour_rows:
-        for k in hour_rows:
-            kv = k.get('cnt')
-            ind = int(k.get('hr')) - 7
-            print('\n%sIND: %s' % (int(k.get('hr')),ind))
-            #print("\n%s THE DATA: %s" % (ind, hourly_data[ind]))
-            if len(hourly_data) > ind:
-                hourly_data[ind].update({str(k.get('disposition')).lower():kv})
-                hourlytotal += int(kv)
+    for row in hour_rows:
+        count = int(row['cnt'])
+        hour_index = int(row['hr']) - 6
+        disposition_key = str(row['disposition'] or 'unknown').lower().replace(' ', '_')
+        hourly_data[hour_index][disposition_key] += count
+        hourlytotal += count
 
     # monthly_data = [] 
     # for item in months:
@@ -231,6 +251,9 @@ def home(request):
     
     data['hourlyt'] = hourlytotal
     data["hourly"] = hourly_data
+    data['hourly_columns'] = [
+        (key, key.replace('_', ' ').title()) for key in disposition_keys
+    ]
     
     # data['weeklyt'] = weeklytotal
     # data['monthlyt'] = monthlytotal
@@ -321,6 +344,8 @@ def home(request):
     data['dispositions'] = HC.DISPOSITIONS
     data['case_status'] = Categories.objects.filter(category_parent=2).values('id','category_name')
 
+    data['dashboard_date'] = dashboard_date
+    data['dashboard_updated_at'] = timezone.now()
     return render(request, 'main/index.html',data)
 
 def get_wall_data():

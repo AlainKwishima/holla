@@ -20,20 +20,20 @@
 {% endblock %}
 {% block content %}
     <!-- Row -->
-    <div class="row">
+    <div class="row holla-calls-page">
         <div class="col-sm-12">
-            <div class="panel panel-default card-view">
+            <div class="panel panel-default card-view holla-filter-panel">
                 <div class="panel-heading">
                     <h6 class="panel-title txt-dark">Calls</h6>
                 </div>
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
                         <div class="form-wrap mt-10">
-                            <form id="callsfilter">
+                            <form id="callsfilter" class="holla-filter-form">
                                 <div class="row">
-                                    <div class="col-lg-3">
+                                    <div class="col-lg-3 holla-filter-date">
                                         <div class="form-group mb-0">
-                                            <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" name="daterange" value="01/01/2016 1:30 PM - 01/01/2016 2:00 PM" aria-label="Call date range" />
+                                            <input type="text" class="form-control input-daterange-timepicker" name="daterange" placeholder="Choose a date range" autocomplete="off" aria-label="Call date range" />
                                         </div>
                                     </div>
                                     <div class="col-sm-3">
@@ -56,9 +56,9 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-3 holla-filter-actions">
                                         <div class="form-group mb-0">
-                                            <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                                            <button type="submit" class="btn btn-sm btn-success">Apply filters</button>
                                         </div>
                                     </div>
                                 </div>

@@ -7,7 +7,7 @@
 <link href="{% static 'vendors/datatables/media/css/jquery.dataTables.min.css' %}  " rel="stylesheet" type="text/css"/>
 {% block content %}
     <!-- Row -->
-    <div class="row">
+    <div class="row holla-calls-page holla-calls-page--voicemail">
         <div class="col-sm-12">
             <div class="panel panel-default card-view">
                 <div class="panel-heading">
@@ -20,15 +20,15 @@
                 <!-- Row -->
                 <div class="row mt-10">
                     <div class="col-md-12">
-                        <div class="panel panel-default card-view">
+                        <div class="panel panel-default card-view holla-filter-panel">
                             <div class="panel-wrapper collapse in">
                                 <div class="panel-body">
                                     <div class="form-wrap mt-10">
-                                        <form id="callsfilter">
+                                        <form id="callsfilter" class="holla-filter-form">
                                             <div class="row">
-                                                <div class="col-lg-4">
+                                                <div class="col-lg-4 holla-filter-date">
                                                     <div class="form-group mb-0">
-                                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 10px;" name="daterange" value="01/01/2016 00:00 - 01/01/2016 23:59 PM" aria-label="Call date range" />
+                                                        <input type="text" class="form-control input-daterange-timepicker" name="daterange" placeholder="Choose a date range" autocomplete="off" aria-label="Call date range" />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-3">
@@ -51,9 +51,9 @@
                                                         </select>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-2 holla-filter-actions">
                                                     <div class="form-group mb-0">
-                                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
+                                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Apply filters</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -122,56 +122,55 @@
 {% include 'main/common/datatables.html' %} 
 
 <script>
-    
-var i = 1
-page = false
-next = false
-function loaddata(){
-    if(!page){
-        page = 1
-        $("#calls").html('')
-    }
-    $.get("/api/calls/?page=" + page)
-    .done(function(response){
-        page++
-        if(response.next !== null) next = true; else next = false
-        
-        response.results.forEach(function(item){
-            setTimeout(function(){
-                var case_ = ""
-                console.log(item.callcase)
-                if(item.case !== null) case_ = item.case
-                var disp = ['NO ANSWER','MISSED','BUSY'].includes(item.disposition) ? 'ABANDONED' : item.disposition
-                item.agent = item.agent == null ? "" : item.agent
-                $("#calls").append('<tr>\
-                                        <td>' + i + '.</td>\
-                                            <td>' + item.agent + '</td>\
-                                            <td>' + item.dst + '</td>\
-                                            <td>' + case_ + '</td>\
-                                            <td>' + item.src + '</td>\
-                                            <td>' + item.duration + '</td>\
-                                            <td>' + item.direction + '</td>\
-                                            <td>' + item.case_disposition + '</td>\
-                                            <td>' + disp + '</td>\
-                                            <td>' + item.calldate  + '</td>\
-                                    </tr>')
-                i++
-            ,10000})
+(() => {
+    const body = document.getElementById('calls')
+    const status = document.getElementById('loading')
+    const filter = document.getElementById('callsfilter')
+    const callbackLayout = document.querySelector('.holla-calls-page--callbacks') !== null
+    let page = 1, hasNext = false, loading = false, rowNumber = 1, request = null
+    const cell = value => { const td = document.createElement('td'); td.textContent = value === null || value === undefined || value === '' ? '—' : String(value); return td }
+    function load(reset=false) {
+        if(reset && request) { const pending = request; request = null; loading = false; pending.abort() }
+        if(loading) return
+        if(reset) { page = 1; rowNumber = 1; hasNext = false; body.replaceChildren(); status.textContent = '' }
+        loading = true
+        const params = new URLSearchParams(new FormData(filter))
+        params.set('page', page)
+        request = $.get(`/api/calls/?${params.toString()}`)
+        const current = request
+        current.done(response => {
+            const results = Array.isArray(response.results) ? response.results : []
+            hasNext = Boolean(response.next)
+            page += 1
+            if(!results.length && rowNumber === 1) {
+                const row = document.createElement('tr'), td = document.createElement('td'), state = document.createElement('div')
+                td.colSpan = callbackLayout ? 11 : 10
+                state.className = 'holla-empty-state'
+                const heading = document.createElement('strong'); heading.textContent = 'No matching calls'
+                const copy = document.createElement('p'); copy.textContent = 'Try another date range or clear one or more filters.'
+                state.append(heading, copy); td.append(state); row.append(td); body.replaceChildren(row)
+            } else results.forEach(item => {
+                const disposition = ['NO ANSWER', 'MISSED', 'BUSY'].includes(item.disposition) ? 'ABANDONED' : item.disposition
+                const callDate = item.calldate ? new Date(item.calldate) : null
+                const date = callDate && !Number.isNaN(callDate.getTime()) ? callDate.toLocaleString() : item.calldate
+                const values = callbackLayout
+                    ? [`${rowNumber++}.`, date, item.agent, item.dst, item.case, item.src, item.duration, item.direction, item.case_disposition, disposition, date]
+                    : [`${rowNumber++}.`, item.agent, item.dst, item.case, item.src, item.duration, item.direction, item.case_disposition, disposition, date]
+                const row = document.createElement('tr'); values.forEach(value => row.append(cell(value))); body.append(row)
+            })
+            status.textContent = hasNext ? '' : (rowNumber > 1 ? 'All matching calls loaded.' : '')
+        }).fail((xhr, reason) => {
+            if(reason === 'abort') return
+            status.textContent = rowNumber === 1 ? 'Calls could not be loaded. Check your connection and try again.' : 'Could not load more calls.'
+            status.setAttribute('role', 'alert')
+        }).always(() => {
+            if(request !== current) return
+            request = null; loading = false
         })
-    }).fail(function(response){
-
-    })
-}
-loaddata()
-$(window).scroll(function(){
-    if ($(window).scrollTop() == $(document).height()-$(window).height()){
-        if(next){
-            $("#loading").html("Loading more..")
-            loaddata()
-        }else{
-            $("#loading").html("End")
-        }
     }
-});
+    filter.addEventListener('submit', event => { event.preventDefault(); load(true) })
+    window.addEventListener('scroll', () => { if(hasNext && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140) load() }, {passive: true})
+    load()
+})()
 </script>
 {% endblock %}

@@ -13,9 +13,9 @@
 {% block content %}  
 
     <!-- Row -->
-    <div class="row">
+    <div class="row holla-case-list">
         <div class="col-sm-12">
-            <div class="panel panel-default card-view">
+                <div class="panel panel-default card-view holla-case-list__surface">
                 <div class="panel-heading">
                     <div class="pull-left">
                         <h6 class="panel-title txt-dark">{{title}}</h6>
@@ -26,19 +26,19 @@
                 <!-- Row -->
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="panel panel-default card-view mt-5">
+                            <div class="panel panel-default card-view mt-5 holla-case-list__filters holla-filter-panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h6 class="panel-title txt-dark">Filter Parameters</h6>
+                                    <h6 class="panel-title txt-dark">Filters</h6>
                                 </div>
                                 <div class="clearfix"></div>
                             </div>
                 <div class="panel-wrapper collapse in">
                     <div class="panel-body">
                         <div class="form-wrap mt-10">
-                            <form id="casefilter" method="GET">
+                            <form id="casefilter" method="GET" class="holla-filter-form">
                                 <div class="row">
-                                    <div class="col-lg-3 col-md-6">
+                                    <div class="col-lg-3 col-md-6 holla-filter-date">
                                         <div class="form-group mb-0">
                                             <label class="control-label mb-10" for="daterange">Date range</label>
                                             <input type="text" class="form-control input-daterange-timepicker" id="daterange" name="daterange" placeholder="Choose date range" autocomplete="off"/>
@@ -76,7 +76,7 @@
                                     {% endif %}
                                 <!-- </div>
                                 <div class="row"> -->
-                                    <div class="col-lg-2 col-md-6 holla-filter-submit">
+                                    <div class="col-lg-2 col-md-6 holla-filter-submit holla-filter-actions">
                                         <div class="form-group mb-0">
                                             <button type="submit" class="btn btn-success holla-touch-target">Apply filters</button>
                                         </div>
@@ -132,7 +132,7 @@
             </div>
         </div>
     </div>
-    <div class="modal bs-view-case-lg pr-0" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="case-list-dialog-title" aria-hidden="true" style="display: none;">
+<div class="modal bs-view-case-lg pr-0 holla-case-dialog" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="case-list-dialog-title" aria-hidden="true" style="display: none;">
         <div class="col-md-9 col-md-offset-3 modal-dialog-lg pr-0">
             <div class="modal-content mr-0" style="min-height: 100vh;  border:none; border-radius: 0px;">
                 <div class="modal-header">
@@ -413,6 +413,9 @@ function caseCell(value, className='') {
 }
 
 function showCaseState(title, detail, isError=false) {
+    caseTable.classList.add('holla-case-table--empty')
+    const scrollHint = document.querySelector('.holla-case-list .holla-table-scroll-hint')
+    if(scrollHint) scrollHint.hidden = true
     const row = document.createElement('tr')
     const cell = document.createElement('td')
     cell.colSpan = 13
@@ -438,6 +441,9 @@ function showCaseState(title, detail, isError=false) {
 }
 
 function appendCase(item) {
+    caseTable.classList.remove('holla-case-table--empty')
+    const scrollHint = document.querySelector('.holla-case-list .holla-table-scroll-hint')
+    if(scrollHint) scrollHint.hidden = false
     const row = document.createElement('tr')
     const createdBy = item.case_createdby || {}
     const source = item.case_source || {}

@@ -3,13 +3,14 @@
 {% load i18n %}
 {% block content %}  
 <section class="workforce-page" aria-labelledby="offdays-title">
+<header class="workforce-page-header"><h1 id="offdays-title">Agent off days</h1><p class="text-muted">Choose each agent’s regular days off. Changes save as soon as you select a day.</p></header>
 <!-- Row -->
 <div class="row">
     <div class="col-sm-12">
         <div class="panel panel-default card-view">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h1 id="offdays-title" class="panel-title">Agent off days</h1>
+                    <h2 class="panel-title">Weekly availability</h2>
                 </div>
                 <div class="clearfix"></div>
             </div>
@@ -47,8 +48,8 @@
                                     {% endfor %}
                                 </tbody>
                             </table>
-                        </div>{% else %}<p class="text-muted">No active agents have been added yet.</p>{% endif %}
-                    </div>	
+                        </div>{% else %}<div class="holla-empty-state"><h3>No agents to update</h3><p class="text-muted">Add or activate an agent to set their regular days off.</p><a class="btn btn-primary" href="{% url 'users' %}">Manage users</a></div>{% endif %}
+                    </div>
                 </div>	
             </div>	
         </div>	

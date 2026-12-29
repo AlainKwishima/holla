@@ -13,9 +13,9 @@
 {% endblock %}
 {% block content %}
 <!-- Row -->
-<div class="row">
+<div class="row holla-calls-page holla-calls-page--voicemail">
     <div class="col-sm-12">
-        <div class="panel panel-default card-view">
+        <div class="panel panel-default card-view holla-filter-panel">
             <div class="panel-heading">
                 <div class="pull-left">
                     <h6 class="panel-title txt-dark">{{title}}</h6>
@@ -25,16 +25,16 @@
             <div class="panel-wrapper collapse in">
                 <div class="panel-body">
                     <div class="form-wrap card-view pt-20">
-                        <form id="callsfilter">
+                        <form id="callsfilter" class="holla-filter-form">
                             <div class="row pb-10">
-                                <div class="col-lg-4">
+                                <div class="col-lg-4 holla-filter-date">
                                     <div class="form-group mb-0">
-                                        <input type="text" class="form-control input-daterange-timepicker" style="padding: 15px;" id="daterange" name="daterange" value="{{start_date}} - {{end_date}}" aria-label="Call date range" />
+                                        <input type="text" class="form-control input-daterange-timepicker" id="daterange" name="daterange" value="{{start_date|date:'d/m/Y H:i'}} - {{end_date|date:'d/m/Y H:i'}}" aria-label="Call date range" />
                                     </div>
                                 </div>
-                                <div class="col-sm-2">
+                                <div class="col-sm-2 holla-filter-actions">
                                     <div class="form-group mb-0">
-                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Filter</button>
+                                        <button type="submit" class="btn btn-md btn-success" style="padding-top:6px;padding-bottom:5px;">Apply filters</button>
                                     </div>
                                 </div>
                             </div>

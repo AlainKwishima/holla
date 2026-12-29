@@ -2,534 +2,140 @@
 {% load static %}
 {% load netags %}
 {% load i18n %}
+
 {% block css %}
-<link href="{% static 'vendors/morris.js/morris.css' %}" rel="stylesheet" type="text/css"/>
-<style>
-    .dashcalls{
-		cursor: default;
-	}
-
-	.dash>div{
-		padding-left: 10px;
-		padding-right: 10px;
-	}
-</style>
+<link href="{% static 'vendors/morris.js/morris.css' %}" rel="stylesheet" type="text/css">
 {% endblock css %}
+
 {% block content %}
-				<!-- Row -->
-				<div class="row dash">
-					<!-- <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-						{% for cat in categories.choices %}
-						{{cat.id}}":{{cat.choices}}000<br /><br /><br /><br /><br /><br /><br />
-						{% endfor%}
-					</div> -->
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="total">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-yellow">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{calls.tcalls|add:outbound | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Total Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-undo txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="answered">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-green">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{calls.answered | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Received Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-phone txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<!-- <div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="missed">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-red">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-6 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{calls.missed | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block">Missed</span>
-												</div>
-												<div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-phone-missed txt-light data-right-rep-icon"></i>
-												</div>
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div> -->
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="abandoned">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-red">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">
-														{{calls.abandoned | default:0}}
-													</span></span>
-													<span class="weight-500 uppercase-font txt-light block">Abandoned Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-time txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="ooo">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-grey">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{calls.ooo | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block">OoO Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-flag txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<!--div class="col-lg-1 col-md-6 col-sm-6 col-xs-12 dashcalls" data-calls="ooo">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-dark">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{calls.ooo | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block">Out of Office Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-flag txt-light data-right-rep-icon"></i>
-												</div> ->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div-->
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="total">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-blue">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{sla | default:0|floatformat:2}}</span>%</span>
-													<span class="weight-500 uppercase-font txt-light block font-13">SLA</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-undo txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-dark">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Outbound Total Calls</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
-												</div> -->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<!--div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-blue">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Total Tickets</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
-												</div> ->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div-->
-					<!--div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-blue">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Closed Tickets</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
-												</div> ->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view pa-0 dashcalls" data-calls="outbound">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="sm-data-box bg-blue">
-										<div class="container-fluid">
-											<div class="row">
-												<div class="col-xs-12 text-center pl-0 pr-0 data-wrap-left">
-													<span class="txt-light block counter"><span class="counter-anim">{{outbound | default:0}}</span></span>
-													<span class="weight-500 uppercase-font txt-light block font-13">Ongoing Tickets</span>
-												</div>
-												<!-- <div class="col-xs-6 text-center  pl-0 pr-0 data-wrap-right">
-													<i class="zmdi zmdi-redo txt-light data-right-rep-icon"></i>
-												</div> ->
-											</div>	
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div-->
+<main class="holla-dashboard" aria-labelledby="dashboard-title">
+	<header class="holla-dashboard-header">
+		<div class="holla-dashboard-heading">
+			<p class="holla-dashboard-eyebrow">CALL CENTER OVERVIEW</p>
+			<h1 id="dashboard-title">Dashboard</h1>
+			<p class="holla-dashboard-description">Today’s call and case activity at a glance.</p>
+		</div>
+		<div class="holla-dashboard-period" aria-label="Dashboard reporting period">
+			<span>Reporting date</span>
+			<strong>{{ dashboard_date|date:'l, j F Y' }}</strong>
+			<span>Dashboard queries completed at {{ dashboard_updated_at|date:'H:i' }}</span>
+		</div>
+	</header>
+
+	<section class="holla-dashboard-kpis" aria-label="Call metrics for {{ dashboard_date|date:'j F Y' }}">
+		<a class="holla-dashboard-kpi" href="{% url 'filteredcalls' 'total' %}" aria-label="Total calls, {{ calls.tcalls|add:outbound|default:0 }}. Open call records.">
+			<span class="holla-dashboard-kpi__label">Total calls</span>
+			<strong class="holla-dashboard-kpi__value">{{ calls.tcalls|add:outbound|default:0 }}</strong>
+			<span class="holla-dashboard-kpi__context">Inbound and outbound today</span>
+			<span class="holla-dashboard-kpi__action">Open call records <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		</a>
+		<a class="holla-dashboard-kpi" href="{% url 'filteredcalls' 'answered' %}" aria-label="Answered inbound calls, {{ calls.answered|default:0 }}. Open answered call records.">
+			<span class="holla-dashboard-kpi__label">Answered calls</span>
+			<strong class="holla-dashboard-kpi__value">{{ calls.answered|default:0 }}</strong>
+			<span class="holla-dashboard-kpi__context">Inbound calls answered</span>
+			<span class="holla-dashboard-kpi__action">View answered calls <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		</a>
+		<a class="holla-dashboard-kpi" href="{% url 'filteredcalls' 'abandoned' %}" aria-label="Abandoned calls, {{ calls.abandoned|default:0 }}. Open abandoned call records.">
+			<span class="holla-dashboard-kpi__label">Abandoned calls</span>
+			<strong class="holla-dashboard-kpi__value">{{ calls.abandoned|default:0 }}</strong>
+			<span class="holla-dashboard-kpi__context">Busy, abandoned, or no answer</span>
+			<span class="holla-dashboard-kpi__action">Review call records <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		</a>
+		<a class="holla-dashboard-kpi" href="{% url 'filteredcalls' 'total' %}" aria-label="Service level, {{ sla|default:0|floatformat:2 }} percent. Review call records.">
+			<span class="holla-dashboard-kpi__label">Service level</span>
+			<strong class="holla-dashboard-kpi__value">{{ sla|default:0|floatformat:2 }}%</strong>
+			<span class="holla-dashboard-kpi__context">Answered inbound calls within 20 seconds</span>
+			<span class="holla-dashboard-kpi__action">Review call records <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		</a>
+		<a class="holla-dashboard-kpi" href="{% url 'filteredcalls' 'outbound' %}" aria-label="Outbound calls, {{ outbound|default:0 }}. Open outbound call records.">
+			<span class="holla-dashboard-kpi__label">Outbound calls</span>
+			<strong class="holla-dashboard-kpi__value">{{ outbound|default:0 }}</strong>
+			<span class="holla-dashboard-kpi__context">Placed today</span>
+			<span class="holla-dashboard-kpi__action">View outbound calls <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		</a>
+	</section>
+
+	<section class="holla-dashboard-insights" aria-label="Call and case insights">
+		<section class="holla-dashboard-panel holla-dashboard-panel--analytics{% if not hourlyt %} is-empty{% endif %}" aria-labelledby="hourly-title">
+			<header class="holla-dashboard-panel__header">
+				<div><h2 id="hourly-title">Hourly Call Distribution</h2><p>Call records from 06:00 through 18:59 today.</p></div>
+			</header>
+			{% if hourlyt %}
+			<p class="holla-dashboard-chart-summary" id="hourly-chart-summary">{{ hourlyt }} calls recorded during the displayed hours.</p>
+			<div id="morris_extra_line_chart" class="holla-dashboard-hourly-chart" role="img" aria-label="Hourly call distribution chart" aria-describedby="hourly-chart-summary"></div>
+			<details class="holla-dashboard-data">
+				<summary>View hourly call values as a table</summary>
+				<div class="holla-dashboard-data__scroll" tabindex="0" aria-label="Scrollable hourly call counts">
+					<table class="holla-dashboard-table"><thead><tr><th scope="col">Hour</th>{% for key, label in hourly_columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+					<tbody>{% for hour in hourly %}<tr><th scope="row">{{ hour.period }}</th>{% for key, label in hourly_columns %}<td>{{ hour|getitem:key }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
 				</div>
-				<!-- Row -->
-				<div class="row pt-0 dash">
-					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Tickets per Province</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div class="flot-container" style="height:200px">
-										{% if product_type %}
-										<div id="flot_pie_chart" class="demo-placeholder" aria-label="Cases by province"></div>
-										{% else %}
-										<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-map"></i></span><h3>No province data yet</h3><p>Province totals will appear when cases are recorded.</p></div>
-										{% endif %}
-									</div>
-									<!-- <canvas id="chart_7" height="191"></canvas> -->
-								</div>	
-							</div>
-						</div>
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Ticket Per Status</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body" style="min-height: 20.5vh;">
-									<div>
-											{% for category in practice %}
-										<span class="pull-left inline-block capitalize-font txt-dark">
-											{{category}}
-										</span>
-										<span class="label label-{{coll | getitem:forloop.counter}} pull-right">{{practice | getitem:category|percent:practice_t.tot}} %</span>
-										<div class="clearfix"></div>
-										{% if not forloop.last %}
-										<hr class="light-grey-hr row mt-10 mb-10"/>
-										{% endif %}
-											{% empty %}
-											<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-list"></i></span><h3>No status data yet</h3><p>Cases with a status will appear here.</p></div>
-										{% endfor %}
-										<div class="clearfix"></div>
-									</div>
-								</div>	
-							</div>
-						</div>
-					</div>
-					<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
-						
-						<div class="panel panel-default card-view">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Tickets per Issue Category</h6>
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									<div class="flot-container" style="height:200px">
-										{% if customer_type %}
-										<div id="flot_pie_chart_c" class="demo-placeholder" aria-label="Cases by issue category"></div>
-										{% else %}
-										<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-pie-chart"></i></span><h3>No category data yet</h3><p>Issue categories will appear when cases are recorded.</p></div>
-										{% endif %}
-									</div>
-									<!-- <canvas id="chart_7" height="191"></canvas> -->
-								</div>	
-							</div>
-						</div>
-						{% if customer_type %}
-						<div class="panel panel-default card-view" style="margin-top: 12px;min-height: 160px;">
-								<!-- <div class="panel-heading">
-										<div class="pull-left">
-												<h6 class="panel-title txt-dark">Labels</h6>
-										</div>
-										<div class="clearfix"></div>
-								</div> -->
-								<div class="panel-wrapper collapse in">
-										<div class="panel-body" style="min-height: 20.5vh;">
-												<div id="product_type_legend" aria-label="Issue category legend"></div>
-										</div>
-								</div>
-						</div>
-						{% endif %}
-						<!--div class="panel panel-default card-view">
-							<div class="panel-wrapper collapse in">
-                                <div class="panel-body sm-data-box-1">
-									<span class="uppercase-font weight-500 font-14 block text-center txt-dark">{% translate "QA Result" %}</span>	
-									<div class="cus-sat-stat weight-500 txt-success text-center mt-5">
-										<span class="counter-anim">{{qavg|floatformat:2 | default:0	}}</span><span>%</span>
-									</div>
-									<div class="progress-anim mt-10">
-										<div class="progress">
-											<div class="progress-bar progress-bar-success wow animated progress-animated" role="progressbar" aria-valuenow="93.12" aria-valuemin="0" aria-valuemax="100"></div>
-										</div>
-									</div>
-									<!--ul class="flex-stat mt-5">
-										<li>
-											<span class="block">Last Month</span>
-											<span class="block txt-dark weight-500 font-15">{{yqavg|floatformat:2 | default:0}}</span>
-										</li>
-										<li>
-											<span class="block">This Month</span>
-											<span class="block txt-dark weight-500 font-15">{{qdiff|floatformat:2}}</span>
-										</li>
-										<li>
-											<span class="block">Trend</span>
-											<span class="block">
-												{% if qdiff > 0 %}
-												<i class="zmdi zmdi-trending-up txt-success font-20"></i>
-												{% elif qdiff == 0 %}
-												<i class="zmdi zmdi-trending-flat txt-primary font-20"></i>
-												{% else %}
-												<i class="zmdi zmdi-trending-down txt-danger font-20"></i>
-												{% endif %}
+			</details>
+			{% else %}
+			<div class="holla-dashboard-empty"><h3>No calls in the displayed hours</h3><p>No call records were found from 06:00 through 18:59 today.</p><a class="holla-dashboard-empty__action" href="{% url 'filteredcalls' 'total' %}">Open call records</a></div>
+			{% endif %}
+		</section>
 
-											</span>
-										</li>
-									</ul--
-								</div>
-                            </div>
-                        </div-->
-					</div>
-					<div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
-						
-						<div class="panel panel-default card-view" style="min-height: 64vh;">
-							<div class="panel-heading">
-								<div class="pull-left">
-									<h6 class="panel-title txt-dark">Hourly Call Distribution</h6>
-								</div>
-								<div class="pull-right">
-										<!-- <span class="no-margin-switcher">
-											<input type="checkbox" id="morris_switch"  class="js-switch" data-color="#ea6c41" data-secondary-color="#177ec1" data-size="small"/>                                                                      
-										</span> -->
-								</div>
-								<div class="clearfix"></div>
-							</div>
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body">
-									{% if hourlyt %}
-										<div id="morris_extra_line_chart" class="morris-chart" aria-label="Hourly call distribution"></div>
-									{% else %}
-									<div class="holla-empty-state"><span class="holla-empty-icon" aria-hidden="true"><i class="icon-earphones"></i></span><h3>No calls today</h3><p>Call volumes will appear here when calls are received.</p></div>
-									{% endif %}
-								</div>
-							</div>
-						</div>
-                    </div>
-				</div>
-				<!-- /Row -->
-			{% endblock content %}
-			{% block scripts %}
-			
-			<!-- ChartJS JavaScript -->
-			<script src="{% static 'vendors/chart.js/dist/Chart.min.js' %}"></script>
-			
-			<!-- Morris Charts JavaScript -->
-			<script src="{% static 'vendors/raphael/raphael.min.js' %}"></script>
-			<script src="{% static 'vendors/morris.js/morris.min.js' %}"></script>
-			<!-- Flot Charts JavaScript -->
-			<script src="{%static 'vendors/jquery.flot/excanvas.min.js' %}"></script>
-			<script src="{%static 'vendors/jquery.flot/jquery.flot.js' %}"></script>
-			<script src="{%static 'vendors/jquery.flot/jquery.flot.pie.js' %}"></script>
-			<script src="{%static 'vendors/jquery.flot/jquery.flot.resize.js' %}"></script>
-			<script>
-				var d = {{product_type | safe}}
-				var dc = {{customer_type | safe}}
-				/*
-				if( $('#chart_6').length > 0 ){
-					var ctx6 = document.getElementById("chart_6").getContext("2d");
-					var data6 = {
-						labels: Object.keys(d),
-					datasets: [
-						{
-							data: Object.values(d),
-							backgroundColor: [
-								"#0f4fa8",
-								"#09a275",
-								"#f2b701",
-							],
-							hoverBackgroundColor: [
-								"#0f4fa8",
-								"#09a275",
-								"#f2b701",
-							]
-						}]
-					};
-					
-					var pieChart  = new Chart(ctx6,{
-						type: 'pie',
-						data: data6,
-						options: {
-							animation: {
-								duration:	3000
-							},
-							responsive: true,
-							maintainAspectRatio:false,
-							legend: {
-								display:false
-							},
-							tooltip: {
-								backgroundColor:'rgba(33,33,33,1)',
-								cornerRadius:0,
-								footerFontFamily:"'Roboto'"
-							},
-							elements: {
-								arc: {
-									borderWidth: 0
-								}
-							}
-						}
-					});
-				}*/
-				
-				/*var d = {{status | safe}}
-				if( $('#chart_7').length > 0 ){
-					var ctx7 = document.getElementById("chart_7").getContext("2d");
-					var data7 = {
-						labels: Object.keys(d),
-					datasets: [
-						{
-							data: Object.values(d),
-							backgroundColor: [
-								"#0f4fa8",
-								"#09a275",
-								"#f2b701",
-							],
-							hoverBackgroundColor: [
-								"#0f4fa8",
-								"#09a275",
-								"#f2b701",
-							]
-						}]
-					};
-					
-					var pieChart  = new Chart(ctx7,{
-						type: 'pie',
-						data: data7,
-						options: {
-							animation: {
-								duration:	3000
-							},
-							responsive: true,
-							maintainAspectRatio:false,
-							legend: {
-								display:false
-							},
-							tooltip: {
-								backgroundColor:'rgba(33,33,33,1)',
-								cornerRadius:0,
-								footerFontFamily:"'Roboto'"
-							},
-							elements: {
-								arc: {
-									borderWidth: 0
-								}
-							}
-						}
-					});
-				}*/
+		<section class="holla-dashboard-panel" aria-labelledby="outcomes-title">
+			<header class="holla-dashboard-panel__header"><div><h2 id="outcomes-title">Inbound call outcomes</h2><p>Disposition totals for today.</p></div></header>
+			<div class="holla-dashboard-outcome-list" aria-label="Inbound call outcomes">
+				{% for outcome in call_outcomes %}
+				<a class="holla-dashboard-outcome" href="{% url 'filteredcalls' outcome.route %}" aria-label="{{ outcome.label }}, {{ outcome.count }}. View matching calls."><span>{{ outcome.label }}</span><strong>{{ outcome.count }}</strong></a>
+				{% endfor %}
+			</div>
+			<a class="holla-dashboard-panel-link" href="{% url 'filteredcalls' 'total' %}">View inbound calls <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+		</section>
 
-				var linedata = {{hourly| safe}}
-				var dataNew = [] /* {{weekly | safe}}*/
+		<section class="holla-dashboard-panel" aria-labelledby="status-title">
+			<header class="holla-dashboard-panel__header"><div><h2 id="status-title">Tickets by Status</h2><p>Cases recorded today, grouped by current status.</p></div></header>
+			{% if practice %}
+			<div class="holla-dashboard-status-list" aria-label="Case status totals and percentages">
+				{% for category, count in practice.items %}<div class="holla-dashboard-status-row"><span>{{ category }}</span><strong>{{ count }} <span>({{ count|percent:practice_t.tot }}%)</span></strong></div>{% endfor %}
+			</div>
+			{% else %}
+			<div class="holla-dashboard-empty holla-dashboard-empty--compact"><h3>No case statuses for today</h3><p>Status totals appear after cases are recorded.</p><a class="holla-dashboard-empty__action" href="{% url 'cases' %}">Open cases</a></div>
+			{% endif %}
+		</section>
+	</section>
 
-				$(".dashcalls").click(function(){
-					var ln = $(this).data('calls')
-					ln = ln == "" ? ln : ln + "/"
-					window.location.href = '/calls/' + ln
-				})
-			</script>
-			<script src="{% static 'dist/js/dashboard-data.js' %}"></script>
-			{% endblock scripts %}
+	<section class="holla-dashboard-case-insights" aria-label="Case location and category insights">
+		<section class="holla-dashboard-panel" aria-labelledby="province-title">
+			<header class="holla-dashboard-panel__header"><div><h2 id="province-title">Cases by Province</h2><p>Cases recorded today with a province.</p></div></header>
+			{% if product_type %}
+			<p class="holla-dashboard-chart-summary" id="province-chart-summary">{{ province_case_total }} cases across {{ product_type|length }} provinces today.</p>
+			<div id="flot_pie_chart" class="holla-dashboard-pie" role="img" aria-label="Cases by province chart" aria-describedby="province-chart-summary"></div>
+			<details class="holla-dashboard-data"><summary>View province values as a table</summary><div class="holla-dashboard-data__scroll" tabindex="0" aria-label="Scrollable case counts by province"><table class="holla-dashboard-table"><thead><tr><th scope="col">Province</th><th scope="col">Cases</th></tr></thead><tbody>{% for province, count in product_type.items %}<tr><th scope="row">{{ province }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody></table></div></details>
+			{% else %}
+			<div class="holla-dashboard-empty"><h3>No province data for today</h3><p>Cases entered today do not have a province recorded yet.</p><a class="holla-dashboard-empty__action" href="{% url 'cases' %}">Open cases</a></div>
+			{% endif %}
+		</section>
+
+		<section class="holla-dashboard-panel" aria-labelledby="category-title">
+			<header class="holla-dashboard-panel__header"><div><h2 id="category-title">Cases by Issue Category</h2><p>Cases recorded today, grouped by issue category.</p></div></header>
+			{% if customer_type %}
+			<p class="holla-dashboard-chart-summary" id="category-chart-summary">{{ category_case_total }} cases across {{ customer_type|length }} issue categories today.</p>
+			<div id="flot_pie_chart_c" class="holla-dashboard-pie" role="img" aria-label="Cases by issue category chart" aria-describedby="category-chart-summary"></div>
+			<details class="holla-dashboard-data"><summary>View issue category values as a table</summary><div class="holla-dashboard-data__scroll" tabindex="0" aria-label="Scrollable case counts by issue category"><table class="holla-dashboard-table"><thead><tr><th scope="col">Issue category</th><th scope="col">Cases</th></tr></thead><tbody>{% for category, count in customer_type.items %}<tr><th scope="row">{{ category }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody></table></div></details>
+			{% else %}
+			<div class="holla-dashboard-empty"><h3>No issue category data for today</h3><p>Cases entered today do not have an issue category recorded yet.</p><a class="holla-dashboard-empty__action" href="{% url 'cases' %}">Open cases</a></div>
+			{% endif %}
+		</section>
+	</section>
+</main>
+{% endblock content %}
+
+{% block scripts %}
+{{ product_type|json_script:'dashboard-province-data' }}
+{{ customer_type|json_script:'dashboard-category-data' }}
+{{ hourly|json_script:'dashboard-hourly-data' }}
+<script>
+	window.dashboardProvinceData = JSON.parse(document.getElementById('dashboard-province-data').textContent);
+	window.dashboardCategoryData = JSON.parse(document.getElementById('dashboard-category-data').textContent);
+	window.dashboardHourlyData = JSON.parse(document.getElementById('dashboard-hourly-data').textContent);
+</script>
+<script src="{% static 'vendors/raphael/raphael.min.js' %}"></script>
+<script src="{% static 'vendors/morris.js/morris.min.js' %}"></script>
+<script src="{% static 'vendors/jquery.flot/jquery.flot.js' %}"></script>
+<script src="{% static 'vendors/jquery.flot/jquery.flot.pie.js' %}"></script>
+<script src="{% static 'vendors/jquery.flot/jquery.flot.resize.js' %}"></script>
+<script src="{% static 'dist/js/dashboard-data.js' %}"></script>
+{% endblock scripts %}

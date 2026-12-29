@@ -256,7 +256,7 @@ def users(request,userid=False,action=False):
 
 def user_logout(request):
     logout(request)
-    return redirect('/login/')
+    return redirect('login')
     
 def password_reset(request):
     if request.user.is_authenticated:

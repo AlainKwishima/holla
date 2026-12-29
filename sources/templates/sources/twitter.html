@@ -1,224 +1,44 @@
 {% extends 'main/base.html' %}
 {% load static %}
-{% block css %}
-<!-- Bootstrap Wysihtml5 css -->
-<link rel="stylesheet" href="{% static 'vendors/bootstrap3-wysihtml5-bower/dist/bootstrap3-wysihtml5.css' %}" />
-<style>
-    .wysihtml5-toolbar .btn{
-        padding: 7px 10px;
-    }
-    iframe{
-        min-height: 250px;
-    }
-</style>
-{% endblock %}  
+
 {% block content %}
-
-				<!-- Row -->
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="panel panel-default card-view pa-0">
-							<div class="panel-wrapper collapse in">
-								<div class="panel-body pa-0">
-									<div class="mail-box">
-										<div class="row">
-											<aside class="col-lg-3 col-md-4 pr-0">
-                                                <div class="panel panel-default card-view pt-20">
-                                                    <div class="panel-heading">
-                                                        <h6 class="panel-title txt-dark">Clients</h6>
-                                                        <div class="clearfix"></div>
-                                                    </div>
-                                                    <div class="panel-wrapper collapse in">
-                                                        <div class="panel-body pt-0">
-                                                            <div class="table-wrap">
-                                                                <div class="table-responsive" style="max-height:50vh;">
-                                                                    <table id="topics" class="table table-hover mb-0">
-                                                                        <tbody>
-                                                                            <tr><td class="text-muted">No clients available.</td></tr>
-                                                                            <!-- {% for knowledge in knowledges %}
-                                                                            <tr>
-                                                                                <td data-id="{{knowledge.id}}">{{knowledge.topic}}</td>
-                                                                            </tr>
-                                                                            {% endfor %} -->
-                                                                        </tbody>
-                                                                    </table>
-                                                                    <!-- <hr /> -->
-                                                                </div>
-                                                            </div>
-                                                        </div>	
-                                                    </div>
-                                                </div>  
-											</aside>
-											
-											<aside class="col-lg-9 col-md-8 pl-0">
-												<div class="panel panel-default card-view pt-20">
-													<div class="panel-heading">
-                                                        <h6 class="panel-title txt-dark pull-left">Timeline/Conversation</h6>
-                                                        <!-- <span class="pull-right"><button type="button" data-toggle="modal" data-target=".persons-modal" class="btn btn-primary btn-sm">New Information</button></span><br />    -->
-                                                        <div class="clearfix"></div>    
-													</div>
-                                                    <div class="panel-body inbox-body pa-0">
-                                                        <h5 id="topic"></h5>
-                                                        <div id="topictext">
-                                                            <div class="users-nicescroll-bar" style="overflow: hidden; width: auto; height: 500px;">
-                                                                <ul class="chat-list-wrap">
-                                                                    <li class="chat-list">
-                                                                        <div class="chat-body">
-                                                                            
-                                                                            {% for tweet in tweets %}
-                                                                            <a href="javascript:void(0)">
-                                                                                <div class="chat-data">
-                                                                                    <img class="user-img img-circle" src="{% static 'dist/img/user.png' %}" alt="user">
-                                                                                    <div class="user-data">
-                                                                                        <span class="name block capitalize-font">{{tweet.tw_from}}</span>
-                                                                                        <span class="time block holla-social-message">{{tweet.tw_message}}</span>
-                                                                                        <span class="time block truncate txt-grey holla-social-time">{{tweet.tw_createdon}}</span>
-                                                                                    </div>
-                                                                                    <div class="status away"></div>
-                                                                                    <div class="clearfix"></div>
-                                                                                    <div class="mb-10 mt-10 pl-50 ml-15">
-                                                                                        <button class="btn btn-xs btn-outline btn-info">Go to Tweet</button> <button class="btn btn-xs btn-outline btn-success">Create Case</button>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </a>
-                                                                            {% empty %}
-                                                                            <div class="holla-empty-state" role="status"><span class="holla-empty-icon" aria-hidden="true"><i class="zmdi zmdi-twitter"></i></span><h3>No Twitter messages yet</h3><p>Messages will appear here when the integration receives them.</p></div>
-                                                                            {% endfor %}
-                                                                        </div>
-                                                                    </li>
-                                                                </ul>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-												</div>
-											</aside>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-                
-
-
-
-    <!-- sample modal content -->
-    <div class="modal fade persons-modal" tabindex="-1" role="dialog" aria-labelledby="persons_modal" aria-hidden="true" style="display: none;">
-        <div class="modal-dialog modal-lg col-md-offset-3">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    <h5 class="modal-title" id="persons_modal">Create New Information</h5>
-                </div>
-                <div class="modal-body">
-                    
-					<!-- Row -->
-					<div class="row">
-						<div class="col-md-12">
-							<div class="panel panel-default card-view">
-								<div class="panel-wrapper collapse in">
-									<div class="panel-body">
-                                        <form role="form" method="post" class="form-horizontal">
-                                            {% csrf_token %}
-                                            <div class="form-group">
-                                                <label class="col-lg-6 control-label text-left"><strong>Topic</strong></label>
-                                                <div class="col-lg-12">
-                                                    <input type="text" placeholder="" name="topic" id="topic" class="form-control">
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <label class="col-lg-6 control-label text-left"><strong>Topic Information</strong></label>
-                                                <div class="col-lg-12">
-                                                    <textarea class="textarea_editor form-control" rows="15" placeholder="Enter text ..."></textarea>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <div class="col-lg-10">
-                                                    <div class="fileupload btn btn-info btn-anim mr-10"><i class="fa fa-paperclip"></i><span class="btn-text">attachments</span>
-                                                        <input type="file" class="upload">
-                                                    </div>
-                                                    
-                                                    <button class="btn btn-success" type="submit">Save</button>
-                                                </div>
-                                            </div>
-                                        </form>
-									</div>
-								</div>
-							</div>		
-						</div>
-					</div>
-					<!-- /Row -->
-                </div>
-                <!-- <div class="modal-footer">
-                    <button type="button" class="btn btn-danger text-left" data-dismiss="modal">Close</button>
-                </div> -->
-            </div>
-            <!-- /.modal-content -->
-        </div>
-        <!-- /.modal-dialog -->
+<main class="holla-social-feed-page" aria-labelledby="twitter-title">
+  <header class="holla-inbox-heading">
+    <div>
+      <h1 id="twitter-title">Twitter mentions</h1>
+      <p class="holla-inbox-subtitle">Review mentions received by the connected account.</p>
     </div>
-    <!-- /.modal -->
-{%endblock content %}
-{% block scripts %}
-<!-- Data table JavaScript -->
-{% include 'main/common/datatables.html' %}
-<!-- wysuhtml5 Plugin JavaScript -->
-<script src="{% static 'dist/js/wysihtml5x.min.js' %}"></script>
+    <a class="btn btn-default" href="{% url 'sources' %}">All channels</a>
+  </header>
 
-<script src="{% static 'vendors/bootstrap3-wysihtml5-bower/dist/bootstrap3-wysihtml5.all.js' %}"></script>
-
-<!-- Fancy Dropdown JS -->
-<script src="{% static 'dist/js/dropdown-bootstrap-extended.js' %}"></script>
-
-<!-- Bootstrap Wysuhtml5 Init JavaScript -->
-<script src="{% static 'dist/js/bootstrap-wysuhtml5-data.js' %}"></script>
-<script>
-    $('form').on('submit',function(e){
-        e.preventDefault()
-        var frmData = new FormData(this)
-        var txt = $('.textarea_editor').val()
-        frmData.append('topictext',txt)
-
-        $.ajax({"url":"",method:"POST",data:frmData,processData: false,contentType: false,})
-        .done(function(response){
-            $.toast({
-					heading:"Success",
-					text: response.message,
-					position: 'top-center',
-					loaderBg:'#f2b701',
-					icon: 'success',
-					hideAfter: 3500, 
-					stack: 6
-				});
-            $('.persons-modal').modal('hide')
-        }).fail(function(response){
-            $.toast({
-					heading: "Error",
-					text: response.responseJSON.message,
-					position: 'top-center',
-					loaderBg:'#f2b701',
-					icon: 'error',
-					hideAfter: 3500, 
-					stack: 6
-				});
-        })
-    })
-    // $('#topics>tbody>tr>td').click(function(e){
-    //     loadinfo($(this).data("id"))
-    // })
-
-    // function loadinfo(id){
-    //     $.get(id+"/").then(function(response){
-    //         var response = response.knowledge
-            
-    //     }).fail(function(response){
-    //         console.log("Data Fai")
-    //         $('#topic').html("Topic: ")
-    //         $('#topictext').html("Text: ")
-    //     })
-    // }
-    // var idd = $('#topics').children('tbody').children('tr:first').children('td:first').data('id')
-    // loadinfo(idd)
-</script>
-{% endblock scripts %}
+  <section class="panel panel-default card-view" aria-labelledby="twitter-feed-title">
+    <div class="panel-heading"><h2 class="panel-title" id="twitter-feed-title">Recent mentions</h2></div>
+    <div class="panel-body">
+      {% if tweets %}
+      <ul class="chat-list-wrap list-unstyled" aria-label="Twitter mentions">
+        {% for tweet in tweets %}
+        <li class="chat-list">
+          <article class="chat-body">
+            <div class="chat-data">
+              <img class="user-img img-circle" src="{% static 'dist/img/user.png' %}" alt="">
+              <div class="user-data">
+                <span class="name block">{{ tweet.tw_from|default:"Twitter user" }}</span>
+                <p class="holla-social-message">{{ tweet.tw_message }}</p>
+                <time class="holla-social-time" datetime="{{ tweet.tw_datetime|date:'c' }}">{{ tweet.tw_datetime|date:'j M Y, H:i' }}</time>
+              </div>
+            </div>
+          </article>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="holla-empty-state" role="status">
+        <span class="holla-empty-icon" aria-hidden="true"><i class="zmdi zmdi-twitter"></i></span>
+        <h3>No Twitter mentions yet</h3>
+        <p>Mentions will appear here when the connected account receives them.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock content %}
