@@ -1,53 +1,37 @@
 {% extends 'main/base.html' %}
+{% load static %}
 {% load i18n %}
 {% block content %}
 <section class="holla-channels-page" aria-labelledby="channels-title">
     <header class="holla-channels-heading">
         <div>
-            <p class="holla-eyebrow">CUSTOMER MESSAGING</p>
-            <h1 id="channels-title">Your channels</h1>
-            <p>Choose an inbox to review and respond to customer messages.</p>
+            <h1 id="channels-title">Message sources</h1>
+            <p>Choose a service to review and respond to customer messages.</p>
         </div>
     </header>
 
-    <div class="holla-channel-overview">
-        <div class="holla-channel-overview-copy">
-            <span class="holla-channel-mark"><i class="zmdi zmdi-comment-text" aria-hidden="true"></i></span>
-            <div>
-                <h2>Keep every conversation moving</h2>
-                <p>Open a channel to review its available records and conversations.</p>
-            </div>
-        </div>
-    </div>
-
     <div class="holla-channel-grid">
-        <a class="holla-channel-card holla-channel-card-primary" href="{% url 'whatsapp' %}">
-            <span class="holla-channel-card-icon"><i class="zmdi zmdi-whatsapp" aria-hidden="true"></i></span>
+        <a class="holla-channel-card" href="{% url 'whatsapp' %}">
+            <span class="holla-channel-card-icon holla-channel-card-icon--whatsapp"><i class="zmdi zmdi-whatsapp" aria-hidden="true"></i></span>
             <span class="holla-channel-card-copy"><strong>WhatsApp</strong><span>Customer conversations and replies</span></span>
             <span class="holla-channel-count">{{ whatsapp|length }}</span>
             <i class="zmdi zmdi-chevron-right holla-channel-arrow" aria-hidden="true"></i>
         </a>
         <a class="holla-channel-card" href="{% url 'sms' %}">
-            <span class="holla-channel-card-icon"><i class="zmdi zmdi-smartphone" aria-hidden="true"></i></span>
+            <span class="holla-channel-card-icon holla-channel-card-icon--sms"><i class="zmdi zmdi-comment-text" aria-hidden="true"></i></span>
             <span class="holla-channel-card-copy"><strong>SMS</strong><span>Text message conversations</span></span>
             <span class="holla-channel-count">{{ sms|length }}</span>
             <i class="zmdi zmdi-chevron-right holla-channel-arrow" aria-hidden="true"></i>
         </a>
         <a class="holla-channel-card" href="{% url 'email' %}">
-            <span class="holla-channel-card-icon"><i class="zmdi zmdi-email" aria-hidden="true"></i></span>
-            <span class="holla-channel-card-copy"><strong>Email</strong><span>Customer email and follow-up</span></span>
+            <span class="holla-channel-card-icon holla-channel-card-icon--gmail"><img src="{% static 'dist/img/channel-logos/gmail.svg' %}" alt=""></span>
+            <span class="holla-channel-card-copy"><strong>Gmail</strong><span>Inbox and sent messages</span></span>
             <span class="holla-channel-count">{{ emails|length }}</span>
             <i class="zmdi zmdi-chevron-right holla-channel-arrow" aria-hidden="true"></i>
         </a>
-        <a class="holla-channel-card" href="{% url 'facebook' %}">
-            <span class="holla-channel-card-icon"><i class="zmdi zmdi-facebook-box" aria-hidden="true"></i></span>
-            <span class="holla-channel-card-copy"><strong>Facebook</strong><span>Messages and customer activity</span></span>
-            <span class="holla-channel-count">{{ facebook|length }}</span>
-            <i class="zmdi zmdi-chevron-right holla-channel-arrow" aria-hidden="true"></i>
-        </a>
         <a class="holla-channel-card" href="{% url 'twitter' %}">
-            <span class="holla-channel-card-icon"><i class="zmdi zmdi-twitter" aria-hidden="true"></i></span>
-            <span class="holla-channel-card-copy"><strong>Twitter</strong><span>Mentions and customer activity</span></span>
+            <span class="holla-channel-card-icon holla-channel-card-icon--x"><img src="{% static 'dist/img/channel-logos/x.svg' %}" alt=""></span>
+            <span class="holla-channel-card-copy"><strong>X</strong><span>Mentions and customer activity</span></span>
             <span class="holla-channel-count">{{ twitter|length }}</span>
             <i class="zmdi zmdi-chevron-right holla-channel-arrow" aria-hidden="true"></i>
         </a>

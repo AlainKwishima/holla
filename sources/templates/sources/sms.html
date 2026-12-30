@@ -2,10 +2,10 @@
 {% load static %}
 {% block content %}
 <div class="holla-inbox-page holla-inbox-sms">
+	<a class="holla-source-back" href="{% url 'sources' %}"><i class="zmdi zmdi-arrow-left" aria-hidden="true"></i><span>Back to Sources</span></a>
 	<header class="holla-inbox-heading">
 		<div>
-			<p class="holla-eyebrow">CUSTOMER MESSAGING</p>
-			<h1>SMS inbox</h1>
+			<h1><span class="holla-source-heading-mark holla-source-heading-mark--sms" aria-hidden="true"><i class="zmdi zmdi-comment-text"></i></span>SMS</h1>
 			<p class="holla-inbox-subtitle">Review conversations and reply from one place.</p>
 		</div>
 		<button type="button" class="btn btn-primary holla-new-conversation" id="newContact" aria-label="Start an SMS conversation">
@@ -32,7 +32,6 @@
 		</aside>
 		<section class="holla-thread recent-chat-box-wrap" aria-label="Conversation thread">
 			<header class="holla-thread-heading">
-				<a class="holla-mobile-back" href="{% url 'sources' %}" aria-label="Back to messaging"><i class="zmdi zmdi-chevron-left" aria-hidden="true"></i></a>
 				<span class="holla-avatar holla-thread-avatar" aria-hidden="true">{{ contact.sms_phone|default:"S"|slice:":1" }}</span>
 				<div class="holla-thread-identity"><strong id="currentPhone">{{ contact.sms_phone|default:"Choose a conversation" }}</strong><span>SMS</span></div>
 				<input type="hidden" value="{{ contact.sms_phone|default:'' }}" id="receipient" name="receipient">

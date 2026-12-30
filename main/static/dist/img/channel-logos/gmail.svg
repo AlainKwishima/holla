@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Gmail">
+  <path fill="#fff" d="M7 10h34a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"/>
+  <path fill="#4285f4" d="M3 14a4 4 0 0 1 4-4h3v30H7a4 4 0 0 1-4-4Z"/>
+  <path fill="#34a853" d="M38 10h3a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4h-3Z"/>
+  <path fill="#fbbc04" d="M3 34h7v8H7a4 4 0 0 1-4-4Z"/>
+  <path fill="#ea4335" d="M7 10h3l14 11 14-11h3a4 4 0 0 1 4 4v2L24 30 3 16v-2a4 4 0 0 1 4-4Z"/>
+  <path fill="#c5221f" d="M38 34h7v4a4 4 0 0 1-4 4h-3Z"/>
+</svg>

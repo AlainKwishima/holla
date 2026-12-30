@@ -1,13 +1,15 @@
 {% extends 'main/base.html' %}
+{% load static %}
 
 {% block content %}
 <main class="holla-report-page holla-email-page" aria-labelledby="email-title">
+  <a class="holla-source-back" href="{% url 'sources' %}"><i class="zmdi zmdi-arrow-left" aria-hidden="true"></i><span>Back to Sources</span></a>
   <header class="holla-page-header">
     <div>
-      <h1 class="holla-page-title" id="email-title">Email</h1>
+      <h1 class="holla-page-title holla-source-page-title" id="email-title"><img class="holla-source-heading-logo" src="{% static 'dist/img/channel-logos/gmail.svg' %}" alt="">Gmail</h1>
       <p class="holla-page-description">Review inbox records or save a message to Sent mail.</p>
     </div>
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#email-compose-modal">Compose email</button>
+      <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#email-compose-modal">Compose</button>
   </header>
 
   <nav class="holla-email-tabs" aria-label="Email folders">

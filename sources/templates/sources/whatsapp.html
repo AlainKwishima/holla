@@ -2,10 +2,10 @@
 {% load static %}
 {% block content %}
 <div class="holla-inbox-page holla-inbox-whatsapp">
+	<a class="holla-source-back" href="{% url 'sources' %}"><i class="zmdi zmdi-arrow-left" aria-hidden="true"></i><span>Back to Sources</span></a>
 	<header class="holla-inbox-heading">
 		<div>
-			<p class="holla-eyebrow">CUSTOMER MESSAGING</p>
-			<h1>WhatsApp inbox</h1>
+			<h1><span class="holla-source-heading-mark holla-source-heading-mark--whatsapp" aria-hidden="true"><i class="zmdi zmdi-whatsapp"></i></span>WhatsApp</h1>
 			<p class="holla-inbox-subtitle">Review conversations and reply from one place.</p>
 		</div>
 		<button type="button" class="btn btn-primary holla-new-conversation" id="newContact" aria-label="Start a WhatsApp conversation">
@@ -34,7 +34,6 @@
 		</aside>
 		<section class="holla-thread recent-chat-box-wrap" aria-label="Conversation thread">
 			<header class="holla-thread-heading">
-				<a class="holla-mobile-back" href="{% url 'sources' %}" aria-label="Back to messaging"><i class="zmdi zmdi-chevron-left" aria-hidden="true"></i></a>
 				<span class="holla-avatar holla-thread-avatar" aria-hidden="true">{{ contact.wa_contact|default:"W"|slice:":1" }}</span>
 				<div class="holla-thread-identity"><strong id="currentPhone">{{ contact.wa_contact|default:"Choose a conversation" }}</strong><span>WhatsApp</span></div>
 				<input type="hidden" value="{{ contact.wa_contact|default:'' }}" id="receipient" name="receipient">

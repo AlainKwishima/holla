@@ -1,6 +1,9 @@
 {% extends 'main/base.html' %}
 
 {% block content %}
+<main class="holla-source-page holla-source-page--telegram" aria-labelledby="telegram-title">
+  <a class="holla-source-back" href="{% url 'sources' %}"><i class="zmdi zmdi-arrow-left" aria-hidden="true"></i><span>Back to Sources</span></a>
+  <header class="holla-inbox-heading"><div><h1 id="telegram-title"><span class="holla-source-heading-mark holla-source-heading-mark--telegram" aria-hidden="true"><i class="zmdi zmdi-telegram"></i></span>Telegram</h1><p class="holla-inbox-subtitle">Review received Telegram records.</p></div></header>
 <section class="row" aria-label="Telegram records">
   <div class="col-xs-12">
     <div class="panel panel-default card-view">
@@ -32,4 +35,5 @@
     </div>
   </div>
 </section>
+</main>
 {% endblock content %}

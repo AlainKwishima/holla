@@ -591,6 +591,60 @@ label, .control-label { color: var(--h-text-muted); font-weight: 600; }
   .holla-composer .input-msg-send { height: 34px; min-height: 34px; }
 }
 
+/* Message source identity and return navigation */
+.holla-source-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  margin: 0 0 12px;
+  padding: 0 10px;
+  color: var(--h-text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--h-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.holla-source-back:hover { color: var(--h-brand); background: var(--h-surface-hover); }
+.holla-source-back:focus-visible, .holla-channel-card:focus-visible { outline: 2px solid var(--h-ring); outline-offset: 2px; }
+.holla-source-page-title { display: flex; align-items: center; gap: 10px; }
+.holla-source-heading-mark, .holla-source-heading-logo {
+  display: inline-grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.holla-source-heading-mark { font-size: 20px; }
+.holla-source-heading-logo { padding: 3px; object-fit: contain; }
+.holla-source-heading-mark--whatsapp, .holla-channel-card-icon--whatsapp { color: #128c5e; background: #e8f7ef; }
+.holla-source-heading-mark--sms, .holla-channel-card-icon--sms { color: #2163b5; background: #edf4ff; }
+.holla-source-heading-mark--telegram { color: #168ac1; background: #e8f6fc; }
+.holla-channel-card-icon--gmail { background: #fff; }
+.holla-channel-card-icon--x { color: #111; background: #f1f2f3; }
+.holla-channel-card-icon img { display: block; width: 26px; height: 26px; object-fit: contain; }
+.holla-source-heading-logo--x { padding: 6px; background: #f1f2f3; }
+.holla-source-empty-logo { display: block; width: 25px; height: 25px; object-fit: contain; }
+.holla-inbox-whatsapp .holla-message-list .self .msg { color: #173a2b !important; background: #e6f5ec !important; border-color: #c8e8d5; }
+.holla-inbox-whatsapp .holla-conversation-item.is-active { background: #eaf7ef; border-color: #cce9d6; }
+.holla-inbox-whatsapp .holla-conversation-item.is-active .holla-avatar { color: #128c5e; background: #d8f0e2; border-color: #c1e5d0; }
+.holla-inbox-sms .holla-message-list .self .msg { background: #eaf2ff !important; border-color: #d1e1fa; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-message-list .self .msg { color: var(--h-text) !important; background: #19392c !important; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-conversation-item.is-active { background: #173629; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-conversation-item.is-active .holla-avatar { color: #a2e5bd; background: #204834; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-sms .holla-message-list .self .msg { background: #1c3150 !important; border-color: #2c4770; }
+  :root:not([data-theme="light"]) .holla-source-heading-logo--x, :root:not([data-theme="light"]) .holla-channel-card-icon--x { background: #e4e6e8; }
+}
+@media (max-width: 767px) {
+  .holla-source-back { margin-bottom: 8px; }
+  .holla-source-heading-mark, .holla-source-heading-logo { flex-basis: 32px; width: 32px; height: 32px; }
+}
+
 .dropdown-menu { padding: 6px; }
 .dropdown-menu > li > a { padding: 8px 12px; color: var(--h-text); border-radius: 6px; }
 .dropdown-menu > li > a:hover { color: var(--h-brand); background: var(--h-surface-hover); }
@@ -660,8 +714,18 @@ hr, .light-grey-hr { border-color: var(--h-border) !important; }
   .chat-cmplt-wrap .recent-chat-wrap .msg { max-width: 92%; margin-left: 0 !important; }
 }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-message-list .self .msg { color: var(--h-text) !important; background: #19392c !important; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-conversation-item.is-active { background: #173629; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-whatsapp .holla-conversation-item.is-active .holla-avatar { color: #a2e5bd; background: #204834; border-color: #285440; }
+  :root:not([data-theme="light"]) .holla-inbox-sms .holla-message-list .self .msg { background: #1c3150 !important; border-color: #2c4770; }
+  :root:not([data-theme="light"]) .holla-source-heading-logo--x, :root:not([data-theme="light"]) .holla-channel-card-icon--x { background: #e4e6e8; }
   :root:not([data-theme="light"]) .btn-close { filter: invert(1) grayscale(1); }
 }
+:root[data-theme="dark"] .holla-inbox-whatsapp .holla-message-list .self .msg { color: var(--h-text) !important; background: #19392c !important; border-color: #285440; }
+:root[data-theme="dark"] .holla-inbox-whatsapp .holla-conversation-item.is-active { background: #173629; border-color: #285440; }
+:root[data-theme="dark"] .holla-inbox-whatsapp .holla-conversation-item.is-active .holla-avatar { color: #a2e5bd; background: #204834; border-color: #285440; }
+:root[data-theme="dark"] .holla-inbox-sms .holla-message-list .self .msg { background: #1c3150; border-color: #2c4770; }
+:root[data-theme="dark"] .holla-source-heading-logo--x, :root[data-theme="dark"] .holla-channel-card-icon--x { background: #e4e6e8; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

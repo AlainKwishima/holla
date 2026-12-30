@@ -32,7 +32,6 @@ def sources(request,source=False):
     data['whatsapp'] = WhatsApp.objects.all().order_by('-id')
     data['sms'] = SMS.objects.all().order_by('-id')
     data['emails'] = Emails.objects.all().order_by('-id')
-    data['facebook'] = Facebook.objects.all().order_by('-id')
     data['twitter'] = Twitter.objects.all().order_by('-id')
     data['telegram'] = Telegram.objects.all().order_by('-id')
     return render(request, 'sources/sources.html',data)

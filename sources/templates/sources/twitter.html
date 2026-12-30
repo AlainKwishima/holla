@@ -2,27 +2,27 @@
 {% load static %}
 
 {% block content %}
-<main class="holla-social-feed-page" aria-labelledby="twitter-title">
+<main class="holla-social-feed-page holla-source-page--x" aria-labelledby="twitter-title">
+  <a class="holla-source-back" href="{% url 'sources' %}"><i class="zmdi zmdi-arrow-left" aria-hidden="true"></i><span>Back to Sources</span></a>
   <header class="holla-inbox-heading">
     <div>
-      <h1 id="twitter-title">Twitter mentions</h1>
+      <h1 class="holla-source-page-title" id="twitter-title"><img class="holla-source-heading-logo holla-source-heading-logo--x" src="{% static 'dist/img/channel-logos/x.svg' %}" alt="">X</h1>
       <p class="holla-inbox-subtitle">Review mentions received by the connected account.</p>
     </div>
-    <a class="btn btn-default" href="{% url 'sources' %}">All channels</a>
   </header>
 
   <section class="panel panel-default card-view" aria-labelledby="twitter-feed-title">
     <div class="panel-heading"><h2 class="panel-title" id="twitter-feed-title">Recent mentions</h2></div>
     <div class="panel-body">
       {% if tweets %}
-      <ul class="chat-list-wrap list-unstyled" aria-label="Twitter mentions">
+      <ul class="chat-list-wrap list-unstyled" aria-label="X mentions">
         {% for tweet in tweets %}
         <li class="chat-list">
           <article class="chat-body">
             <div class="chat-data">
               <img class="user-img img-circle" src="{% static 'dist/img/user.png' %}" alt="">
               <div class="user-data">
-                <span class="name block">{{ tweet.tw_from|default:"Twitter user" }}</span>
+                <span class="name block">{{ tweet.tw_from|default:"X user" }}</span>
                 <p class="holla-social-message">{{ tweet.tw_message }}</p>
                 <time class="holla-social-time" datetime="{{ tweet.tw_datetime|date:'c' }}">{{ tweet.tw_datetime|date:'j M Y, H:i' }}</time>
               </div>
@@ -33,8 +33,8 @@
       </ul>
       {% else %}
       <div class="holla-empty-state" role="status">
-        <span class="holla-empty-icon" aria-hidden="true"><i class="zmdi zmdi-twitter"></i></span>
-        <h3>No Twitter mentions yet</h3>
+        <span class="holla-empty-icon" aria-hidden="true"><img class="holla-source-empty-logo" src="{% static 'dist/img/channel-logos/x.svg' %}" alt=""></span>
+        <h3>No X mentions yet</h3>
         <p>Mentions will appear here when the connected account receives them.</p>
       </div>
       {% endif %}
